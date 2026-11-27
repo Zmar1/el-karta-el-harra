@@ -517,6 +517,7 @@ const Social = (() => {
 
   /* ---------- Démarrage ---------- */
   async function init() {
+    $('#acc-privacy').textContent = L.account.privacy;
     el.lead.textContent = L.account.leadSignin;
     el.email.placeholder = L.account.emailPh;
     el.send.textContent = L.account.send;

@@ -3,3 +3,20 @@
 .DS_Store
 Thumbs.db
 
+# Dépendances et fichiers générés (recréés par « npm install » et « npm run android »)
+node_modules/
+www/
+
+# Android : fichiers de construction et réglages locaux
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.apk
+*.aab
+
+# Clé de signature de l'application : à garder PRÉCIEUSEMENT, mais jamais sur GitHub
+*.jks
+*.keystore
+keystore.properties

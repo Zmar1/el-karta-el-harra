@@ -1,0 +1,25 @@
+{
+  "name": "qalleb-el-karta",
+  "version": "1.0.0",
+  "private": true,
+  "description": "قلّب الكارطة — jeu de cartes-quiz 100 % tunisien (site web + application Android)",
+  "scripts": {
+    "www": "node tools/build-www.js",
+    "android": "node tools/build-www.js && npx cap sync android",
+    "android:open": "npx cap open android",
+    "check": "node tools/check-catalog.js",
+    "check:live": "node tools/check-live.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "8.6.3",
+    "sharp": "^0.35.5"
+  }
+}
+

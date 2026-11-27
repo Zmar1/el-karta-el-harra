@@ -19,6 +19,8 @@ const CONFIG = {
   supabasePublishableKey: 'sb_publishable_mwQVE9zFXkECYU_1KTpQdA_grzzAjsD', // ex. 'sb_publishable_AbCdEf123…'
   // Bouton « كمّل بـ Google » : mets true seulement APRÈS avoir activé Google dans Supabase (voir README)
   googleLogin: false,
+  // Adresse publique du jeu : utilisée dans les liens partagés depuis l'application Android
+  siteUrl: 'https://zmar1.github.io/qalleb-el-karta/',
 };
 
 

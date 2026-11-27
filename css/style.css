@@ -1920,6 +1920,7 @@ body {
 .avatar-opt[aria-checked="true"] { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(var(--blue-rgb), 0.2); transform: scale(1.08); }
 .acc-error { margin-top: 10px; text-align: center; color: var(--ko); font-weight: 700; font-size: 0.92rem; }
 .acc-error:empty { display: none; }
+.acc-privacy { display: block; margin-top: 14px; text-align: center; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
 .acc-me { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 18px; background: #fff; border: 1px solid var(--line); }
 .acc-me-avatar {
   flex: none;

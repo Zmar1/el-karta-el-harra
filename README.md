@@ -217,6 +217,13 @@ sw.js                    → service worker (jeu jouable hors ligne, toujours à
 manifest.webmanifest     → installation « Ajouter à l'écran d'accueil »
 icon.svg                 → icône (porte de Sidi Bou Saïd + croissant et étoile)
 publier.bat              → publication sur GitHub Pages (branche main) ; sur une autre branche : simple sauvegarde
+confidentialite.html     → politique de confidentialité (obligatoire sur le Play Store)
+package.json             → outils de l'application Android (Capacitor) : npm install, npm run android…
+capacitor.config.json    → identifiant (tn.qallebkarta.app) et nom de l'application Android
+android/                 → projet Android (généré par Capacitor, à ouvrir dans Android Studio)
+assets/                  → images sources de l'icône et de l'écran de démarrage de l'application
+tools/build-www.js       → copie le jeu (sans l'admin ni les outils) dans www/ pour l'application
+tools/make-icons.js      → fabrique toutes les icônes Android à partir de icon.svg
 ```
 
 ## 🗄️ Base de données (Supabase) — ajouter des questions sans toucher au code
@@ -343,6 +350,52 @@ monte de niveau. Connexion **sans mot de passe** : un **code à 6 chiffres reçu
 4. Dans `js/config.js` : `googleLogin: true`, puis publie. Le bouton « كمّل بـ Google » apparaît.
 
 > Sur iPhone, dans le jeu **installé sur l'écran d'accueil**, Google s'ouvre dans Safari : le code par e-mail y est plus pratique.
+
+## 📱 Application Android (phase 3) — Play Store
+
+Le même jeu, emballé par **Capacitor** dans une vraie application (`tn.qallebkarta.app`, « قلّب الكارطة ») :
+tout est embarqué (jouable hors ligne dès l'installation), questions et comptes via la même base Supabase,
+**bouton retour** du téléphone géré (ferme la fenêtre / revient à l'écran précédent / quitte depuis l'accueil),
+**partage natif** (WhatsApp, Messenger…) et liens de défi qui pointent vers le site public.
+
+### Essayer sur ton téléphone
+1. Installe **Android Studio** : https://developer.android.com/studio (garde les options par défaut ; il installe le SDK).
+2. Dans le dossier du projet :
+   ```cmd
+   npm install
+   npm run android        :: copie le jeu dans www/ et met à jour le projet android/
+   npm run android:open   :: ouvre le projet dans Android Studio
+   ```
+3. Sur le téléphone : **Paramètres → À propos → appuie 7 fois sur « Numéro de build »**, puis **Options pour les
+   développeurs → Débogage USB**. Branche-le en USB, choisis-le en haut d'Android Studio et clique sur ▶️ **Run**.
+
+Après chaque modification du jeu : `npm run android`, puis ▶️ dans Android Studio. Icône changée : `node tools/make-icons.js`.
+
+### Publier sur le Play Store
+1. **Compte développeur** : https://play.google.com/console (25 $, une fois). Compte **personnel** récent : Google
+   impose un **test fermé avec au moins 12 testeurs pendant 14 jours** avant la mise en production.
+2. **Avant la 1ʳᵉ version** : remplace `CONTACT_EMAIL` dans `confidentialite.html` par ton adresse de contact et publie
+   le site (`publier.bat`) : l'adresse https://zmar1.github.io/qalleb-el-karta/confidentialite.html sera demandée.
+3. **Fichier à envoyer (AAB signé)** : Android Studio → **Build → Generate Signed App Bundle or APK → Android App
+   Bundle** → *Create new…* une clé de signature (`.jks`). ⚠️ **Garde cette clé et ses mots de passe en lieu sûr**
+   (hors de GitHub) : sans elle, impossible de mettre l'application à jour. Choisis *release* → le fichier `.aab` est créé.
+4. Dans la Play Console : crée l'application → **Test fermé** → envoie le `.aab` → ajoute tes 12 testeurs (leurs
+   adresses Gmail) → ils installent via le lien d'invitation et jouent pendant 14 jours.
+5. **Fiche du Play Store** : nom « قلّب الكارطة », description courte et longue (en arabe et en français),
+   icône 512 px (`assets/icon-only.png` redimensionnée), image de présentation 1024 × 500, au moins 2 captures d'écran.
+6. **Questionnaires** (réponses pour ce jeu) :
+   - *Accès à l'application* : tout est accessible sans identifiant (le compte est facultatif) ;
+   - *Publicités* : non (pour l'instant) ;
+   - *Classification du contenu* : jeu de quiz, sans violence ni contenu sensible → tout public ;
+   - *Public cible* : 13 ans et plus ;
+   - *Sécurité des données* : données collectées = **adresse e-mail** (gestion du compte) et **autres contenus
+     générés par l'utilisateur / activité dans l'application** (pseudo, scores) ; non partagées ; chiffrées en transit ;
+     suppression possible dans l'appli et sur demande ; collecte facultative (compte non obligatoire) ;
+   - *Suppression du compte* : lien = la page de confidentialité (section 5).
+7. Après les 14 jours de test : **demande l'accès à la production** et publie 🎉.
+
+**Mises à jour** : augmente `versionCode` (1, 2, 3…) et `versionName` dans `android/app/build.gradle`, `npm run android`,
+puis génère un nouvel `.aab` avec **la même clé**. Les questions, elles, se mettent à jour sans republier l'application.
 
 ## ✏️ Modifier les textes, ajouter des questions ou un thème
 

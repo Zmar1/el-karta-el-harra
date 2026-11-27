@@ -209,7 +209,10 @@ const Account = (() => {
 
   /* ---------- Connexion ---------- */
   const cleanEmail = (email) => String(email || '').trim().toLowerCase();
-  const here = () => `${location.origin}${location.pathname}`;
+  // Adresse de retour : la page actuelle ; dans l'application Android, le site public
+  const isApp = () => !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function'
+    && window.Capacitor.isNativePlatform());
+  const here = () => (isApp() && conf.siteUrl ? conf.siteUrl : `${location.origin}${location.pathname}`);
 
   // L'e-mail contient un code à 6 chiffres (modèle personnalisé, SMTP perso) et/ou un lien de connexion
   // (modèle par défaut de Supabase) : le lien ramène ici avec #access_token=… (voir takeRedirect)

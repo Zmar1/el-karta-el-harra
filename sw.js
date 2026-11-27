@@ -14,6 +14,7 @@ const PLACES = ['bizerte', 'bulla-regia', 'carthage', 'chott-el-djerid', 'djerba
 const ASSETS = [
   './',
   'index.html',
+  'confidentialite.html',
   'css/style.css',
   'icon.svg',
   'img/flag-tn.svg',

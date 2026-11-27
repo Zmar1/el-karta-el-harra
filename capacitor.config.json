@@ -1,0 +1,12 @@
+{
+  "appId": "tn.qallebkarta.app",
+  "appName": "قلّب الكارطة",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#F6EFE3"
+  }
+}
+

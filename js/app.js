@@ -457,10 +457,34 @@ const App = (() => {
   });
   window.addEventListener('appinstalled', () => { el.installBtn.hidden = true; });
 
-  // Hors ligne : le service worker garde le jeu en cache
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  // Hors ligne : le service worker garde le jeu en cache (inutile dans l'application : tout est déjà installé)
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !Core.isNative()) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js').catch(() => { /* ignoré */ });
+    });
+  }
+
+  /* ---------- Application Android : bouton « retour » du téléphone ---------- */
+  // Ferme d'abord la fenêtre ouverte, puis revient à l'écran précédent ; quitte seulement depuis l'accueil
+  const NativeApp = Core.isNative() && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (NativeApp) {
+    const BACK = {
+      'screen-setup': '#setup-back',
+      'screen-single': '#single-quit',
+      'screen-duel': '#duel-quit',
+      'screen-end': '#end-menu',
+      'screen-ranking': '#ranking-back',
+    };
+    NativeApp.addListener('backButton', () => {
+      const account = $('#account');
+      if (!el.help.hidden) closeHelp();
+      else if (account && !account.hidden) $('#acc-close').click();
+      else {
+        const active = $('.screen.active');
+        const target = active && BACK[active.id] && $(BACK[active.id]);
+        if (target) target.click();
+        else NativeApp.exitApp();
+      }
     });
   }
 

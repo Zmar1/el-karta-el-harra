@@ -387,11 +387,26 @@ const Core = (() => {
     } catch (_) { return null; }
   }
 
-  const link = (hash) => `${location.href.split('#')[0]}#${hash}`;
+  // Dans l'application Android (Capacitor), les liens partagés pointent vers le site public
+  const isNative = () => !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function'
+    && window.Capacitor.isNativePlatform());
+  const pageUrl = () => (isNative() && typeof CONFIG === 'object' && CONFIG && CONFIG.siteUrl
+    ? CONFIG.siteUrl
+    : location.href.split('#')[0]);
+  const link = (hash) => `${pageUrl()}#${hash}`;
 
-  // Partage natif (WhatsApp, Messenger…) → sinon copie → sinon WhatsApp Web
+  // Partage : menu natif d'Android (application) → partage du navigateur → copie → WhatsApp Web
   async function share(text, url) {
     const full = url ? `${text}\n${url}` : text;
+    const native = isNative() && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+    if (native) {
+      try {
+        await native.share({ text: full });
+        return;
+      } catch (e) {
+        if (/cancel/i.test(String(e && (e.message || e)))) return;
+      }
+    }
     if (navigator.share) {
       try {
         await navigator.share({ text: full });
@@ -577,7 +592,7 @@ const Core = (() => {
     LEVELS, isLevel, timeFor, choicesFor, fillFigure,
     randomLayout, layoutOf, pointsFor, praise, gridOf,
     dayKey, dayNumber, timeToMidnight, dailyDeck, deckFromIds, saveDaily, dailyStreak,
-    encode, decode, link, share,
+    encode, decode, link, share, isNative,
     launchConfetti, clearConfetti, updateSoundButtons,
   };
 })();
