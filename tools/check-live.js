@@ -135,6 +135,18 @@ async function main() {
     warn(`Classements : réponse inattendue (HTTP ${week.status}) ${short(week.text, 120)}`);
   }
 
+  /* ---------- 4 ter. Réglages de connexion (publics) ---------- */
+  const auth = await call(`${base}/auth/v1/settings`, { headers: headers(key) });
+  if (auth.ok && auth.json && auth.json.external) {
+    const ext = auth.json.external;
+    if (!ext.email) fail('Connexion par e-mail désactivée (Authentication → Sign In / Providers → Email)');
+    else if (auth.json.disable_signup) fail('Inscriptions fermées : les nouveaux joueurs ne peuvent pas créer de compte');
+    else ok(`Connexion par e-mail active, inscriptions ouvertes${auth.json.mailer_autoconfirm ? '' : ' (nouveaux joueurs : modèle « Confirm signup »)'}`);
+    if (ext.google && conf.googleLogin !== true) warn('Google est activé dans Supabase : mets googleLogin: true dans js/config.js pour afficher le bouton');
+    else if (!ext.google && conf.googleLogin === true) fail('googleLogin: true dans js/config.js, mais Google n\'est pas activé dans Supabase');
+    else ok(`Google : ${ext.google ? 'activé et affiché dans le jeu' : 'désactivé (bouton masqué)'}`);
+  }
+
   /* ---------- 5. Changements faits dans l'admin ---------- */
   const shape = (x) => JSON.stringify([x.q, x.a || null, x.a ? x.c : null, x.f || '', x.img || '', x.credit || '',
     x.alt && x.alt.length ? x.alt : [], x.typable !== false]);
