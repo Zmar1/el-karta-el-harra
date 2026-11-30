@@ -1,0 +1,75 @@
+# 📚 Contenu — lots de nouvelles questions
+
+Chaque dossier `lot-N/` contient les fichiers validés `.txt` et les propositions rejetées `.a-revoir.md`.
+
+- Lot 1 : contenu humain déjà relu, SQL `03-lot-1-questions.sql`.
+- Lot 3 : 429 questions validées par le tri conservateur, SQL `08-lot-3-questions.sql` ; les propositions douteuses restent en quarantaine.
+- Le script `07-nettoyage-lots-generes.sql` archive les anciens lots Gemini rejetés.
+
+Chaque dossier `lot-N/` contient **un fichier par thème** (le nom du fichier = identifiant du thème :
+`tunisie.txt`, `culture.txt`, `geographie.txt`, `sciences.txt`, `cinema-musique.txt`, `sport.txt`,
+`alghaz.txt`, `din.txt`, `amthal.txt`).
+
+## Format (une question par ligne)
+
+```
+question | bonne réponse | mauvaise réponse 1 | mauvaise réponse 2 | anecdote 💡 (optionnel) | variantes acceptées à l'écrit, séparées par ; (optionnel)
+```
+
+- La 1ʳᵉ ligne (en-tête) est ignorée.
+- Pas de `|` dans les textes ; guillemets « ».
+- Les mauvaises réponses doivent être **plausibles** (même catégorie, même ordre de grandeur) : c'est ce qui
+  rend le niveau ساهل (2 choix) non évident.
+- Variantes : surtout l'orthographe française des noms (ex. `Zama`, `Hadrumetum`) pour le niveau صعيب.
+
+## Mettre un lot dans le jeu
+
+**Option 1 — en une fois (recommandé)** :
+```cmd
+node tools/lot-to-sql.js lot-1
+```
+→ vérifie tout (format, 3 réponses différentes, longueurs, doublons avec les questions existantes et à l'intérieur
+du lot) puis génère `supabase/maj/03-lot-1-questions.sql` : à coller dans **Supabase → SQL Editor → Run**.
+Ré-exécutable : une question déjà présente dans la base n'est jamais ajoutée deux fois.
+
+**Option 2 — thème par thème** : page admin → **📥 Import en masse** → choisir le thème → coller le contenu du
+fichier → **Vérifier** → **Importer**.
+
+Les nouvelles questions sortent **en premier** chez chaque joueur (✨ جديد, pendant 30 jours) et entrent dans le
+défi du jour 2 jours après leur publication.
+
+## 🤖 Générer un lot avec l'IA (gratuit : Google Gemini)
+
+1. **Clé gratuite** (une seule fois) : https://aistudio.google.com/apikey → *Create API key*. Crée le fichier
+   `.env` à la racine du projet (il n'est jamais envoyé sur GitHub) :
+   ```
+   GEMINI_API_KEY=ta_clé
+   ```
+2. **Générer** :
+   ```cmd
+   node tools/generer.js tunisie 30
+   node tools/generer.js tunisie 20 --sujet "تاريخ الحفصيين" --niveau difficile
+   node tools/generer.js din 20 --niveau moyen --lot lot-4
+   ```
+   Thèmes : `tunisie`, `culture`, `geographie`, `sciences`, `cinema-musique`, `sport`, `alghaz`, `din`, `amthal`.
+   Niveaux : `moyen`, `difficile`, `mixte` (par défaut). Lot par défaut : le dernier lot pas encore converti en SQL.
+3. **Ce que fait l'outil**, par paquets de 10 :
+   - **rédaction** avec une consigne détaillée (derja, faits vérifiables, 3 réponses plausibles, anecdote 💡,
+     variantes FR), des exemples de tes questions et la liste de **toutes** les questions existantes (anti-doublons) ;
+   - **contrôles** : format, longueurs, réponses différentes, réponse devinable, doublons et quasi-doublons ;
+   - **vérification des faits** par une 2ᵉ passe avec la **recherche Google** (bonne réponse exacte, aucune mauvaise
+     réponse défendable, anecdote exacte).
+4. **Résultat** : toutes les propositions vont dans `contenu/lot-N/<thème>.a-revoir.md`. Le générateur n'écrit
+   jamais dans un `.txt` (aucune option ne le permet).
+5. **Tri conservateur** : `node tools/review-lot.js lot-N` (ou `npm run review:lot -- lot-N`) écrit les questions
+   sûres dans les `.txt` et laisse les autres en quarantaine (`.a-revoir.md`, `review-rapport.md`). Les thèmes
+   `din`, `amthal` et `alghaz` restent toujours en quarantaine : ils exigent une vérification humaine.
+6. **Relis les `.txt`**, puis lance `node tools/lot-to-sql.js lot-N`.
+
+Pour générer les 9 thèmes d'un coup : `node tools/generer-tous.js --count 100` (ou `npm run generer:tous -- --count 100`).
+
+Niveau gratuit : environ 10 requêtes par minute et quelques centaines par jour, l'outil attend tout seul. Si le quota du
+jour est atteint, l'outil passe tout seul au modèle suivant (`gemini-3.5-flash` → `gemini-flash-latest` →
+`gemini-3-flash-preview` → `gemini-flash-lite-latest`) ; on peut aussi en imposer un avec `--modele …`.
+La recherche Google n'est en général **pas incluse** dans le quota gratuit : la vérification se fait alors par l'IA seule
+(2ᵉ passage sceptique), d'où l'importance de ta relecture.

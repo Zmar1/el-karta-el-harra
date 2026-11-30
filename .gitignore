@@ -20,3 +20,7 @@ android/.idea/
 *.jks
 *.keystore
 keystore.properties
+
+# Clés secrètes (ex. GEMINI_API_KEY pour tools/generer.js)
+.env
+

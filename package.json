@@ -8,7 +8,10 @@
     "android": "node tools/build-www.js && npx cap sync android",
     "android:open": "npx cap open android",
     "check": "node tools/check-catalog.js",
-    "check:live": "node tools/check-live.js"
+    "check:live": "node tools/check-live.js",
+    "generer": "node tools/generer.js",
+    "generer:tous": "node tools/generer-tous.js",
+    "review:lot": "node tools/review-lot.js"
   },
   "dependencies": {
     "@capacitor/android": "8.6.3",
@@ -22,4 +25,3 @@
     "sharp": "^0.35.5"
   }
 }
-
