@@ -2,9 +2,12 @@
 
 Chaque dossier `lot-N/` contient les fichiers validés `.txt` et les propositions rejetées `.a-revoir.md`.
 
-- Lot 1 : contenu humain déjà relu, SQL `03-lot-1-questions.sql`.
-- Lot 3 : 429 questions validées par le tri conservateur, SQL `08-lot-3-questions.sql` ; les propositions douteuses restent en quarantaine.
+- Lot 1 : contenu humain déjà relu (248 questions), SQL `03-lot-1-questions.sql`.
+- Lot 3 : 429 questions validées par le tri conservateur, puis **relues une par une** : 168 retirées (fausses,
+  douteuses ou en double), 134 corrigées → **261 questions**, SQL `08-lot-3-questions.sql` ; les propositions
+  douteuses restent en quarantaine.
 - Le script `07-nettoyage-lots-generes.sql` archive les anciens lots Gemini rejetés.
+- Les relectures sont dans `09-relecture-questions.sql` et `10-relecture-questions.sql` (voir plus bas).
 
 Chaque dossier `lot-N/` contient **un fichier par thème** (le nom du fichier = identifiant du thème :
 `tunisie.txt`, `culture.txt`, `geographie.txt`, `sciences.txt`, `cinema-musique.txt`, `sport.txt`,
@@ -73,3 +76,35 @@ jour est atteint, l'outil passe tout seul au modèle suivant (`gemini-3.5-flash`
 `gemini-3-flash-preview` → `gemini-flash-lite-latest`) ; on peut aussi en imposer un avec `--modele …`.
 La recherche Google n'est en général **pas incluse** dans le quota gratuit : la vérification se fait alors par l'IA seule
 (2ᵉ passage sceptique), d'où l'importance de ta relecture.
+
+## 🔎 Relire et corriger des questions (jeu + lots, même déjà en ligne)
+
+1. **Lister** les questions d'un thème, toutes sources confondues :
+   ```cmd
+   node tools/lister-questions.js tunisie > liste-tunisie.txt
+   ```
+   Chaque ligne commence par sa source : `B12` = 12ᵉ question intégrée au jeu (`js/topics/tunisie.js`),
+   `L3:57` = ligne 57 de `contenu/lot-3/tunisie.txt`.
+2. **Écrire les corrections** dans un dossier (hors du projet), un fichier `<thème>.json` par thème :
+   ```json
+   [
+     { "src": "L3:57", "check": "صفاقس", "variants": "القرن 9; القرن التاسع" },
+     { "src": "L3:19", "check": "المدرب", "question": "…", "fact": "…" },
+     { "src": "L3:12", "check": "…", "del": true },
+     { "src": "B12", "check": "…", "good": "…", "bad": ["…", "…"], "accepted": ["…"] }
+   ]
+   ```
+   `check` = un morceau de la question actuelle (protège contre une ligne décalée). Champs possibles :
+   `question`, `good`, `bad` (les 2 mauvaises), `fact` (`""` = retirer), `variants` (lots) ou `accepted` (jeu),
+   `del` (lots seulement : une question du jeu ne se supprime pas, ses identifiants doivent rester).
+3. **Essayer puis appliquer** :
+   ```cmd
+   node tools/appliquer-relecture.js C:\chemin\corrections --essai
+   node tools/appliquer-relecture.js C:\chemin\corrections
+   ```
+   → corrige `js/topics/*.js`, `_answers.js` et `contenu/lot-N/*.txt`, et crée `supabase/maj/NN-relecture-questions.sql`
+   qui corrige les questions **déjà en ligne** (retrouvées par thème + texte) et **archive** celles retirées.
+   Une question modifiée entre-temps depuis la page admin n'est pas touchée. Ré-exécutable.
+4. **Ensuite** : `node tools/lot-to-sql.js lot-N` pour chaque lot touché (SQL des lots à jour), `node tools/export-seed.js`
+   si des questions du jeu ont changé, puis `npm run check`. Dans Supabase, exécute le nouveau fichier `NN-relecture`.
+

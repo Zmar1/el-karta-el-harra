@@ -40,6 +40,8 @@ const Duel = (() => {
       qText: $('.q-text', host),
       choices: $('.choices', host),
       judgeAnswer: $('.judge-answer', host),
+      peek: $('.judge-peek', host),
+      peekTimer: 0,
       judge: $('.judge', host),
       judgeYes: $('.judge-yes', host),
       judgeNo: $('.judge-no', host),
@@ -123,6 +125,22 @@ const Duel = (() => {
     }));
   }
 
+  // ⚖️ صعيب : réponse masquée ; un toucher la montre quelques secondes à l'arbitre seulement
+  const PEEK_TIME = 4000;
+  function hidePeek(z) {
+    clearTimeout(z.peekTimer);
+    z.peek.classList.remove('show');
+  }
+  function togglePeek(z) {
+    if (z.peek.classList.contains('show')) {
+      hidePeek(z);
+      return;
+    }
+    z.peek.classList.add('show');
+    clearTimeout(z.peekTimer);
+    z.peekTimer = setTimeout(() => hidePeek(z), PEEK_TIME);
+  }
+
   function clearResult() {
     zones.forEach((z) => {
       z.feedback.textContent = '';
@@ -131,6 +149,8 @@ const Duel = (() => {
       z.next.hidden = true;
       z.judge.hidden = true;
       z.judgeAnswer.textContent = '';
+      z.peek.hidden = true;
+      hidePeek(z);
       z.say.hidden = true;
     });
   }
@@ -227,8 +247,10 @@ const Duel = (() => {
     qz.qText.textContent = q.question;
     qz.choices.innerHTML = '';
     shown.forEach((i, pos) => qz.choices.appendChild(Core.makeOption('li', i, q.answers[i], pos)));
-    // ⚖️ صعيب : l'arbitre voit la bonne réponse
+    // ⚖️ صعيب : l'arbitre peut voir la bonne réponse, mais elle reste cachée tant qu'il ne touche pas « 👁️ »
     qz.judgeAnswer.textContent = isOral() ? L.judge.answer(q.answers[q.correct]) : '';
+    qz.peek.hidden = !isOral();
+    hidePeek(qz);
     qz.judge.hidden = !isOral();
     [qz.judgeYes, qz.judgeNo].forEach((b) => { b.disabled = true; });
     qz.qcard.classList.toggle('hot', card.special === 'hot');
@@ -308,7 +330,10 @@ const Duel = (() => {
     if (state.phase !== 'question' || !isOral()) return;
     const card = state.activeCard;
     if (!ok && !timedOut && secondChance(card)) return;
-    zones[1 - state.current].judge.hidden = true;
+    const qz = zones[1 - state.current];
+    qz.judge.hidden = true;
+    qz.peek.hidden = true; // la réponse est annoncée à tous dans le résultat
+    hidePeek(qz);
     resolve(ok, timedOut);
   }
 
@@ -411,6 +436,7 @@ const Duel = (() => {
     z.next.addEventListener('click', finishTurn);
     z.judgeYes.addEventListener('click', () => verdict(true));
     z.judgeNo.addEventListener('click', () => verdict(false));
+    z.peek.addEventListener('click', () => togglePeek(z));
     z.replay.addEventListener('click', () => { Sound.unlock(); newGame(); });
     z.menu.addEventListener('click', () => App.home());
   });

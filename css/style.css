@@ -1364,6 +1364,17 @@ h1 {
 /* ---- Arbitre (صعيب en face à face) ---- */
 .judge-answer { text-align: center; font-weight: 800; color: var(--ok); background: #E7F7EE; border-radius: 12px; padding: 6px 10px; }
 .judge-answer:empty { display: none; }
+/* صعيب : la réponse reste masquée tant que l'arbitre ne touche pas le bouton */
+.judge-peek {
+  flex: none; display: block; width: 100%; margin: 0; padding: 0; border: 2px dashed var(--line);
+  border-radius: 12px; background: var(--paper, #fff); font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.judge-peek .peek-label { display: block; padding: 8px 10px; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+.judge-peek .judge-answer { display: none; }
+.judge-peek.show { border-style: solid; border-color: transparent; }
+.judge-peek.show .peek-label { display: none; }
+.judge-peek.show .judge-answer { display: block; }
 .judge { flex: none; display: flex; gap: 10px; margin-top: 8px; }
 .judge .btn { margin: 0; padding: 12px; font-size: 1.05rem; }
 .judge-yes { background: linear-gradient(180deg, #2DBE7B, var(--green) 55%, #146B45); box-shadow: 0 4px 0 #0E5134; }

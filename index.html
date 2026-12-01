@@ -183,7 +183,11 @@
               <p class="hint">📢 اقرا السؤال و الإختيارات بالصوت العالي</p>
               <h2 class="q-text"></h2>
               <ol class="choices"></ol>
-              <p class="judge-answer"></p>
+              <!-- صعيب : réponse cachée (le joueur d'en face lirait l'écran à l'envers) ; l'arbitre la dévoile d'un geste -->
+              <button type="button" class="judge-peek" hidden>
+                <span class="peek-label">👁️ اضغط باش تشوف الجواب (خبّيه على صاحبك)</span>
+                <span class="judge-answer"></span>
+              </button>
             </div>
           </div>
         </div>

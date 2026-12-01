@@ -75,7 +75,9 @@ aucune réponse d'une autre question acceptée à tort (hors équivalences voulu
 - **جماعة (groupe)** : si la machine refuse une réponse écrite, la bonne réponse s'affiche et la table peut
   appuyer sur **« ✅ نقبلوه »** pour la valider (les points sont alors accordés).
 - **وجه لوجه (face à face)** en 🔴 : pas de clavier ; le répondeur **répond à voix haute** et celui qui lit la
-  question (il voit la bonne réponse) est **l'arbitre** : ✅ صحيح / ❌ غالط.
+  question est **l'arbitre** : ✅ صحيح / ❌ غالط. La bonne réponse reste **cachée** derrière le bouton
+  « 👁️ اضغط باش تشوف الجواب » : l'arbitre la voit 4 secondes d'un toucher, sans que l'adversaire puisse la lire
+  à l'envers sur l'écran partagé.
 - **وحدي (solo)** : correction automatique uniquement (records et défis restent équitables).
 
 ### Validation par l'admin
@@ -280,6 +282,11 @@ Ils sont sans risque et ré-exécutables. Sur une base toute neuve : 1-schema, 2
 |---|---|
 | `maj/01-dates-questions-origine.sql` | Les questions d'origine ne sont pas des nouveautés ✨ |
 | `maj/02-comptes-classements.sql` | Comptes joueurs, profils, XP, classements (phase 2) |
+| `maj/03-lot-1-questions.sql` | Lot 1 : 248 nouvelles questions (voir `contenu/README.md`) |
+| `maj/07-nettoyage-lots-generes.sql` | Archive les anciens lots générés par Gemini et rejetés |
+| `maj/08-lot-3-questions.sql` | Lot 3 : 261 questions (après relecture) |
+| `maj/09-relecture-questions.sql` | Relecture : 117 questions corrigées, 168 retirées (archivées) |
+| `maj/10-relecture-questions.sql` | 2ᵉ relecture : 30 questions corrigées |
 
 ### Outils
 ```cmd
@@ -287,7 +294,10 @@ node tools/check-live.js      :: diagnostic de TA base (lecture seule) : le jeu 
                               :: + liste de ce qui a été ajouté / modifié / retiré depuis l'admin
 node tools/export-seed.js     :: régénère supabase/2-seed.sql depuis js/topics/*.js
 node tools/check-catalog.js   :: vérifie : mêmes thèmes, mêmes défis du jour, mêmes identifiants, même correction
+node tools/lister-questions.js tunisie            :: relecture : toutes les questions d'un thème (jeu + lots)
+node tools/appliquer-relecture.js <dossier>       :: applique des corrections (JSON) partout + SQL de mise à jour
 ```
+Le détail des lots de questions (génération, tri, relecture) est dans `contenu/README.md`.
 
 ## 👤 Comptes joueurs & 🏆 classements (phase 2)
 
