@@ -385,8 +385,8 @@ Après chaque modification du jeu : `npm run android`, puis ▶️ dans Android 
 ### Publier sur le Play Store
 1. **Compte développeur** : https://play.google.com/console (25 $, une fois). Compte **personnel** récent : Google
    impose un **test fermé avec au moins 12 testeurs pendant 14 jours** avant la mise en production.
-2. **Avant la 1ʳᵉ version** : remplace `CONTACT_EMAIL` dans `confidentialite.html` par ton adresse de contact et publie
-   le site (`publier.bat`) : l'adresse https://zmar1.github.io/qalleb-el-karta/confidentialite.html sera demandée.
+2. **Page de confidentialité** : déjà en ligne (contact : marwen1.zarrouki@gmail.com, modifiable dans
+   `confidentialite.html`) : l'adresse https://zmar1.github.io/qalleb-el-karta/confidentialite.html sera demandée.
 3. **Fichier à envoyer (AAB signé)** : Android Studio → **Build → Generate Signed App Bundle or APK → Android App
    Bundle** → *Create new…* une clé de signature (`.jks`). ⚠️ **Garde cette clé et ses mots de passe en lieu sûr**
    (hors de GitHub) : sans elle, impossible de mettre l'application à jour. Choisis *release* → le fichier `.aab` est créé.
