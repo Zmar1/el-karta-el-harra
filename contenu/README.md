@@ -8,6 +8,10 @@ Chaque dossier `lot-N/` contient les fichiers validés `.txt` et les proposition
   douteuses restent en quarantaine.
 - Le script `07-nettoyage-lots-generes.sql` archive les anciens lots Gemini rejetés.
 - Les relectures sont dans `09-relecture-questions.sql` et `10-relecture-questions.sql` (voir plus bas).
+- Lot 5 : **107 questions ديني / أمثال / ألغاز** repêchées de la quarantaine du lot 3 après relecture une par une
+  (56 ديني, 29 أمثال, 22 ألغاز ; erreurs corrigées, hadiths faibles, proverbes inventés et devinettes ambiguës
+  écartés), SQL `11-lot-5-questions.sql`. Thèmes sensibles : un coup d'œil humain sur `contenu/lot-5/*.txt`
+  avant d'exécuter ce SQL est recommandé (le n° 4 n'est pas réutilisé : c'était un ancien lot Gemini archivé).
 
 Chaque dossier `lot-N/` contient **un fichier par thème** (le nom du fichier = identifiant du thème :
 `tunisie.txt`, `culture.txt`, `geographie.txt`, `sciences.txt`, `cinema-musique.txt`, `sport.txt`,

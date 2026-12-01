@@ -287,6 +287,7 @@ Ils sont sans risque et ré-exécutables. Sur une base toute neuve : 1-schema, 2
 | `maj/08-lot-3-questions.sql` | Lot 3 : 261 questions (après relecture) |
 | `maj/09-relecture-questions.sql` | Relecture : 117 questions corrigées, 168 retirées (archivées) |
 | `maj/10-relecture-questions.sql` | 2ᵉ relecture : 30 questions corrigées |
+| `maj/11-lot-5-questions.sql` | Lot 5 : 107 questions ديني / أمثال / ألغاز (relues, à faire valider par un humain) |
 
 ### Outils
 ```cmd

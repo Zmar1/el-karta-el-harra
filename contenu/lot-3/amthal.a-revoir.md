@@ -1,5 +1,7 @@
 # À revoir — amthal
 
+## Relu le 01/12/2026 : 29 proverbes authentiques (corrigés si besoin) repêchés dans contenu/lot-5/amthal.txt ; le reste est inventé, déformé ou en double.
+
 Questions conservées uniquement pour vérification humaine.
 
 Questions mises de côté par la vérification. Pour en garder une : vérifie le fait, corrige si besoin, |  |  |  |  | 
