@@ -29,9 +29,11 @@
     <div class="home">
       <!-- Avatar du joueur connecté (en haut à droite) ; masqué sans compte -->
       <button type="button" id="home-avatar" class="icon-btn home-avatar" hidden></button>
-      <button type="button" class="icon-btn sound-toggle home-sound" aria-label="قصّ الصوت">🔊</button>
+      <!-- Aide : symétrique de l'avatar (coin haut-gauche), un peu plus bas -->
+      <button type="button" id="help-btn" class="icon-btn home-help" aria-label="كيفاش نلعبو؟">؟</button>
       <header class="home-head">
         <!-- Panorama animé de Sidi Bou Saïd (dessiné en SVG, aucune image à télécharger) -->
+        <div class="hero-wrap">
         <svg class="hero-art" viewBox="0 0 360 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs>
             <linearGradient id="hs-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD3FF"/><stop offset=".8" stop-color="#FFF6E8"/></linearGradient>
@@ -62,6 +64,9 @@
           </g>
           <path class="sea" fill="url(#hs-sea)" d="M-40 112q15-6 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V130H-40z"/>
         </svg>
+          <!-- Son : coin bas de la photo de couverture -->
+          <button type="button" class="icon-btn sound-toggle home-sound" aria-label="قصّ الصوت">🔊</button>
+        </div>
         <div class="home-title">
           <h1>قلّب <span class="accent">الكارطة</span></h1>
           <p class="tagline"><img src="img/flag-tn.svg" alt="" width="18" height="18"> لعبة أسئلة 100% تونسية</p>
@@ -96,12 +101,6 @@
       <p class="home-pick">ولا إختار موضوع 👇</p>
       <div class="frieze" aria-hidden="true"></div>
       <div id="topic-grid" class="topic-grid"></div>
-
-      <!-- Aide : bouton pleine largeur en bas de l'accueil (zone du pouce, lisible) -->
-      <button type="button" id="help-btn" class="help-pill">
-        <span class="help-pill-ico" aria-hidden="true">؟</span>
-        <span>كيفاش نلعبو؟</span>
-      </button>
     </div>
   </section>
 
