@@ -16,6 +16,7 @@ const Social = (() => {
 
   const el = {
     row: $('#social-row'),
+    homeAvatar: $('#home-avatar'),
     rankingLabel: $('#ranking-label'),
     rankingBtn: $('#ranking-btn'),
     accountBtn: $('#account-btn'),
@@ -103,6 +104,10 @@ const Social = (() => {
     el.row.hidden = !st.enabled;
     if (!st.enabled) return;
     const p = st.profile;
+    // Connecté avec un profil : son avatar en haut à droite (ouvre « حسابي »)
+    el.homeAvatar.hidden = !p;
+    el.homeAvatar.textContent = p ? p.avatar : '';
+    el.homeAvatar.setAttribute('aria-label', p ? `${L.account.btn} · ${p.pseudo}` : L.account.btn);
     el.rankingLabel.textContent = L.ranking.btn;
     el.accountAvatar.textContent = p ? p.avatar : '👤';
     el.accountLabel.textContent = p ? p.pseudo : st.signedIn ? L.account.btnFinish : L.account.btn;
@@ -150,6 +155,12 @@ const Social = (() => {
   function setPending(email) {
     pendingEmail = email;
     store.set('pendingEmail', email ? { email, at: Date.now() } : null);
+  }
+
+  // Un code déjà envoyé à cette adresse est encore valable : inutile d'en renvoyer un
+  function hasFreshCode(email) {
+    const p = store.get('pendingEmail', null);
+    return !!(p && p.email === email && Date.now() - p.at < PENDING_TTL);
   }
 
   function tickResend() {
@@ -225,6 +236,14 @@ const Social = (() => {
     const email = el.email.value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       el.error.textContent = L.account.errors.email;
+      return;
+    }
+    // Déjà envoyé il y a moins d'1 h : on passe directement à la saisie du code (pas de 2ᵉ e-mail)
+    if (hasFreshCode(email)) {
+      setPending(email);
+      showView('code');
+      el.code.focus();
+      Core.toast(L.account.alreadySent);
       return;
     }
     busy(el.send, true);
@@ -351,6 +370,10 @@ const Social = (() => {
   el.accountBtn.addEventListener('click', () => {
     Sound.play('pick');
     openAccount();
+  });
+  el.homeAvatar.addEventListener('click', () => {
+    Sound.play('pick');
+    openAccount('me');
   });
 
   /* ---------- Écran « 🏆 الترتيب » ---------- */

@@ -226,6 +226,10 @@ h1 {
 }
 .home-sound { position: absolute; top: 0; inset-inline-end: 0; z-index: 2; }
 .home-help { position: absolute; top: 0; inset-inline-start: 0; z-index: 2; font-size: 1.25rem; }
+/* Avatar du compte : coin haut-droit (inline-start en RTL) ; « ؟ » se décale à côté quand il est visible */
+.home-avatar { position: absolute; top: 0; inset-inline-start: 0; z-index: 2; width: 44px; height: 44px; font-size: 1.4rem; background: #fff; }
+.home-avatar[hidden] { display: none; }
+.home-avatar:not([hidden]) + .home-help { inset-inline-start: 54px; }
 .home-head { text-align: center; padding-top: 4px; }
 .home-head h1 { font-size: 2.6rem; }
 .home-head .accent { color: var(--red); }
@@ -1025,6 +1029,8 @@ h1 {
 
 .view-answer { flex-direction: column; gap: 10px; }
 .listen { font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+.view-answer .say { font-family: var(--font-title); font-size: clamp(1rem, 4.4vw, 1.25rem); font-weight: 700; line-height: 1.5; text-align: center; }
+.opt.picked { border-color: var(--me); background: #fff; box-shadow: 0 0 0 3px rgba(var(--me-rgb), 0.25); }
 .view-answer .answers { flex: 1; min-height: 0; }
 .view-answer .answers .opt { flex: 1; max-height: 92px; }
 

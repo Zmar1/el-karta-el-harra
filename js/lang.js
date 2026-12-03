@@ -161,6 +161,23 @@ const L = {
     finalScore: (me, ms, opp, os) => `${bidi(me)} ${ms} – ${os} ${bidi(opp)}`,
   },
 
+  /* ---------- Départage (égalité en face à face) ---------- */
+  tie: {
+    role: '🤝 سؤال الحسم',
+    listen: '🤝 تعادلتو! إختار جوابك و ما تورّيهوش لصاحبك',
+    hidden: (n) => `🙈 ${bidi(n)} يجاوب أوّل: ما تبصّش في الشاشة!`,
+    validate: '✅ نأكّد جوابي',
+    handover: (n) => `📲 ${bidi(n)}: خذ التليفون!`,
+    ready: '🙋 أنا هو، هيّا',
+    passed: (n) => `✅ جاوبت! عطي التليفون لـ${bidi(n)}`,
+    right: '✅ صحيح!',
+    wrong: '❌ غلط',
+    winner: (n) => `🏆 ${bidi(n)} ربح الحسم!`,
+    again: '🤝 تعادل من جديد!',
+    againSub: '🔁 سؤال جديد: كل واحد يجاوب من جديد',
+    nextQ: '🔁 سؤال آخر ←',
+  },
+
   /* ---------- Groupe (2 à 6 sur le même téléphone) ---------- */
   group: {
     turn: (n) => `🎯 دور ${bidi(n)}`,
@@ -256,6 +273,8 @@ const L = {
     verify: '✅ تأكيد',
     resend: '🔁 عاود إبعث الكود',
     resendIn: (s) => `🔁 تنجّم تعاود تبعث بعد ${ltr(s)} ث`,
+    alreadySent: '📧 الكود مازال يخدم: شوف الإيمايل متاعك، ما تحتاجش تبعث مرّة أخرى',
+
     changeEmail: '✏️ بدّل الإيمايل',
     titleProfile: '😎 كيفاش يعرفوك في الترتيب؟',
     pseudoPh: 'إسمك في الترتيب (2 حتّى 16 حرف)',

@@ -75,6 +75,8 @@ const Duel = (() => {
     phase: 'idle',    // idle | pick | picking | question | result | end
     level: 'medium',  // easy | medium | hard
     timeLimit: 30,
+    tb: null,         // départage (égalité) : { q, turn, pending, picks } — null hors départage
+    tbIds: [],        // questions déjà posées au départage (pas de doublon dans la même partie)
   };
   const isOral = () => state.level === 'hard';
 
@@ -88,21 +90,27 @@ const Duel = (() => {
         t.classList.toggle('low', low);
       }));
     },
-    onEnd: () => (isOral() ? verdict(false, true) : answer(-1)),
+    onEnd: () => {
+      if (state.phase === 'tiebreak') tbValidate(state.tb.pending === null ? -1 : state.tb.pending);
+      else if (isOral()) verdict(false, true);
+      else answer(-1);
+    },
   });
 
   /* ---------- Affichage ---------- */
   const setView = (i, view) => { zones[i].host.dataset.view = view; };
 
   function updateHeads() {
+    const tie = state.phase !== 'end' && !!state.tb;
     zones.forEach((z, i) => {
       const me = state.players[i];
       const opp = state.players[1 - i];
-      const answering = i === state.current && state.phase !== 'end';
+      const answering = tie ? i === state.tb.turn : i === state.current && state.phase !== 'end';
 
       z.name.textContent = me.name;
       const roleText = state.phase === 'end'
         ? L.duel.roleEnd
+        : tie ? L.tie.role
         : answering ? L.duel.roleAnswer : isOral() ? L.judge.role : L.duel.roleAsk;
       if (z.role.textContent !== roleText) {
         z.role.textContent = roleText;
@@ -180,6 +188,8 @@ const Duel = (() => {
     Core.clearConfetti();
     timer.stop();
     state.players.forEach((p) => { p.score = 0; p.streak = 0; });
+    state.tb = null;
+    state.tbIds = [];
     zones.forEach((z) => { z.scoreMe.textContent = '0'; });
     const questions = Core.draw(state.topic, CARD_COUNT);
     state.cards = Core.createCards(questions, Core.randomLayout(questions.length));
@@ -409,10 +419,13 @@ const Duel = (() => {
   }
 
   function endGame() {
+    const [p1, p2] = state.players;
+    // Égalité au score : question de départage (le jeu ne se termine qu'à son résultat)
+    if (p1.score === p2.score && startTiebreak()) return;
+
     state.phase = 'end';
     timer.stop();
     setBanners();
-    const [p1, p2] = state.players;
     const tie = p1.score === p2.score;
     const winner = tie ? -1 : p1.score > p2.score ? 0 : 1;
 
@@ -431,9 +444,134 @@ const Duel = (() => {
     if (!tie) Core.launchConfetti();
   }
 
+  /* ---------- Départage : égalité au score ---------- */
+  // Une seule question pour les deux. Le téléphone passe de l'un à l'autre : chacun valide sans voir
+  // la réponse de l'autre. Une seule bonne réponse = victoire ; sinon (deux justes ou deux faux) : autre question.
+  function startTiebreak() {
+    const used = new Set([...state.cards.map((c) => c.q.id), ...state.tbIds]);
+    const pool = Core.draw(state.topic, CARD_COUNT);
+    const q = pool.find((x) => !used.has(x.id)) || pool[0];
+    if (!q) return false;
+    state.tbIds.push(q.id);
+    Core.markSeen(q);
+    // Celui qui répond en premier alterne d'une question à l'autre
+    state.tb = { q, turn: (state.tbIds.length - 1) % 2, pending: null, picks: [null, null] };
+    tbShow();
+    return true;
+  }
+
+  // Le joueur qui a le téléphone voit la question et choisit ; l'autre attend sans voir
+  function tbShow() {
+    const { q, turn } = state.tb;
+    const az = zones[turn];
+    state.phase = 'tiebreak';
+    state.tb.pending = null;
+    clearResult();
+    setBanners();
+    resetTimerDisplay();
+    zones.forEach((z) => z.figures.forEach((f) => Core.fillFigure(f, q)));
+
+    setView(turn, 'answer');
+    setView(1 - turn, 'wait');
+    zones[1 - turn].waitText.textContent = L.tie.hidden(state.players[turn].name);
+    az.listen.textContent = L.tie.listen;
+    az.say.textContent = q.question;
+    az.say.hidden = false;
+    az.answers.innerHTML = '';
+    q.answers.forEach((text, i) => {
+      const b = Core.makeOption('button', i, text, i);
+      b.addEventListener('click', () => tbSelect(i));
+      az.answers.appendChild(b);
+    });
+    timer.start(state.timeLimit);
+    updateHeads();
+  }
+
+  // Choix pas encore validé : on peut le changer tant qu'on n'a pas appuyé sur « نأكّد »
+  function tbSelect(i) {
+    const { tb } = state;
+    if (state.phase !== 'tiebreak') return;
+    tb.pending = i;
+    const az = zones[tb.turn];
+    $$('.opt', az.answers).forEach((b) => b.classList.toggle('picked', Number(b.dataset.i) === i));
+    az.next.textContent = L.tie.validate;
+    az.next.hidden = false;
+    Sound.play('pick');
+    Core.vibrate(15);
+  }
+
+  // Réponse validée (-1 = temps écoulé) : gardée en secret, rien n'est affiché
+  function tbValidate(choice) {
+    const { tb } = state;
+    if (state.phase !== 'tiebreak') return;
+    timer.stop();
+    tb.picks[tb.turn] = choice;
+    tb.pending = null;
+    const other = 1 - tb.turn;
+    if (tb.picks[other] === null) tbHandover(other);
+    else tbResolve();
+  }
+
+  // Le téléphone passe au 2ᵉ joueur : son écran reste masqué tant qu'il n'a pas appuyé sur « أنا هو »
+  function tbHandover(next) {
+    const { tb } = state;
+    const prev = 1 - next;
+    tb.turn = next;
+    state.phase = 'tbhand';
+    setView(prev, 'wait');
+    zones[prev].waitText.textContent = L.tie.passed(state.players[next].name);
+    zones[prev].next.hidden = true;
+    setView(next, 'wait');
+    zones[next].waitText.textContent = L.tie.handover(state.players[next].name);
+    zones[next].next.textContent = L.tie.ready;
+    zones[next].next.hidden = false;
+    resetTimerDisplay();
+    Sound.play('swap');
+    Core.vibrate(20);
+    updateHeads();
+  }
+
+  // Les deux ont validé : on révèle tout d'un coup
+  function tbResolve() {
+    const { tb } = state;
+    const { q } = tb;
+    const ok = tb.picks.map((p) => p === q.correct);
+    const final = ok[0] !== ok[1];
+    const winner = ok[0] ? 0 : 1;
+    const correctText = L.typed.answer(q.answers[q.correct]);
+    state.phase = final ? 'end' : 'tbresult';
+    timer.stop();
+    resetTimerDisplay();
+    zones.forEach((z, i) => {
+      const me = state.players[i];
+      const opp = state.players[1 - i];
+      setView(i, 'end');
+      z.feedback.textContent = tb.picks[i] === -1 ? L.timeUp : ok[i] ? L.tie.right : L.tie.wrong;
+      z.feedback.className = `feedback ${ok[i] ? 'ok' : 'ko'}`;
+      z.fact.textContent = [correctText, q.fact ? L.fact(q.fact) : ''].filter(Boolean).join(' ');
+      z.endEmoji.textContent = final ? '🏆' : '🤝';
+      z.endTitle.textContent = final ? L.tie.winner(state.players[winner].name) : L.tie.again;
+      z.endScore.textContent = final ? L.duel.finalScore(me.name, me.score, opp.name, opp.score) : L.tie.againSub;
+      z.next.textContent = L.tie.nextQ;
+      z.next.hidden = final;
+    });
+    updateHeads();
+    Sound.play(final ? 'win' : 'tie');
+    if (final) Core.launchConfetti();
+  }
+
+  // « كمّل » : selon l'étape (validation, passage du téléphone, autre question, fin de tour…)
+  function onNext(i) {
+    const { tb } = state;
+    if (state.phase === 'tbresult') startTiebreak();
+    else if (state.phase === 'tiebreak' && tb && i === tb.turn && tb.pending !== null) tbValidate(tb.pending);
+    else if (state.phase === 'tbhand' && tb && i === tb.turn) tbShow();
+    else finishTurn();
+  }
+
   /* ---------- Événements ---------- */
-  zones.forEach((z) => {
-    z.next.addEventListener('click', finishTurn);
+  zones.forEach((z, i) => {
+    z.next.addEventListener('click', () => onNext(i));
     z.judgeYes.addEventListener('click', () => verdict(true));
     z.judgeNo.addEventListener('click', () => verdict(false));
     z.peek.addEventListener('click', () => togglePeek(z));
