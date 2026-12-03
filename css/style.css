@@ -1679,9 +1679,6 @@ body {
   color: transparent;
 }
 .home-head .tagline { margin-top: 0; padding: 0; background: transparent; border: 0; }
-.home-help, .home-sound { top: 10px; z-index: 3; }
-.home-help { inset-inline-start: 10px; }
-.home-sound { inset-inline-end: 10px; }
 
 /* ---- Verre dépoli ---- */
 .panel, .sheet-card {
