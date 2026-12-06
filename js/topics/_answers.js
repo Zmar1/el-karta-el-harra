@@ -94,6 +94,8 @@ const ANSWERS = {
   'tunisie-92': ['Bizerte', 'Bizerta'],
   'tunisie-93': ['تونس', 'Tunis'],
   'tunisie-94': ['Zaghouan'],
+  'tunisie-96': ['Méditerranée', 'mer Méditerranée', 'Mer Méditerranée'],
+
 
   /* ---------- ثقافة عامّة ---------- */
   'culture-0': ['دافنشي', 'دا فينشي', 'Léonard de Vinci', 'Leonardo da Vinci', 'de Vinci', 'Vinci'],

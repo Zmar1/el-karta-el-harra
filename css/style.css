@@ -225,10 +225,12 @@ h1 {
   gap: 10px;
 }
 .hero-wrap { position: relative; }
-/* Son : coin bas-droit (inline-end en RTL) de la photo de couverture */
-.hero-wrap .home-sound { position: absolute; bottom: 12px; inset-inline-end: 12px; z-index: 2; }
-/* « ؟ » : symétrique de l'avatar (coin haut-gauche), un peu plus bas */
-.home-help { position: absolute; top: 10px; inset-inline-end: 0; z-index: 2; width: 44px; height: 44px; font-size: 1.4rem; background: #fff; }
+/* Son et « ؟ » : mêmes boutons (taille icon-btn), même retrait, en miroir sur la photo de couverture
+   (« ؟ » en haut, son en bas ; côté inline-end = gauche en RTL) */
+.hero-wrap .home-sound,
+.hero-wrap .home-help { position: absolute; inset-inline-end: 12px; z-index: 2; }
+.hero-wrap .home-sound { bottom: 12px; }
+.hero-wrap .home-help { top: 12px; }
 /* Avatar du compte : coin haut-droit (inline-start en RTL) */
 .home-avatar { position: absolute; top: 0; inset-inline-start: 0; z-index: 2; width: 44px; height: 44px; font-size: 1.4rem; background: #fff; }
 .home-avatar[hidden] { display: none; }

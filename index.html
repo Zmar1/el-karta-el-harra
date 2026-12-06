@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -29,8 +29,6 @@
     <div class="home">
       <!-- Avatar du joueur connecté (en haut à droite) ; masqué sans compte -->
       <button type="button" id="home-avatar" class="icon-btn home-avatar" hidden></button>
-      <!-- Aide : symétrique de l'avatar (coin haut-gauche), un peu plus bas -->
-      <button type="button" id="help-btn" class="icon-btn home-help" aria-label="كيفاش نلعبو؟">؟</button>
       <header class="home-head">
         <!-- Panorama animé de Sidi Bou Saïd (dessiné en SVG, aucune image à télécharger) -->
         <div class="hero-wrap">
@@ -64,6 +62,8 @@
           </g>
           <path class="sea" fill="url(#hs-sea)" d="M-40 112q15-6 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V130H-40z"/>
         </svg>
+          <!-- Aide « ؟ » : coin haut de la photo (miroir du son) -->
+          <button type="button" id="help-btn" class="icon-btn home-help" aria-label="كيفاش نلعبو؟">؟</button>
           <!-- Son : coin bas de la photo de couverture -->
           <button type="button" class="icon-btn sound-toggle home-sound" aria-label="قصّ الصوت">🔊</button>
         </div>
