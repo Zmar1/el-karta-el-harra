@@ -423,9 +423,17 @@
     await bulkUpdate(targets, { status: 'archived', archive_reason: reason }, `📦 Archivée(s) (${REASONS[reason]})`);
   }
 
+  // Archivée sans motif : même texte encore en jeu ? (même thème) → à relire : doublon ou réponse à corriger
+  function twinOf(q) {
+    const text = norm(q.question);
+    return questions.find((x) => x.id !== q.id && x.status !== 'archived' && x.topic_id === q.topic_id
+      && norm(x.question) === text) || null;
+  }
+
   function questionRow(q, withTopic) {
     const topic = topicOf(q.topic_id);
     const good = q.answers ? q.answers[q.correct] : null;
+    const twin = q.status === 'archived' && !q.archive_reason ? twinOf(q) : null;
     return h('button', { type: 'button', class: `qrow ${q.status}`, onclick: () => openEditor(q) },
       h('span', { class: 'qrow-head' },
         h('code', {}, q.id),
@@ -435,7 +443,9 @@
         q.fact ? h('span', { class: 'chip', title: 'Anecdote' }, '💡') : null,
         q.accepted && q.accepted.length ? h('span', { class: 'chip', title: 'Réponses acceptées à l\'écrit' }, `✍️ ${q.accepted.length}`) : null,
         q.typable === false ? h('span', { class: 'chip', title: 'Jamais posée à l\'écrit' }, '🚫✍️') : null,
-        q.status === 'archived' ? reasonChip(q) : null),
+        q.status === 'archived' ? reasonChip(q) : null,
+        twin ? h('span', { class: 'chip warn', title: `Même texte encore en jeu (${twin.id}) : doublon, ou réponse à corriger ?` },
+          `🔍 même texte en jeu : ${twin.id}`) : null),
       h('span', { class: 'qrow-q', dir: 'auto' }, q.question),
       good !== null
         ? h('span', { class: 'qrow-a', dir: 'auto' }, `✅ ${good}`,
