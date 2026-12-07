@@ -141,6 +141,7 @@ async function main() {
 
   /* ---------- 2. Défi du jour : identique, valide, sans répétition dans un cycle ---------- */
   const quizCount = questionRows.filter((q) => q.answers).length;
+  const tunisieCount = questionRows.filter((q) => q.topic_id === 'tunisie').length + 1; // + la question ajoutée en test
   const perCycle = Math.floor(quizCount / 10);
   const seen = new Set();
   for (let day = 0; day < 150; day++) {
@@ -160,7 +161,7 @@ async function main() {
   const today = realDay(0);
   const yesterday = realDay(-1);
   const added = {
-    id: 'tunisie-95', topic_id: 'tunisie', pos: 95, question: 'سؤال تجربة: شنوّة عاصمة تونس؟',
+    id: 'tunisie-97', topic_id: 'tunisie', pos: 97, question: 'سؤال تجربة: شنوّة عاصمة تونس؟',
     answers: ['تونس', 'صفاقس', 'سوسة'], correct: 0, accepted: ['Tunis'], since: yesterday,
   };
   const tiny = { id: 'test-mini', name: 'تجربة', emoji: '🧪', description: '', color1: '#123456', color2: '#654321',
@@ -198,8 +199,8 @@ async function main() {
   assert.strictEqual(live.run('JSON.stringify(__changes)'), JSON.stringify([{ added: 1 }]));
   assert.strictEqual(live.run("TOPICS.filter((t) => t.mix).length"), 1, '« خلطة » doit être conservé');
   assert.strictEqual(live.run("TOPICS.some((t) => t.id === 'test-mini')"), false, 'un thème de moins de 10 questions doit rester caché');
-  assert.strictEqual(live.run("TOPICS.find((t) => t.id === 'tunisie').questions.length"), 96);
-  assert.strictEqual(live.run(`(() => { const d = Core.deckFromIds(['tunisie-95','tunisie-1','tunisie-2','tunisie-3','tunisie-4','tunisie-5'], null);
+  assert.strictEqual(live.run("TOPICS.find((t) => t.id === 'tunisie').questions.length"), tunisieCount);
+  assert.strictEqual(live.run(`(() => { const d = Core.deckFromIds(['tunisie-97','tunisie-1','tunisie-2','tunisie-3','tunisie-4','tunisie-5'], null);
     const q = d.questions[0]; return q.question + '|' + Answer.check('Tunis', q).ok; })()`), `${added.question}|true`,
   'la nouvelle question et sa variante acceptée doivent être utilisables tout de suite');
   assert.strictEqual(deckSignature(live, today), deckBefore, 'le défi du jour ne doit pas changer dans la journée');
@@ -215,14 +216,14 @@ async function main() {
   /* ---------- 3 bis. Nouveautés ✨ : tirées en premier chez qui ne les a pas vues ---------- */
   // Sur 40 parties de 10 cartes (parmi 96 questions jamais vues), la nouvelle question sort À CHAQUE FOIS
   const draws = (topic, opts = '{}') => live.run(`(() => { const t = ${topic}; let n = 0;
-    for (let i = 0; i < 40; i++) if (Core.draw(t, 10, ${opts}).some((q) => q.id === 'tunisie-95')) n++; return n; })()`);
-  assert.strictEqual(live.run("Core.isNew(Core.questionById('tunisie-95'))"), true, 'publiée hier = nouveauté');
+    for (let i = 0; i < 40; i++) if (Core.draw(t, 10, ${opts}).some((q) => q.id === 'tunisie-97')) n++; return n; })()`);
+  assert.strictEqual(live.run("Core.isNew(Core.questionById('tunisie-97'))"), true, 'publiée hier = nouveauté');
   assert.strictEqual(live.run("Core.isNew(Core.questionById('tunisie-1'))"), false, 'question d\'origine ≠ nouveauté');
-  assert.strictEqual(live.run("L.category(Core.questionById('tunisie-95'), true)"), '🇹🇳 تونس · ✨ جديد');
+  assert.strictEqual(live.run("L.category(Core.questionById('tunisie-97'), true)"), '🇹🇳 تونس · ✨ جديد');
   assert.strictEqual(draws("TOPICS.find((t) => t.id === 'tunisie')"), 40, 'thème تونس : la nouveauté sort à chaque partie');
   assert.strictEqual(draws('TOPICS.find((t) => t.mix)'), 40, 'خلطة : la nouveauté sort à chaque partie');
   assert.strictEqual(draws("TOPICS.find((t) => t.id === 'tunisie')", '{ typed: true }'), 40, 'niveau صعيب aussi');
-  live.run("Core.markSeen(Core.questionById('tunisie-95'))");
+  live.run("Core.markSeen(Core.questionById('tunisie-97'))");
   assert.strictEqual(draws("TOPICS.find((t) => t.id === 'tunisie')"), 0, 'une fois vue, elle laisse la place aux questions jamais vues');
   console.log('✅ Nouveautés ✨ : tirées dès la partie suivante (thème, خلطة, صعيب), puis rangées une fois vues');
 
@@ -246,7 +247,7 @@ async function main() {
   reply = { version: 3, topics: [], questions: [] };
   assert.strictEqual(await live.run('Data.refresh({ force: true })'), false);
   assert.strictEqual(live.run('Data.version'), 2);
-  assert.strictEqual(live.run("TOPICS.find((t) => t.id === 'tunisie').questions.length"), 96);
+  assert.strictEqual(live.run("TOPICS.find((t) => t.id === 'tunisie').questions.length"), tunisieCount);
   console.log('✅ Catalogue vide ou abîmé ignoré : le jeu garde ses questions');
 
   /* ---------- 6. Clés : secrète refusée, publishable sans en-tête Authorization ---------- */

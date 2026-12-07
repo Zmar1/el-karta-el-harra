@@ -181,6 +181,8 @@ function checkFormat(it) {
   if ([it.question, ...answers, it.fact].some((s) => s.includes('\uFFFD'))) return 'caractère abîmé';
   const g = norm(it.good);
   if (g.length > 3 && norm(it.question).includes(g)) return 'la réponse est écrite dans la question';
+  if (/\([^)]*\p{Script=Latin}/u.test(it.question)) return 'indice en alphabet latin entre parenthèses (titre original ?) : trop facile';
+  if (/يعرفوه\s*بـ/.test(it.question)) return 'la question donne la réponse (« يعرفوه بـ ») : trop facile';
   const longestBad = Math.max(...it.bad.map((b) => b.length));
   if (it.good.length > 20 && it.good.length > 2 * longestBad) return 'bonne réponse devinable (bien plus longue)';
   if (!it.source || it.confiance < 5) return `source absente ou confiance insuffisante (${it.confiance || 0}/5)`;
@@ -341,7 +343,9 @@ RÈGLES (toutes obligatoires)
 3. Une seule bonne réponse, incontestable. Les 2 mauvaises réponses sont PLAUSIBLES : même catégorie, même format,
    même ordre de grandeur, longueur proche de la bonne ; elles doivent faire hésiter quelqu'un qui connaît un peu le
    sujet, mais aucune ne doit pouvoir être considérée comme juste. Jamais « tous », « aucun », ni réponse absurde.
-4. Réponses courtes (idéalement 1 à 5 mots, 80 caractères maximum). La question ne contient pas la réponse.
+4. Réponses courtes (idéalement 1 à 5 mots, 80 caractères maximum). La question ne contient pas la réponse, ni aucun
+   indice qui la donne : AUCUN titre original ou nom en alphabet latin entre parenthèses (ex. interdit : « … (The Godfather) »),
+   AUCUNE formule du type « يعرفوه بـ … » dans la question, et les propositions ne reprennent pas ces indices.
 5. Anecdote 💡 : UNE phrase en derja (250 caractères maximum) qui apprend un fait VRAI de plus au joueur, sans
    répéter la question. Si tu n'as pas d'anecdote sûre, laisse-la vide.
 6. Variantes : orthographes acceptées à l'écrit pour la bonne réponse, surtout en français / lettres latines
@@ -383,7 +387,8 @@ const VERIF_SYSTEM = `Tu es vérificateur de faits pour un jeu de quiz tunisien.
 fausse dans le jeu est grave. Pour CHAQUE question, vérifie avec la recherche Google (sources fiables) :
 a) la bonne réponse est exacte ;
 b) aucune des 2 mauvaises réponses n'est aussi juste ou défendable ;
-c) la question est claire et sans ambiguïté (date, lieu, personne bien définis) ;
+c) la question est claire et sans ambiguïté (date, lieu, personne bien définis) ET ne donne pas la réponse (titre
+   original entre parenthèses, nom latin, formule qui révèle la bonne réponse) : sinon verdict « douteux » ;
 d) l'anecdote est exacte (si elle est vide, anecdote_ok = true) ;
 e) pour la religion : fait consensuel, aucun hadith douteux ; pour les proverbes : proverbe tunisien authentique ;
 f) la derja est correcte (mot juste, pas de coquille) : sinon verdict « douteux » avec la correction dans « raison ».

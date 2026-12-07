@@ -1,5 +1,5 @@
 -- =====================================================================
---  قلّب الكارطة — Questions d'origine du jeu : 738 questions, 10 thèmes
+--  قلّب الكارطة — Questions d'origine du jeu : 740 questions, 10 thèmes
 --
 --  ⚠️ Fichier GÉNÉRÉ par « node tools/export-seed.js » depuis js/topics/*.js : ne pas modifier à la main.
 --  À exécuter APRÈS 1-schema.sql : SQL Editor → New query → coller tout le fichier → Run.
@@ -13,7 +13,7 @@ select x.id, x.name, x.emoji, x.description, x.color1, x.color2, x.type, x.image
        x.sort, x.next_pos, timestamptz '2025-01-01T00:00:00Z'
 from jsonb_to_recordset($seed$
 [
-{"id":"tunisie","name":"تونس","emoji":"🇹🇳","description":"تاريخ، بلايص، ماكلة و ثقافة تونسية","color1":"#EF233C","color2":"#B8000F","type":"quiz","image":"img/flag-tn.svg","featured":true,"ribbon":null,"sort":10,"next_pos":95},
+{"id":"tunisie","name":"تونس","emoji":"🇹🇳","description":"تاريخ، بلايص، ماكلة و ثقافة تونسية","color1":"#EF233C","color2":"#B8000F","type":"quiz","image":"img/flag-tn.svg","featured":true,"ribbon":null,"sort":10,"next_pos":97},
 {"id":"amthal","name":"كمّل المثل","emoji":"🗣️","description":"أمثال تونسية: تعرف كيفاش يكمّلو؟","color1":"#8AA63E","color2":"#55702A","type":"quiz","image":null,"featured":true,"ribbon":null,"sort":20,"next_pos":38},
 {"id":"culture","name":"ثقافة عامّة","emoji":"🧠","description":"شويّة من كل شي باش تبرز","color1":"#2A7BD0","color2":"#0A4683","type":"quiz","image":null,"featured":false,"ribbon":null,"sort":30,"next_pos":63},
 {"id":"geographie","name":"جغرافيا","emoji":"🌍","description":"بلدان، عواصم و عجايب الدنيا","color1":"#2E9E6B","color2":"#17694A","type":"quiz","image":null,"featured":false,"ribbon":null,"sort":40,"next_pos":70},
@@ -136,6 +136,8 @@ from jsonb_to_recordset($seed$
 {"id":"tunisie-92","topic_id":"tunisie","pos":92,"question":"📍 في شنيّة مدينة تلقى القنطرة المتحرّكة هاذي؟","answers":["بنزرت","حلق الوادي","صفاقس"],"correct":0,"fact":null,"img":"img/places/bizerte.jpg","credit":"Khaled Abdelmoumen · CC BY 2.0 · Wikimedia Commons","accepted":["Bizerte","Bizerta"],"typable":true},
 {"id":"tunisie-93","topic_id":"tunisie","pos":93,"question":"📍 شنيّة المدينة هاذي؟","answers":["تونس العاصمة","صفاقس","سوسة"],"correct":0,"fact":"هذا شارع الحبيب بورقيبة، الشارع الكبير في العاصمة.","img":"img/places/tunis-avenue.jpg","credit":"Dacoslett · CC0 · Wikimedia Commons","accepted":["تونس","Tunis"],"typable":true},
 {"id":"tunisie-94","topic_id":"tunisie","pos":94,"question":"📍 الحنايا هاذي كانت تجيب الماء من شنيّة جبل لقرطاج؟","answers":["زغوان","الشعانبي","بوقرنين"],"correct":0,"fact":"الحنايا كانت تجيب الماء من زغوان لقرطاج على قريب 130 كم.","img":"img/places/zaghouan.jpg","credit":"Mathiasrex · CC BY-SA 3.0 · Wikimedia Commons","accepted":["Zaghouan"],"typable":true},
+{"id":"tunisie-95","topic_id":"tunisie","pos":95,"question":"وقتاش صار الإستقلال الداخلي لتونس؟","answers":["1955","1952","1958"],"correct":0,"fact":"الإتّفاقيات متاع الإستقلال الداخلي تمضات في 3 جوان 1955 مع فرنسا.","img":null,"credit":null,"accepted":[],"typable":true},
+{"id":"tunisie-96","topic_id":"tunisie","pos":96,"question":"شنيّة البحر اللي تطلّ عليه تونس من الشمال و الشرق؟","answers":["البحر الأبيض المتوسط","البحر الأحمر","المحيط الأطلسي"],"correct":0,"fact":"تونس تطلّ على البحر الأبيض المتوسط، و الساحل متاعها طويل برشا.","img":null,"credit":null,"accepted":["Méditerranée","mer Méditerranée","Mer Méditerranée"],"typable":true},
 {"id":"amthal-0","topic_id":"amthal","pos":0,"question":"كمّل المثل: «اللي يحسب وحدو…»","answers":["يفضلّو","يربح","يتعب"],"correct":0,"fact":"معناه: اللي يعمل حساباتو وحدو، من غير ما يحسب حساب الناس و الظروف، يلقى الأمور ما مشاتش كيف ما خمّم.","img":null,"credit":null,"accepted":[],"typable":true},
 {"id":"amthal-1","topic_id":"amthal","pos":1,"question":"كمّل المثل: «اللي فات…»","answers":["مات","عاش","يعود"],"correct":0,"fact":"معناه: الماضي ما يرجعش: خلّيه و شوف قدّامك.","img":null,"credit":null,"accepted":[],"typable":true},
 {"id":"amthal-2","topic_id":"amthal","pos":2,"question":"كمّل المثل: «قطرة قطرة…»","answers":["يحمل الواد","ينشف الواد","يهرب الماء"],"correct":0,"fact":"معناه: الحاجات الصغيرة كي تتلمّ تولّي كبيرة: شويّة بشويّة توصل.","img":null,"credit":null,"accepted":[],"typable":true},

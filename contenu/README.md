@@ -12,6 +12,16 @@ Chaque dossier `lot-N/` contient les fichiers validés `.txt` et les proposition
   (56 ديني, 29 أمثال, 22 ألغاز ; erreurs corrigées, hadiths faibles, proverbes inventés et devinettes ambiguës
   écartés), SQL `11-lot-5-questions.sql`. Thèmes sensibles : un coup d'œil humain sur `contenu/lot-5/*.txt`
   avant d'exécuter ce SQL est recommandé (le n° 4 n'est pas réutilisé : c'était un ancien lot Gemini archivé).
+- Lot 6 : **108 questions** (alghaz 6, amthal 9, cinema-musique 14, culture 9, din 12, geographie 16, sciences 13,
+  sport 19, tunisie 10) après retrait de 36 doublons, SQL `12-lot-6-questions.sql` (généré par `node tools/lot-to-sql.js lot-6`, contrôles OK).
+  Comme le lot 5, les thèmes `din`, `amthal` et `alghaz` demandent un coup d'œil humain sur `contenu/lot-6/*.txt`
+  avant d'exécuter ce SQL. À exécuter après `11-lot-5-questions.sql` si les deux lots sont utilisés.
+- Lot 7 : **253 questions** (alghaz 14, amthal 14, cinema-musique 25, culture 26, din 25, geographie 40, sciences 29,
+  sport 38, tunisie 42) après retrait des doublons avec le jeu et les lots 1, 3, 5 et 6, et des questions trop faciles
+  (`16-retrait-doublons-lot-7.sql` archive celles déjà en base) ; SQL `13-lot-7-questions.sql`
+  (généré par `node tools/lot-to-sql.js lot-7`). Les thèmes `din`, `amthal` et `alghaz` demandent une relecture humaine
+  avant d'exécuter ce SQL. Objectif de 100 questions par thème : pas encore atteint (alghaz et amthal sont courts).
+
 
 Chaque dossier `lot-N/` contient **un fichier par thème** (le nom du fichier = identifiant du thème :
 `tunisie.txt`, `culture.txt`, `geographie.txt`, `sciences.txt`, `cinema-musique.txt`, `sport.txt`,
@@ -28,6 +38,9 @@ question | bonne réponse | mauvaise réponse 1 | mauvaise réponse 2 | anecdote
 - Les mauvaises réponses doivent être **plausibles** (même catégorie, même ordre de grandeur) : c'est ce qui
   rend le niveau ساهل (2 choix) non évident.
 - Variantes : surtout l'orthographe française des noms (ex. `Zama`, `Hadrumetum`) pour le niveau صعيب.
+- **Pas d'indice dans la question** : pas de titre original entre parenthèses (ex. `(The Godfather)`), pas de nom latin,
+  pas de formule « يعرفوه بـ … » qui donne la réponse, et les propositions ne reprennent pas ces indices. Le générateur
+  met ces questions de côté automatiquement ; `lot-to-sql.js` ne contrôle pas encore cette règle sur les `.txt` existants.
 
 ## Mettre un lot dans le jeu
 
@@ -111,4 +124,3 @@ La recherche Google n'est en général **pas incluse** dans le quota gratuit : l
    Une question modifiée entre-temps depuis la page admin n'est pas touchée. Ré-exécutable.
 4. **Ensuite** : `node tools/lot-to-sql.js lot-N` pour chaque lot touché (SQL des lots à jour), `node tools/export-seed.js`
    si des questions du jeu ont changé, puis `npm run check`. Dans Supabase, exécute le nouveau fichier `NN-relecture`.
-

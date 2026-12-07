@@ -70,6 +70,19 @@ function main() {
   // Questions déjà dans le jeu : « thème | texte normalisé »
   const existing = new Set();
   topics.forEach((t) => t.questions.forEach((q) => existing.add(`${t.id}|${norm(typeof q === 'string' ? q : q.q)}`)));
+  // Et les questions des autres lots (lot-1, lot-3, lot-5…) : elles aussi sont (ou seront) dans la base
+  fs.readdirSync(path.join(ROOT, 'contenu')).filter((d) => /^lot-\d+$/.test(d) && d !== LOT).forEach((other) => {
+    const dir = path.join(ROOT, 'contenu', other);
+    fs.readdirSync(dir).filter((f) => f.endsWith('.txt')).forEach((f) => {
+      const id = f.replace(/\.txt$/, '');
+      fs.readFileSync(path.join(dir, f), 'utf8').split(/\r?\n/).forEach((line, i) => {
+        if (!line.trim() || (i === 0 && /^question\s*\|/i.test(line.trim()))) return;
+        const q = clean(line.split('|')[0]);
+        if (q) existing.add(`${id}|${norm(q)}`);
+      });
+    });
+  });
+
 
   const problems = [];
   const rows = [];
