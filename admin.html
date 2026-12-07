@@ -82,8 +82,18 @@
           <option value="draft">📝 Brouillons</option>
           <option value="archived">📦 Archivées</option>
         </select>
+        <select id="q-reason" aria-label="Motif du retrait">
+          <option value="">Tous les motifs</option>
+          <option value="doublon">🔁 Doublon</option>
+          <option value="reponse-douteuse">🚩 Autre · Réponse douteuse</option>
+          <option value="trop-facile">🚩 Autre · Trop facile</option>
+          <option value="reponse-dans-question">🚩 Autre · Réponse dans la question</option>
+          <option value="autre">🚩 Autre</option>
+          <option value="none">⚠️ Archivées sans motif</option>
+        </select>
         <input id="q-search" type="search" dir="auto" aria-label="Rechercher" placeholder="🔎 Rechercher : question, réponse, identifiant…">
         <button type="button" id="q-new" class="btn primary">➕ Nouvelle question</button>
+        <button type="button" id="q-purge" class="btn danger" hidden>🗑️ Supprimer les archivées</button>
       </div>
       <p id="q-summary" class="summary"></p>
       <div id="q-list" class="list"></div>

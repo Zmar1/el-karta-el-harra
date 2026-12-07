@@ -286,16 +286,36 @@
     q.id, q.question, ...(q.answers || []), q.fact, q.credit, ...(q.accepted || []),
   ].join(' ')));
 
+  // Questions correspondant aux filtres (thème, statut, motif, recherche)
+  function currentList() {
+    const topicId = $('#q-topic').value;
+    const status = $('#q-status').value;
+    const reason = $('#q-reason').value;
+    const terms = norm($('#q-search').value).split(' ').filter(Boolean);
+    const rank = new Map(topics.map((t, i) => [t.id, i]));
+    const reasonOk = (q) => {
+      if (!reason) return true;
+      if (reason === 'none') return q.status === 'archived' && !q.archive_reason;
+      return q.status === 'archived' && q.archive_reason === reason;
+    };
+    return questions
+      .filter((q) => (!topicId || q.topic_id === topicId) && (!status || q.status === status)
+        && reasonOk(q) && terms.every((t) => haystack(q).includes(t)))
+      // par thème, les plus récentes d'abord
+      .sort((a, b) => ((rank.get(a.topic_id) ?? 999) - (rank.get(b.topic_id) ?? 999)) || b.pos - a.pos);
+  }
+
   function renderQuestions() {
     const topicId = $('#q-topic').value;
     const status = $('#q-status').value;
-    const terms = norm($('#q-search').value).split(' ').filter(Boolean);
-    const rank = new Map(topics.map((t, i) => [t.id, i]));
-    const list = questions
-      .filter((q) => (!topicId || q.topic_id === topicId) && (!status || q.status === status)
-        && terms.every((t) => haystack(q).includes(t)))
-      // par thème, les plus récentes d'abord
-      .sort((a, b) => ((rank.get(a.topic_id) ?? 999) - (rank.get(b.topic_id) ?? 999)) || b.pos - a.pos);
+    const list = currentList();
+
+    // Suppression en masse : uniquement les archivées, et seulement quand le filtre « Archivées » est choisi
+    const purgeable = list.filter((q) => q.status === 'archived').length;
+    const purge = $('#q-purge');
+    purge.hidden = status !== 'archived';
+    purge.disabled = purgeable === 0;
+    purge.textContent = `🗑️ Supprimer ${plural(purgeable, 'archivée')}`;
 
     let note = '';
     const topic = topicOf(topicId);
@@ -312,6 +332,41 @@
       : [h('p', { class: 'empty' }, questions.length ? 'Aucune question ne correspond.' : 'Aucune question pour le moment.')]));
   }
 
+  // Motif du retrait : 🔁 Doublon, 🚩 Autre (+ précision), ou ⚠️ sans motif
+  function reasonChip(q) {
+    if (!q.archive_reason) return h('span', { class: 'chip warn', title: 'Archivée sans motif' }, '⚠️ Sans motif');
+    if (q.archive_reason === 'doublon') return h('span', { class: 'chip reason-doublon', title: 'Motif du retrait' }, '🔁 Doublon');
+    const detail = q.archive_reason === 'autre' ? '' : ` · ${REASONS[q.archive_reason] || q.archive_reason}`;
+    return h('span', { class: 'chip reason-autre', title: 'Motif du retrait' }, `🚩 Autre${detail}`);
+  }
+
+  // Supprime définitivement les archivées affichées par les filtres (pas seulement les 300 premières)
+  async function purgeArchived() {
+    const ids = currentList().filter((q) => q.status === 'archived').map((q) => q.id);
+    if (!ids.length) return;
+    if (!confirm(`Supprimer définitivement ${plural(ids.length, 'question archivée')} ? `
+      + 'Action irréversible : les signalements liés seront aussi supprimés.')) return;
+
+    setBusy('#q-purge', true);
+    let done = 0;
+    try {
+      for (let i = 0; i < ids.length; i += 100) {
+        const chunk = ids.slice(i, i + 100);
+        const { error } = await sb.from('questions').delete().in('id', chunk);
+        if (error) throw error;
+        done += chunk.length;
+      }
+    } catch (e) {
+      toast(errorText(e), 'error');
+    }
+    const gone = new Set(ids.slice(0, done));
+    questions = questions.filter((q) => !gone.has(q.id));
+    reports = reports.filter((r) => !gone.has(r.question_id));
+    setBusy('#q-purge', false);
+    renderAll();
+    if (done) toast(`🗑️ ${plural(done, 'question supprimée')}`);
+  }
+
   function questionRow(q, withTopic) {
     const topic = topicOf(q.topic_id);
     const good = q.answers ? q.answers[q.correct] : null;
@@ -324,7 +379,7 @@
         q.fact ? h('span', { class: 'chip', title: 'Anecdote' }, '💡') : null,
         q.accepted && q.accepted.length ? h('span', { class: 'chip', title: 'Réponses acceptées à l\'écrit' }, `✍️ ${q.accepted.length}`) : null,
         q.typable === false ? h('span', { class: 'chip', title: 'Jamais posée à l\'écrit' }, '🚫✍️') : null,
-        q.status === 'archived' && q.archive_reason ? h('span', { class: 'chip archived', title: 'Motif du retrait' }, REASONS[q.archive_reason] || q.archive_reason) : null),
+        q.status === 'archived' ? reasonChip(q) : null),
       h('span', { class: 'qrow-q', dir: 'auto' }, q.question),
       good !== null
         ? h('span', { class: 'qrow-a', dir: 'auto' }, `✅ ${good}`,
@@ -984,8 +1039,10 @@
 
   $('#q-topic').addEventListener('change', renderQuestions);
   $('#q-status').addEventListener('change', renderQuestions);
+  $('#q-reason').addEventListener('change', renderQuestions);
   $('#q-search').addEventListener('input', debounce(renderQuestions, 150));
   $('#q-new').addEventListener('click', () => openEditor(null, $('#q-topic').value));
+  $('#q-purge').addEventListener('click', purgeArchived);
 
   $('#q-form').addEventListener('submit', saveQuestion);
   $('#q-form').addEventListener('input', renderPreview);
