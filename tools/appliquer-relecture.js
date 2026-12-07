@@ -7,7 +7,10 @@
  *
  * Chaque fichier JSON est une liste d'entrées :
  *   { "src": "B12",   "check": "mots de la question", ...modifications }   question intégrée au jeu (js/topics)
- *   { "src": "L3:57", "check": "…", "del": true }                           ligne 57 de contenu/lot-3/<thème>.txt
+ *   { "src": "L3:57", "check": "…", "del": true, "motif": "doublon" }        ligne 57 de contenu/lot-3/<thème>.txt
+ *                                                                              (motif obligatoire : doublon, reponse-douteuse,
+ *                                                                               trop-facile, reponse-dans-question, autre)
+
  * Modifications possibles : "question", "good" (bonne réponse), "bad" ([2 mauvaises]), "fact" ("" = retirer),
  * "variants" (lots : "a; b") ou "accepted" (jeu : liste de js/topics/_answers.js).
  * « check » est un morceau de la question d'origine : protège contre une ligne décalée.
@@ -30,6 +33,8 @@ const ROOT = path.resolve(__dirname, '..');
 const DIR = process.argv[2];
 const MAJ = path.join(ROOT, 'supabase', 'maj');
 const TAG = '$relecture$';
+const MOTIFS = ['doublon', 'reponse-douteuse', 'trop-facile', 'reponse-dans-question', 'autre'];
+
 
 if (!DIR || !fs.existsSync(DIR)) {
   console.error('Usage : node tools/appliquer-relecture.js <dossier des corrections>');
@@ -141,8 +146,9 @@ function fixLot(topic, lot, lineNo, e, where) {
   const [q = '', good = '', b1 = '', b2 = '', fact = '', variants = ''] = line.split('|').map(clean);
   if (e.check && !q.includes(e.check)) return problems.push(`${where} : « ${e.check} » absent de « ${q} »`);
   if (e.del) {
+    if (!MOTIFS.includes(e.motif)) return problems.push(`${where} : « motif » obligatoire pour retirer (${MOTIFS.join(', ')})`);
     lines[lineNo - 1] = null;
-    rows.push({ topic_id: topic.id, old: q, question: q, answers: null, correct: null, fact: null, accepted: null, del: true });
+    rows.push({ topic_id: topic.id, old: q, question: q, answers: null, correct: null, fact: null, accepted: null, reason: e.motif, del: true });
     stats.del += 1;
     return null;
   }
@@ -232,11 +238,11 @@ create temporary table _relecture on commit drop as
 select * from jsonb_to_recordset(${TAG}
 ${json}
 ${TAG}::jsonb) as x(n integer, topic_id text, old text, question text, answers jsonb, correct smallint, fact text,
-                    accepted jsonb, del boolean);
+                    accepted jsonb, del boolean, reason text);
 
--- 1. Questions retirées : archivées
+-- 1. Questions retirées : archivées, avec leur motif
 update public.questions q
-set status = 'archived'
+set status = 'archived', archive_reason = r.reason
 from _relecture r
 where r.del and q.topic_id = r.topic_id and btrim(q.question) = btrim(r.old) and q.status <> 'archived';
 

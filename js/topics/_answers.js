@@ -366,7 +366,7 @@ const ANSWERS = {
   'alghaz-10': ['النهر', 'rivière', 'fleuve'],
   'alghaz-11': ['المنقالة', 'horloge', 'montre'],
   'alghaz-12': ['كل الشهور', 'الكل', 'tous les mois', 'tous', '12'],
-  'alghaz-13': ['Mounir', 'Munir'],
+  'alghaz-13': [],
   'alghaz-14': ['ثاني', 'deuxième', 'second', '2'],
   'alghaz-15': ['المنشفة', 'serviette'],
   'alghaz-16': ['الكلافيي', 'piano', 'clavier'],
@@ -454,12 +454,5 @@ const ANSWERS = {
   'din-115': ['ليس منّا'],
   'din-116': ['aumône', 'sadaqa'],
   'din-117': ['نصف الإيمان', 'la moitié de la foi'],
+  'alghaz-23': [],
 };
-
-
-
-
-
-
-
-

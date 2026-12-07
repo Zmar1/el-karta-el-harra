@@ -208,7 +208,7 @@ js/modes/duel.js         → mode face à face (écran partagé)
 js/modes/single.js       → modes Solo, Groupe et Amoureux (écran normal) + défis
 js/app.js                → navigation : accueil → thème → mode → partie, liens #daily / #c=
 supabase/1-schema.sql    → tables, sécurité (RLS), fonctions du jeu — à exécuter une fois dans Supabase
-supabase/2-seed.sql      → les 738 questions d'origine (généré par tools/export-seed.js)
+| supabase/2-seed.sql      → les 740 questions d'origine (généré par tools/export-seed.js)
 supabase/3-admin.sql     → donne les droits d'administration à ton compte
 supabase/maj/*.sql       → mises à jour de la base (à exécuter une fois chacune, dans l'ordre)
 supabase/email-code.html → modèle d'e-mail avec le code de connexion (à coller dans Supabase)
@@ -234,7 +234,7 @@ tools/make-icons.js      → fabrique toutes les icônes Android à partir de ic
 1. Crée un compte et un projet sur https://supabase.com/dashboard (région **Europe**, ex. Frankfurt ou Paris).
    Note bien le mot de passe de la base.
 2. **SQL Editor → New query** : colle tout `supabase/1-schema.sql` → **Run**.
-3. **SQL Editor → New query** : colle tout `supabase/2-seed.sql` → **Run** (importe les 738 questions actuelles avec
+3. **SQL Editor → New query** : colle tout `supabase/2-seed.sql` → **Run** (importe les 740 questions actuelles avec
    les **mêmes identifiants** : les liens « تحدّى صاحبك » déjà envoyés restent valables).
 4. **Authentication → Users → Add user → Create new user** : ton e-mail + un mot de passe solide, coche
    **Auto Confirm User**. Puis dans **SQL Editor**, exécute `supabase/3-admin.sql` en y mettant ton e-mail.
@@ -288,6 +288,17 @@ Ils sont sans risque et ré-exécutables. Sur une base toute neuve : 1-schema, 2
 | `maj/09-relecture-questions.sql` | Relecture : 117 questions corrigées, 168 retirées (archivées) |
 | `maj/10-relecture-questions.sql` | 2ᵉ relecture : 30 questions corrigées |
 | `maj/11-lot-5-questions.sql` | Lot 5 : 107 questions ديني / أمثال / ألغاز (relues, à faire valider par un humain) |
+| `maj/12-lot-6-questions.sql` | Lot 6 : 108 nouvelles questions |
+| `maj/13-lot-7-questions.sql` | Lot 7 : nouvelles questions (après relecture) |
+| `maj/14-relecture-questions.sql` | Relecture : 29 questions corrigées |
+| `maj/15-retrait-lot-7.sql` | Retire (archive) 59 questions du lot 7 |
+| `maj/16-retrait-doublons-lot-7.sql` | Archive 26 doublons et questions qui donnaient la réponse (lot 7) |
+| `maj/17-relecture-questions.sql` | Relecture : 82 questions corrigées, 141 retirées (archivées) |
+| `maj/18-lot-8-questions.sql` | Lot 8 : 71 nouvelles questions (à relire avant publication, voir `contenu/README.md`) |
+| `maj/19-doublons-tunisie.sql` | Thème tunisie : 7 questions « 📍 » reformulées (même texte, photos différentes) |
+| `maj/22-motif-retrait.sql` | Colonne `archive_reason` : motif du retrait (page admin). À exécuter avant la nouvelle page admin |
+
+
 
 ### Outils
 ```cmd

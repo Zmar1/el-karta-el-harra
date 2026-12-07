@@ -340,9 +340,12 @@ RÈGLES (toutes obligatoires)
 2. Exactitude : UNIQUEMENT des faits établis, stables et vérifiables dans des sources sérieuses (encyclopédies,
    sites officiels, ouvrages de référence). Rien de récent ou d'encore en évolution. Si tu as le moindre doute sur
    un fait, n'écris PAS la question. Mieux vaut moins de questions que des questions fausses.
-3. Une seule bonne réponse, incontestable. Les 2 mauvaises réponses sont PLAUSIBLES : même catégorie, même format,
-   même ordre de grandeur, longueur proche de la bonne ; elles doivent faire hésiter quelqu'un qui connaît un peu le
-   sujet, mais aucune ne doit pouvoir être considérée comme juste. Jamais « tous », « aucun », ni réponse absurde.
+3. Une seule bonne réponse, incontestable. Les 2 mauvaises réponses sont PLAUSIBLES et de la MÊME NATURE que la bonne
+   (personne contre personne, ville contre ville, œuvre contre œuvre, date proche, même ordre de grandeur, longueur
+   proche) ; elles doivent faire hésiter quelqu'un qui connaît un peu le sujet, mais aucune ne doit pouvoir être
+   considérée comme juste. INTERDIT : une mauvaise réponse d'une autre catégorie ou évidemment fausse (une couleur
+   contre deux autres couleurs, un pays contre une ville, un sport sans rapport), une réponse écartée par le bon sens,
+   une bonne réponse reconnaissable à sa forme. Jamais « tous », « aucun », ni réponse absurde.
 4. Réponses courtes (idéalement 1 à 5 mots, 80 caractères maximum). La question ne contient pas la réponse, ni aucun
    indice qui la donne : AUCUN titre original ou nom en alphabet latin entre parenthèses (ex. interdit : « … (The Godfather) »),
    AUCUNE formule du type « يعرفوه بـ … » dans la question, et les propositions ne reprennent pas ces indices.
@@ -350,8 +353,9 @@ RÈGLES (toutes obligatoires)
    répéter la question. Si tu n'as pas d'anecdote sûre, laisse-la vide.
 6. Variantes : orthographes acceptées à l'écrit pour la bonne réponse, surtout en français / lettres latines
    (ex. « Zama », « Hadrumetum », « Ibn Khaldoun ») et synonymes arabes. Vide pour un nombre ou une date.
-7. Pas de question triviale (du type « capitale de la France ») ni de question de pure mémoire de chiffres sans
-   intérêt. Chaque question doit donner envie de connaître la réponse.
+7. Pas de question triviale (du type « capitale de la France », « couleur du carton rouge ») ni de question de pure
+   mémoire de chiffres sans intérêt, ni question qu'on résout par élimination. Chaque question doit donner envie de
+   connaître la réponse.
 8. Variété : alterne les sous-sujets, les époques et les tournures ; ne commence pas toutes les questions pareil.
 9. Interdit : reprendre une question de la liste « DÉJÀ DANS LE JEU », même reformulée, ou demander le même fait.
 10. Pas de caractère « | » ; guillemets « ».

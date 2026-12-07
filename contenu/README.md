@@ -107,13 +107,16 @@ La recherche Google n'est en général **pas incluse** dans le quota gratuit : l
    [
      { "src": "L3:57", "check": "صفاقس", "variants": "القرن 9; القرن التاسع" },
      { "src": "L3:19", "check": "المدرب", "question": "…", "fact": "…" },
-     { "src": "L3:12", "check": "…", "del": true },
+      { "src": "L3:12", "check": "…", "del": true, "motif": "doublon" },
+
      { "src": "B12", "check": "…", "good": "…", "bad": ["…", "…"], "accepted": ["…"] }
    ]
    ```
    `check` = un morceau de la question actuelle (protège contre une ligne décalée). Champs possibles :
    `question`, `good`, `bad` (les 2 mauvaises), `fact` (`""` = retirer), `variants` (lots) ou `accepted` (jeu),
-   `del` (lots seulement : une question du jeu ne se supprime pas, ses identifiants doivent rester).
+    `del` (lots seulement : une question du jeu ne se supprime pas, ses identifiants doivent rester) ; avec `del`, le
+    `motif` est obligatoire : `doublon`, `reponse-douteuse`, `trop-facile`, `reponse-dans-question` ou `autre`.
+
 3. **Essayer puis appliquer** :
    ```cmd
    node tools/appliquer-relecture.js C:\chemin\corrections --essai

@@ -69,6 +69,9 @@ create table if not exists public.questions (
   )
 );
 create index if not exists questions_topic_pos_idx on public.questions (topic_id, pos);
+-- Motif du retrait (page admin) : doublon, réponse douteuse, trop facile, réponse dans la question, autre
+alter table public.questions add column if not exists archive_reason text
+  check (archive_reason in ('doublon', 'reponse-douteuse', 'trop-facile', 'reponse-dans-question', 'autre'));
 
 
 -- ---------------------------------------------------------------------
@@ -371,4 +374,3 @@ drop policy if exists images_admin_delete on storage.objects;
 create policy images_admin_delete on storage.objects
   for delete to authenticated
   using (bucket_id = 'images' and (select public.is_admin()));
-

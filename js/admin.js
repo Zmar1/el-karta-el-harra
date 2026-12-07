@@ -18,6 +18,8 @@
   const conf = typeof CONFIG === 'object' && CONFIG ? CONFIG : {};
   const TABS = ['questions', 'import', 'reports', 'topics', 'players'];
   const STATUS = { published: '🟢 Publiée', draft: '📝 Brouillon', archived: '📦 Archivée' };
+  const REASONS = { doublon: 'Doublon', 'reponse-douteuse': 'Réponse douteuse', 'trop-facile': 'Trop facile', 'reponse-dans-question': 'Réponse dans la question', autre: 'Autre' };
+
   const LETTERS = ['أ', 'ب', 'ج'];
   const MIN_QUESTIONS = 10;  // en dessous, le jeu cache le thème (voir js/data.js)
   const PAGE = 1000;         // lignes par requête (limite de l'API Supabase)
@@ -321,7 +323,8 @@
         q.img ? h('span', { class: 'chip', title: 'Photo' }, '📷') : null,
         q.fact ? h('span', { class: 'chip', title: 'Anecdote' }, '💡') : null,
         q.accepted && q.accepted.length ? h('span', { class: 'chip', title: 'Réponses acceptées à l\'écrit' }, `✍️ ${q.accepted.length}`) : null,
-        q.typable === false ? h('span', { class: 'chip', title: 'Jamais posée à l\'écrit' }, '🚫✍️') : null),
+        q.typable === false ? h('span', { class: 'chip', title: 'Jamais posée à l\'écrit' }, '🚫✍️') : null,
+        q.status === 'archived' && q.archive_reason ? h('span', { class: 'chip archived', title: 'Motif du retrait' }, REASONS[q.archive_reason] || q.archive_reason) : null),
       h('span', { class: 'qrow-q', dir: 'auto' }, q.question),
       good !== null
         ? h('span', { class: 'qrow-a', dir: 'auto' }, `✅ ${good}`,
@@ -341,6 +344,8 @@
     $('#f-id').textContent = q ? `🆔 ${q.id}` : '';
     $('#f-topic').value = topicId || '';
     $('#f-status').value = q ? q.status : 'published';
+    $('#f-reason').value = (q && q.archive_reason) || '';
+
     $('#f-question').value = q ? q.question : '';
     [0, 1, 2].forEach((i) => { $(`#f-a${i}`).value = q && q.answers ? q.answers[i] || '' : ''; });
     const correct = q && Number.isInteger(q.correct) ? q.correct : 0;
@@ -382,6 +387,7 @@
     const row = {
       topic_id: topic ? topic.id : null,
       status: $('#f-status').value,
+      archive_reason: $('#f-status').value === 'archived' ? ($('#f-reason').value || null) : null,
       question: clean($('#f-question').value),
       answers: quiz ? [0, 1, 2].map((i) => clean($(`#f-a${i}`).value)) : null,
       correct: quiz ? Number(checked ? checked.value : 0) : null,
@@ -397,6 +403,7 @@
   function problemsOf(row, topic) {
     const errors = [];
     if (!topic) errors.push('Choisis un thème.');
+    if (row.status === 'archived' && !row.archive_reason) errors.push('Choisis le motif du retrait.');
     if (row.question.length < 3) errors.push('Écris la question.');
     else if (row.question.length > 300) errors.push('Question trop longue (300 caractères au maximum).');
     if (topic && topic.type === 'quiz') {
@@ -463,9 +470,14 @@
   async function toggleArchive() {
     if (!editing) return;
     const status = editing.status === 'archived' ? 'published' : 'archived';
+    const archive_reason = status === 'archived' ? ($('#f-reason').value || null) : null;
+    if (status === 'archived' && !archive_reason) {
+      $('#f-error').textContent = 'Choisis le motif du retrait avant d\'archiver.';
+      return;
+    }
     if (status === 'archived' && !confirm('Retirer cette question du jeu ? Tu pourras la remettre plus tard.')) return;
     setBusy('#f-archive', true);
-    const { data, error } = await sb.from('questions').update({ status }).eq('id', editing.id).select().single();
+    const { data, error } = await sb.from('questions').update({ status, archive_reason }).eq('id', editing.id).select().single();
     setBusy('#f-archive', false);
     if (error) {
       $('#f-error').textContent = errorText(error);
