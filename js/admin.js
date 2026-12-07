@@ -317,6 +317,11 @@
     purge.disabled = purgeable === 0;
     purge.textContent = `🗑️ Supprimer ${plural(purgeable, 'archivée')}`;
 
+    // Combien d'archivées n'ont pas encore de motif (sur tout le catalogue)
+    const none = questions.filter((q) => q.status === 'archived' && !q.archive_reason).length;
+    $('#q-reason option[value="none"]').textContent = `⚠️ Archivées sans motif (${none})`;
+    renderBulk(list);
+
     let note = '';
     const topic = topicOf(topicId);
     if (topic) {
@@ -365,6 +370,57 @@
     setBusy('#q-purge', false);
     renderAll();
     if (done) toast(`🗑️ ${plural(done, 'question supprimée')}`);
+  }
+
+  /* ---------- Actions en masse : s'appliquent à toutes les questions filtrées (pas seulement les 300 affichées) ---------- */
+  function renderBulk(list) {
+    const reason = $('#b-reason').value;
+    const archived = list.filter((q) => q.status === 'archived').length;
+    const active = list.length - archived;
+    $('#q-bulk').hidden = !list.length;
+    $('#b-apply').textContent = `🏷️ Motif pour ${plural(archived, 'archivée')}`;
+    $('#b-apply').disabled = !reason || !archived;
+    $('#b-archive').textContent = `📦 Archiver ${active} avec ce motif`;
+    $('#b-archive').disabled = !reason || !active;
+  }
+
+  // Applique un patch à une liste de questions, par paquets de 100
+  async function bulkUpdate(targets, patch, message) {
+    const ids = targets.map((q) => q.id);
+    const buttons = ['#b-apply', '#b-archive'];
+    buttons.forEach((b) => setBusy(b, true));
+    let done = 0;
+    try {
+      for (let i = 0; i < ids.length; i += 100) {
+        const { data, error } = await sb.from('questions').update(patch).in('id', ids.slice(i, i + 100)).select();
+        if (error) throw error;
+        data.forEach(putQuestion);
+        done += data.length;
+      }
+    } catch (e) {
+      toast(errorText(e), 'error');
+    }
+    buttons.forEach((b) => setBusy(b, false));
+    renderAll();
+    if (done) toast(`${message} : ${plural(done, 'question')}`);
+  }
+
+  async function applyReasonToArchived() {
+    const reason = $('#b-reason').value;
+    const targets = currentList().filter((q) => q.status === 'archived');
+    if (!reason || !targets.length) return;
+    if (!confirm(`Mettre le motif « ${REASONS[reason]} » sur ${plural(targets.length, 'question archivée')} ? `
+      + 'Les motifs déjà saisis seront remplacés.')) return;
+    await bulkUpdate(targets, { archive_reason: reason }, `🏷️ Motif « ${REASONS[reason]} » appliqué à`);
+  }
+
+  async function archiveWithReason() {
+    const reason = $('#b-reason').value;
+    const targets = currentList().filter((q) => q.status !== 'archived');
+    if (!reason || !targets.length) return;
+    if (!confirm(`Archiver ${plural(targets.length, 'question')} avec le motif « ${REASONS[reason]} » ? `
+      + 'Elles sortent du jeu ; rien n\'est effacé.')) return;
+    await bulkUpdate(targets, { status: 'archived', archive_reason: reason }, `📦 Archivée(s) (${REASONS[reason]})`);
   }
 
   function questionRow(q, withTopic) {
@@ -1043,6 +1099,9 @@
   $('#q-search').addEventListener('input', debounce(renderQuestions, 150));
   $('#q-new').addEventListener('click', () => openEditor(null, $('#q-topic').value));
   $('#q-purge').addEventListener('click', purgeArchived);
+  $('#b-reason').addEventListener('change', renderQuestions);
+  $('#b-apply').addEventListener('click', applyReasonToArchived);
+  $('#b-archive').addEventListener('click', archiveWithReason);
 
   $('#q-form').addEventListener('submit', saveQuestion);
   $('#q-form').addEventListener('input', renderPreview);
