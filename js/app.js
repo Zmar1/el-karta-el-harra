@@ -88,8 +88,13 @@ const App = (() => {
       ...TOPICS.filter((t) => t.type === 'love'),
     ];
 
+    const isWide = (t) => !!(t.featured || t.mix || t.type === 'love');
+    // Grille à 2 colonnes : si le nombre de petites tuiles est impair, la dernière prend toute la largeur
+    const small = ordered.filter((t) => !isWide(t));
+    const stretch = small.length % 2 === 1 ? small[small.length - 1] : null;
+
     ordered.forEach((t, i) => {
-      const wide = t.featured || t.mix || t.type === 'love';
+      const wide = isWide(t) || t === stretch;
       const tile = document.createElement('button');
       tile.type = 'button';
       tile.className = ['tile', wide && 'wide', t.featured && 'featured', t.type === 'love' && 'love']
@@ -173,6 +178,7 @@ const App = (() => {
   function home() {
     Duel.stop();
     Single.stop();
+    Kelma.stop();
     Core.clearLater();
     Core.clearConfetti();
     Core.releaseWake();
@@ -527,6 +533,7 @@ const App = (() => {
       'screen-duel': '#duel-quit',
       'screen-end': '#end-menu',
       'screen-ranking': '#ranking-back',
+      'screen-kelma': '#kelma-quit',
     };
     NativeApp.addListener('backButton', () => {
       const account = $('#account');

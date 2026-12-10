@@ -6,7 +6,7 @@
  *    (pré-téléchargées par js/data.js dans le cache IMG_CACHE).
  *  Les questions elles-mêmes sont mémorisées par js/data.js (localStorage), pas ici.
  */
-const CACHE = 'qalleb-v9';
+const CACHE = 'qalleb-v10';
 const IMG_CACHE = 'qalleb-img';
 const PLACES = ['bizerte', 'bulla-regia', 'carthage', 'chott-el-djerid', 'djerba', 'dougga', 'el-jem', 'ichkeul',
   'kairouan', 'kerkouane', 'matmata', 'monastir', 'sbeitla', 'sidi-bou-said', 'tabarka', 'tataouine', 'testour',
@@ -41,6 +41,8 @@ const ASSETS = [
   'js/core.js',
   'js/modes/duel.js',
   'js/modes/single.js',
+  'js/words.js',
+  'js/modes/kelma.js',
   'js/social.js',
   'js/app.js',
   ...PLACES.map((p) => `img/places/${p}.jpg`),
