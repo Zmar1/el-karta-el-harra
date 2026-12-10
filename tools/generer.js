@@ -71,6 +71,12 @@ préciser sourate/verset quand c'est utile. Ton respectueux.`,
   amthal: `Proverbes tunisiens (أمثال تونسية) AUTHENTIQUES et connus : « كمّل المثل: … » (le début du proverbe dans la
 question, la fin dans les réponses) ou « شنوّة معنى المثل: … ». Ne JAMAIS inventer ni modifier un proverbe. L'anecdote
 commence par « معناه: » et explique le sens en derja.`,
+  choufli: `Sitcom tunisienne « Choufli Hal » (شوفلي حل) : 5 saisons diffusées pendant le Ramadan de 2005 à 2009 sur
+Tunisie 7, écrite par Hatem Bel Hadj et réalisée par Slaheddine Essid. Personnages et acteurs (Slimane Labyedh joué par
+Kamel Touati, Sboui joué par Sofiene Chaari, et les autres membres de la famille, voisins et patients), répliques et
+expressions devenues cultes, situations et épisodes marquants, coulisses, génériques. UNIQUEMENT des faits sûrs et
+vérifiables (ne JAMAIS inventer un personnage, un lien de parenté ou une réplique) ; les mauvaises réponses sont
+d'autres personnages ou acteurs de la série, ou d'autres sitcoms tunisiennes connues.`,
 };
 
 const NIVEAUX = {
@@ -111,6 +117,10 @@ const SOUS_SUJETS = {
   amthal: ['proverbes sur le travail et l\'argent', 'proverbes sur la famille et les voisins', 'proverbes sur la parole',
     'proverbes sur la patience et le destin', 'proverbes sur l\'amitié', 'proverbes sur la nourriture', 'proverbes sur la ruse',
     'sens des proverbes (« شنوّة معنى المثل »)'],
+  choufli: ['personnages principaux et leurs acteurs', 'famille de Slimane Labyedh (liens de parenté)',
+    'Sboui et ses répliques', 'voisins, amis et personnages secondaires', 'patients du cabinet et invités célèbres',
+    'répliques et expressions cultes', 'épisodes et situations marquants', 'coulisses, tournage et équipe technique',
+    'carrière des acteurs de la série', 'diffusion, saisons et succès de la série'],
 };
 
 // ---------------------------------------------------------------- outils

@@ -455,4 +455,13 @@ const ANSWERS = {
   'din-116': ['aumône', 'sadaqa'],
   'din-117': ['نصف الإيمان', 'la moitié de la foi'],
   'alghaz-23': [],
+
+  /* ---------- شوفلي حل ---------- */
+  'choufli-1': ['تونس سبعة', 'Tunisie 7', 'TV7', 'Canal 7', 'الوطنية 1'],
+  'choufli-5': ['سيتكوم', 'sitcom', 'كوميديا', 'comédie'],
+  'choufli-6': ['بلحاج', 'Hatem Bel Hadj', 'Hatem Belhaj'],
+  'choufli-7': ['الصيد', 'Slaheddine Essid', 'Slah Essid'],
+  'choufli-8': ['التواتي', 'Kamel Touati'],
+  'choufli-9': ['نفساني', 'طبيب نفسي', 'psychiatre', 'psy'],
+  'choufli-10': ['الشعري', 'Sofiene Chaari', 'Sofien Chaari', 'Soufiene Chaari'],
 };

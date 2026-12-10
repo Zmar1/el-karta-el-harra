@@ -25,7 +25,17 @@ Chaque dossier `lot-N/` contient les fichiers validés `.txt` et les proposition
 
 Chaque dossier `lot-N/` contient **un fichier par thème** (le nom du fichier = identifiant du thème :
 `tunisie.txt`, `culture.txt`, `geographie.txt`, `sciences.txt`, `cinema-musique.txt`, `sport.txt`,
-`alghaz.txt`, `din.txt`, `amthal.txt`).
+`alghaz.txt`, `din.txt`, `amthal.txt`, `choufli.txt`).
+
+## Nouveau thème intégré (ex. 📺 شوفلي حل)
+
+1. Créer `js/topics/<id>.js` (au moins 10 questions), l'ajouter dans `index.html` (balise `<script>`) et dans `sw.js`.
+2. Réponses acceptées à l'écrit : `js/topics/_answers.js` (clés `<id>-N`).
+3. `node tools/export-seed.js` puis `node tools/theme-to-sql.js <id>` → `supabase/maj/NN-theme-<id>.sql` à exécuter dans
+   Supabase **avant** tout lot de ce thème (le thème doit exister dans la base).
+4. Pour la génération IA : consigne et sous-sujets dans `tools/generer.js` (`GUIDE`, `SOUS_SUJETS`).
+   Le thème `choufli` est traité comme un thème sensible : relecture humaine obligatoire (personnages, liens de
+   parenté et répliques sont faciles à inventer pour une IA).
 
 ## Format (une question par ligne)
 

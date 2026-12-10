@@ -14,7 +14,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const THEMES = ['tunisie', 'culture', 'geographie', 'sciences', 'cinema-musique', 'sport', 'alghaz', 'din', 'amthal'];
+const THEMES = ['tunisie', 'culture', 'geographie', 'sciences', 'cinema-musique', 'sport', 'alghaz', 'din', 'amthal', 'choufli'];
 
 function parseArgs(argv) {
   const o = { count: 100, lot: '', modele: '', pause: 15, niveau: '' };

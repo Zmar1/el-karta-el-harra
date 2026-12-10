@@ -53,7 +53,8 @@ function reason(topic, it) {
   if (existing.has(`${topic}|${norm(it.question)}`)) return 'doublon avec les questions intégrées';
 
   // Ces thèmes sont faciles à inventer : aucun nouveau lot n'est accepté sans vérification humaine externe.
-  if (topic === 'amthal' || topic === 'din' || topic === 'alghaz') return 'thème sensible : vérification humaine externe obligatoire';
+  // (choufli : personnages, liens de parenté et répliques d'une série, très faciles à inventer pour une IA)
+  if (['amthal', 'din', 'alghaz', 'choufli'].includes(topic)) return 'thème sensible : vérification humaine externe obligatoire';
 
   return null;
 }

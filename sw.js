@@ -6,7 +6,7 @@
  *    (pré-téléchargées par js/data.js dans le cache IMG_CACHE).
  *  Les questions elles-mêmes sont mémorisées par js/data.js (localStorage), pas ici.
  */
-const CACHE = 'qalleb-v8';
+const CACHE = 'qalleb-v9';
 const IMG_CACHE = 'qalleb-img';
 const PLACES = ['bizerte', 'bulla-regia', 'carthage', 'chott-el-djerid', 'djerba', 'dougga', 'el-jem', 'ichkeul',
   'kairouan', 'kerkouane', 'matmata', 'monastir', 'sbeitla', 'sidi-bou-said', 'tabarka', 'tataouine', 'testour',
@@ -32,6 +32,7 @@ const ASSETS = [
   'js/topics/alghaz.js',
   'js/topics/din.js',
   'js/topics/amoureux.js',
+  'js/topics/choufli.js',
   'js/topics/_answers.js',
   'js/data.js',
   'js/account.js',
