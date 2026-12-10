@@ -2164,80 +2164,154 @@ body {
 .tile.love .tile-chip { background: #FCE4EE; color: var(--pink); }
 .tile-art { opacity: 0.06; filter: grayscale(1); }
 
-/* Bouton → : seule touche de couleur, dans la couleur du thème */
-.tile-go {
-  position: absolute;
-  bottom: 12px;
-  inset-inline-end: 12px;
-  z-index: 1;
-  width: 32px;
-  height: 32px;
+/* Bouton → : seule touche de couleur, placé DANS le flux (jamais sur le texte) */
+.tile .tile-top { display: contents; }
+.tile .tile-ring { order: 1; width: 84px; height: 84px; padding: 6px; }
+.tile .tile-ring::before { inset: 6px; }
+.tile .tile-text { order: 2; }
+.tile .tile-go {
+  order: 3;
+  position: static;
+  flex: none;
+  align-self: center;
+  margin-top: auto;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
+  border: 0;
   border-radius: 50%;
   background: var(--c1);
   color: #FFFFFF;
   font-size: 1rem;
+  font-weight: 800;
   line-height: 1;
-  box-shadow: 0 6px 12px -6px var(--c1);
+  box-shadow: 0 8px 14px -8px var(--c1);
 }
+@media (hover: hover) { .tile:hover .tile-go { transform: translateX(-4px); background: var(--c1); } }
+.tile .tile-ring > .tile-medal { font-size: 2.3rem; }
+.tile { min-height: 0; }
 
-/* Grandes cartes (horizontales) */
-.tile.wide { padding: 14px 16px; }
-.tile.wide .tile-ring { width: 80px; height: 80px; padding: 6px; }
-.tile.wide .tile-ring::before { inset: 6px; }
-.tile.wide .tile-text { align-items: flex-start; text-align: start; padding-inline-end: 34px; }
-.tile.wide .tile-go { top: 50%; bottom: auto; transform: translateY(-50%); }
+/* Grandes cartes (horizontales) : emoji | texte | flèche en bas */
+.tile.wide { padding: 14px 16px; align-items: center; }
+.tile.wide .tile-ring { width: 76px; height: 76px; }
+.tile.wide .tile-text { align-items: flex-start; text-align: start; flex: 1; min-width: 0; }
+.tile.wide .tile-go { align-self: flex-end; margin-top: 0; }
+/* Ruban « جديد » : petit badge en haut, ne gêne ni le texte ni la flèche */
+.tile[data-ribbon]::after { top: 10px; inset-inline-end: 12px; padding: 2px 9px; font-size: 0.68rem; }
+.tile:not(.wide)[data-ribbon]::after { inset-inline-end: auto; inset-inline-start: 10px; }
+.tile:not(.wide)[data-ribbon] { padding-top: 40px; }
 .tile.featured .tile-name { font-size: 1.5rem; }
 .tile.featured .tile-art { font-size: 7rem; }
 
 
 
-/* ---- Dos des cartes à choisir : bleu nuit, motif losange, médaillon doré ---- */
+/* =====================================================================
+   CARTES DESIGN 6 — style « carte premium » épuré :
+   dos bleu nuit + motif khatam discret + grand numéro blanc souligné d'or,
+   face révélée blanche avec une simple bande à la couleur du joueur.
+   ===================================================================== */
 .face.front {
-  --khatam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 2 L42 22 L22 42 L2 22 Z M22 12 L32 22 L22 32 L12 22 Z' fill='none' stroke='%23fff' stroke-opacity='.14' stroke-width='1.2'/%3E%3C/svg%3E");
+  --khatam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 2 L42 22 L22 42 L2 22 Z M22 12 L32 22 L22 32 L12 22 Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1.2'/%3E%3C/svg%3E");
   background:
-    radial-gradient(120% 55% at 50% 0%, rgba(255, 255, 255, 0.3), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 38%),
     var(--khatam),
-    linear-gradient(165deg, #3B8FE6 0%, #0E5AA7 45%, #082E5C 100%);
-  box-shadow: 0 12px 24px -12px rgba(6, 30, 66, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    linear-gradient(160deg, #1D5797 0%, #0E3A6E 55%, #0A2647 100%);
+  box-shadow: 0 10px 22px -12px rgba(6, 30, 66, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
-/* Liseré blanc fin en arche (une seule couleur d'accent : le numéro doré) */
+/* Arche fine (rappel des portes de Sidi Bou Saïd) */
 .face.front::after {
-  inset: 6px;
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  inset: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px 999px 10px 10px;
+  background: none;
 }
-/* Numéro = médaillon nacré et lumineux */
+/* Numéro : grand chiffre blanc, petit trait doré dessous (seule touche dorée) */
 .face.front .num {
-  background: radial-gradient(circle at 32% 28%, #FFFFFF 0 22%, #FFF0B3 55%, #F2C14E 100%);
-  color: #0A3B73;
+  width: auto;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18em;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #FFFFFF;
   font-family: var(--font-title);
   font-weight: 700;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22), 0 0 20px rgba(242, 193, 78, 0.55), 0 6px 12px -4px rgba(0, 0, 0, 0.55);
+  font-size: clamp(1.25rem, 5.6vw, 1.9rem);
+  line-height: 1;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   transition: transform 0.3s var(--ease-back);
 }
-@media (hover: hover) {
-  .card:not(.played):not(.picked):hover .face.front .num { transform: scale(1.12) rotate(-6deg); }
+.face.front .num::after {
+  content: '';
+  width: 0.7em;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--gold);
+  box-shadow: 0 0 10px rgba(242, 193, 78, 0.7);
+  transition: width 0.3s var(--ease-out);
 }
+.board-single .face.front .num { font-size: clamp(1.9rem, 9vw, 2.9rem); }
+.qcard .face.front .num { font-size: 3.4rem; }
+.big-card .face.front .num { font-size: 4.4rem; }
+@media (hover: hover) {
+  .card:not(.played):not(.picked):hover .face.front .num { transform: translateY(-3px); }
+  .card:not(.played):not(.picked):hover .face.front .num::after { width: 1.2em; }
+}
+.board .card:not(.played) .face.front {
+  box-shadow: 0 0 0 2px rgba(var(--me-rgb), 0.9), 0 10px 20px -12px rgba(var(--me-rgb), 0.9);
+}
+.face .tag { background: rgba(255, 255, 255, 0.95); box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.6); }
 
-/* Variante 🌶️ : porte de braise */
+/* Variante 🌶️ : braise (même construction, teinte orange) */
 .card.hot .face.front,
 .qcard.hot .face.front,
 .big-card.hot .face.front {
   background:
-    radial-gradient(120% 55% at 50% 0%, rgba(255, 255, 255, 0.3), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 38%),
     var(--khatam),
-    linear-gradient(165deg, #FFB072 0%, #EE5A1E 50%, #A93A0A 100%);
+    linear-gradient(160deg, #F2793A 0%, #C9430F 55%, #8E2A06 100%);
 }
 
 /* Variante Amoureux : rose bougainvillier */
 .theme-love .face.front,
 .modal.theme-love .big-card .face.front {
   background:
-    radial-gradient(120% 55% at 50% 0%, rgba(255, 255, 255, 0.3), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 38%),
     var(--khatam),
-    linear-gradient(165deg, #FF9CC6 0%, #D6336C 50%, #8E1A49 100%);
+    linear-gradient(160deg, #E85A93 0%, #B4255A 55%, #7E1640 100%);
+}
+
+/* ---- Face révélée : blanche, bande en haut à la couleur du joueur ---- */
+.card { --pc: var(--p1); }
+.card.by-p2 { --pc: var(--p2); }
+.card .face.back {
+  border: 0;
+  background: #FFFFFF;
+  box-shadow: inset 0 0 0 1px var(--line), inset 0 5px 0 var(--pc);
+}
+.card.is-correct .face.back { background: #F2FAF5; }
+.card.is-wrong .face.back { background: #FDF4F4; }
+.card .back .result { font-family: var(--font-title); }
+.card.played .back::after { top: 9px; }
+
+.qcard .face.back,
+.zone .qcard .face.back {
+  border: 0;
+  background: #FFFFFF;
+  box-shadow: inset 0 6px 0 var(--me, var(--blue)), var(--shadow);
+}
+.modal .big-card .face.back {
+  border: 0;
+  background: #FFFFFF;
+  box-shadow: inset 0 6px 0 var(--player, var(--blue)), 0 30px 60px -20px rgba(20, 33, 61, 0.6);
+}
+.modal.theme-love .big-card .face.back {
+  background: #FFF8FB;
+  box-shadow: inset 0 6px 0 var(--pink), 0 30px 60px -20px rgba(20, 33, 61, 0.6);
 }
 
 /* ================= Accessibilité ================= */
