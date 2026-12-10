@@ -7,6 +7,7 @@ des cartes face cachée, on en touche une, elle se retourne et révèle une ques
 
 | Nouveauté | Pourquoi les joueurs le préfèrent |
 |---|---|
+| ⚡ **إلعب توّا** — jouer en 1 geste | Le gros bouton de l'accueil lance 10 cartes « خلطة » en solo, **sans compte ni écran de réglages** (niveau et chrono mémorisés). |
 | 🗓️ **تحدّي اليوم** — défi du jour | Les **mêmes 10 questions pour tout le monde** chaque jour, une seule tentative, **série de jours 🔥**, résultat partageable en grille d'emojis (style Wordle) : `🟩🟩🟥🌶️🟩🧿…` |
 | 🤝 **تحدّى صاحبك** — défi par lien | Après une partie solo, un lien WhatsApp/Messenger fait rejouer **exactement les mêmes cartes** à un ami, avec ton score à battre affiché. Aucun compte, aucun serveur. |
 | 🌶️ **Cartes حارّة** | 2 cartes (3 sur 12) sont visibles en orange : **2 points** si bonne réponse → le choix de la carte devient stratégique. |
@@ -16,8 +17,9 @@ des cartes face cachée, on en touche une, elle se retourne et révèle une ques
 | 🗣️ **كمّل المثل** | Nouveau thème : compléter des **proverbes tunisiens**, avec leur sens expliqué. |
 | 💡 **تعرفشي؟** | Une anecdote s'affiche après la réponse (thème Tunisie, proverbes). |
 | 🔥 **Séries** | « 🔥 3 متتاليين! » après 3 bonnes réponses d'affilée ; « شكبّة! 🃏 » pour un 10/10. |
-| ❓ **Aide intégrée** | Explication illustrée à la 1ʳᵉ visite (et via le bouton ؟). |
+| ❓ **Aide intégrée** | Bouton ؟ toujours disponible ; à la 1ʳᵉ visite, un simple mot de bienvenue (aucune fenêtre qui bloque l'accueil). |
 | 📴 **Hors ligne** | Installable comme une appli, **fonctionne sans Internet** (service worker). |
+| 📣 **Partenaires** | Une seule carte « إشهار » discrète sur l'accueil (sans pistage) et un lien « أعلن معانا » pour les annonceurs — voir `js/config.js`. |
 
 ## 🎨 Design tunisien
 
@@ -180,6 +182,14 @@ Pas de minuteur, pas de gagnant : un bilan des cœurs à la fin.
 - Installable sur l'écran d'accueil (bouton 📲 sur Android), raccourci « تحدّي اليوم », **jouable hors ligne**
 
 > 💡 En face à face, bloquez la rotation automatique du téléphone. Le son fonctionne aussi avec le bouton silencieux de l'iPhone.
+
+**Légèreté** : aucun flou d'arrière-plan (`backdrop-filter`) ni fond `fixed`, animations décoratives limitées à quelques
+passages (seules les mouettes du panorama tournent en boucle), police calligraphique du titre réduite aux lettres
+de « قلّب الكارطة » (paramètre `text=` de Google Fonts).
+
+**Partenaires** (`js/config.js`) : `contactEmail` affiche « 📣 أعلن معانا » en bas de l'accueil (e-mail pré-rempli) ;
+`sponsor: { emoji, title, text, url }` (ou `image` au lieu d'`emoji`, adresses en `https://` uniquement) affiche une
+carte « إشهار » sous les thèmes. Mettre à jour `confidentialite.html` avant d'activer une carte partenaire.
 
 ## 🧱 Technologies & structure
 
@@ -503,3 +513,4 @@ Le jeu gère déjà le déblocage audio des navigateurs mobiles et le bouton sil
 - monte le **volume « média »** du téléphone (sur Android, c'est un volume séparé de la sonnerie) ;
 - touche l'écran une fois : le son se réactive après un appel ou un verrouillage ;
 - dans les navigateurs intégrés (Messenger, Instagram…), ouvre plutôt le lien dans Chrome / Safari.
+

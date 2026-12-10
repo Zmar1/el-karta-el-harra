@@ -69,7 +69,6 @@ body {
   line-height: 1.55;
   color: var(--ink);
   background: var(--pattern), radial-gradient(120% 70% at 50% 0%, #FFFFFF 0%, var(--sand) 75%);
-  background-attachment: fixed;
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: hidden;
@@ -82,24 +81,6 @@ body {
 input, select { user-select: text; -webkit-user-select: text; }
 
 [hidden] { display: none !important; }
-
-/* ================= Fond : bougainvilliers & ciel ================= */
-.bg-blobs span {
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(70px);
-  z-index: -1;
-  animation: float 20s ease-in-out infinite;
-}
-.bg-blobs span:nth-child(1) { width: 260px; height: 260px; background: var(--pink); opacity: 0.16; top: -90px; left: -80px; }
-.bg-blobs span:nth-child(2) { width: 300px; height: 300px; background: var(--blue); opacity: 0.12; bottom: -110px; right: -90px; animation-delay: -7s; }
-.bg-blobs span:nth-child(3) { width: 200px; height: 200px; background: var(--gold); opacity: 0.14; top: 45%; left: 55%; animation-delay: -13s; }
-
-@keyframes float {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(30px, -24px) scale(1.08); }
-  66% { transform: translate(-24px, 30px) scale(0.95); }
-}
 
 /* ================= Écrans ================= */
 .screen {
@@ -161,7 +142,7 @@ h1 {
   line-height: 1;
   margin: 4px 0 8px;
 }
-.hero-emoji.bounce { animation: bounce 1.2s ease-in-out infinite; }
+.hero-emoji.bounce { animation: bounce 1.2s ease-in-out 3; }
 @keyframes bounce { 50% { transform: translateY(-10px); } }
 
 /* ---- Boutons ---- */
@@ -239,17 +220,6 @@ h1 {
 .home-head .accent { color: var(--red); }
 .home-head .subtitle { margin-bottom: 6px; }
 
-.logo-img {
-  width: 96px;
-  height: 96px;
-  filter: drop-shadow(0 10px 14px rgba(var(--blue-rgb), 0.25));
-  animation: sway 4s ease-in-out infinite;
-}
-@keyframes sway {
-  0%, 100% { transform: rotate(-4deg) translateY(0); }
-  50% { transform: rotate(4deg) translateY(-4px); }
-}
-
 .tagline {
   display: inline-flex;
   align-items: center;
@@ -262,14 +232,6 @@ h1 {
   color: var(--red-dark);
   font-weight: 700;
   font-size: 0.85rem;
-}
-
-.frieze {
-  height: 14px;
-  border-radius: 4px;
-  background: var(--frieze) repeat-x;
-  background-size: auto 14px;
-  box-shadow: 0 3px 8px -4px rgba(20, 33, 61, 0.35);
 }
 
 .topic-grid {
@@ -339,14 +301,6 @@ h1 {
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 .tile-desc { font-size: 0.8rem; line-height: 1.45; opacity: 0.95; }
-.tile-badge {
-  margin-top: 6px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
 
 .tile.wide {
   grid-column: 1 / -1;
@@ -377,7 +331,7 @@ h1 {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   z-index: 2;
 }
-.tile.love .tile-medal { animation: heartbeat 1.4s ease-in-out infinite; }
+.tile.love .tile-medal { animation: heartbeat 1.4s ease-in-out 3; }
 @keyframes heartbeat {
   0%, 100% { transform: scale(1); }
   15% { transform: scale(1.12); }
@@ -638,8 +592,9 @@ h1 {
   inset: 0;
   background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.3) 45%, transparent 60%);
   transform: translateX(-100%);
-  animation: shine 4.5s ease-in-out infinite;
+  animation: shine 4.5s ease-in-out 3; /* 3 reflets puis repos : moins de calcul pendant la partie */
 }
+.card.played .face.front::before, .big-card .face.front::before { animation: none; }
 @keyframes shine {
   0%, 60% { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
@@ -1041,7 +996,7 @@ h1 {
 .zone .next { flex: none; margin: 0; padding: 12px 20px; animation: rise 0.4s var(--ease-back) backwards; }
 
 .view-end { flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
-.end-emoji { font-size: 3.2rem; line-height: 1; animation: bounce 1.2s ease-in-out infinite; }
+.end-emoji { font-size: 3.2rem; line-height: 1; animation: bounce 1.2s ease-in-out 3; }
 .end-title { font-family: var(--font-title); font-size: 1.9rem; font-weight: 700; color: var(--me); }
 .end-score { font-size: 1rem; font-weight: 700; color: var(--muted); }
 .end-actions { display: flex; gap: 10px; width: 100%; max-width: 360px; margin-top: 8px; }
@@ -1176,9 +1131,7 @@ h1 {
   align-items: center;
   justify-content: center;
   padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
-  background: rgba(20, 33, 61, 0.45);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(20, 33, 61, 0.55); /* sans flou d'arrière-plan : coûteux sur les petits téléphones */
   opacity: 0;
   transition: opacity 0.3s;
 }
@@ -1438,7 +1391,7 @@ h1 {
   line-height: 1;
   box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.45);
 }
-.daily:not(.done) .daily-icon { animation: wiggle 2.4s ease-in-out infinite; }
+.daily:not(.done) .daily-icon { animation: wiggle 2.4s ease-in-out 3; }
 @keyframes wiggle {
   0%, 70%, 100% { transform: rotate(0); }
   76% { transform: rotate(-12deg); }
@@ -1490,14 +1443,24 @@ h1 {
 .quick-btn small { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
 .quick-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
 .install-btn {
-  border: 2px dashed rgba(var(--blue-rgb), 0.35);
-  background: var(--sky);
+  border: 0;
+  background: #fff;
   color: var(--blue);
-  font-weight: 700;
+  font-weight: 800;
   font-size: 0.92rem;
+  box-shadow: 0 0 0 2px rgba(var(--blue-rgb), 0.18), 0 10px 20px -16px rgba(var(--blue-rgb), 0.9);
 }
 .install-btn:active { transform: scale(0.98); }
-.home-pick { text-align: center; color: var(--muted); font-weight: 700; font-size: 0.95rem; margin-top: 6px; }
+.home-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+.home-pick::before, .home-pick::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
 /* ================= Aide (feuille du bas) ================= */
 .sheet {
@@ -1508,9 +1471,7 @@ h1 {
   align-items: flex-end;
   justify-content: center;
   padding: max(16px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
-  background: rgba(20, 33, 61, 0.45);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(20, 33, 61, 0.5);
   opacity: 0;
   transition: opacity 0.25s;
 }
@@ -1600,7 +1561,6 @@ h1 {
   .qcard .hint, .wait-sub { display: none; }
   .view-answer .answers .opt { font-size: 0.98rem; padding: 8px 12px; }
   .tile { min-height: 150px; }
-  .logo-img { width: 72px; height: 72px; }
   .legend { display: none; }
   .fact { font-size: 0.8rem; padding: 6px 10px; }
 }
@@ -1609,7 +1569,7 @@ h1 {
    DESIGN 2.0 — touche artistique : panorama de Sidi Bou Saïd, calligraphie
    roqaa, verre dépoli, boutons-pilules avec reflet, transitions douces
    ===================================================================== */
-:root { --glass: rgba(255, 253, 248, 0.74); --glass-border: rgba(255, 255, 255, 0.8); }
+:root { --glass: rgba(255, 253, 248, 0.96); --glass-border: rgba(255, 255, 255, 0.9); }
 
 body {
   background:
@@ -1618,15 +1578,13 @@ body {
     radial-gradient(70% 45% at 50% 105%, rgba(242, 193, 78, 0.2), transparent 70%),
     var(--pattern),
     linear-gradient(180deg, #FFFDF8, var(--sand));
-  background-attachment: fixed;
 }
-.bg-blobs { display: none; } /* remplacé par des dégradés fixes : plus léger sur mobile */
 
 /* Transitions entre écrans */
-.screen.active { animation: screen-in 0.45s var(--ease-out) both; }
-@keyframes screen-in { from { opacity: 0; transform: translateY(12px); } }
+.screen.active { animation: screen-in 0.35s var(--ease-out) both; }
+@keyframes screen-in { from { opacity: 0; transform: translateY(10px); } }
 
-/* ---- Accueil : panorama animé + titre calligraphié ---- */
+/* ---- Accueil : panorama (seules les mouettes bougent) + titre calligraphié ---- */
 .home-head { padding-top: 0; }
 .hero-art {
   display: block;
@@ -1641,15 +1599,11 @@ body {
 .hero-art .flowers { fill: var(--pink); opacity: 0.9; }
 .hero-art .gull { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; animation: gull 16s linear infinite; }
 .hero-art .g2 { animation-duration: 21s; animation-delay: -8s; }
-.hero-art .sun { transform-box: fill-box; transform-origin: center; animation: sun 5s ease-in-out infinite; }
-.hero-art .sea { animation: sea 7s ease-in-out infinite alternate; }
 @keyframes gull {
   from { transform: translate(-90px, 0); }
   50% { transform: translate(170px, -6px); }
   to { transform: translate(430px, 0); }
 }
-@keyframes sun { 50% { transform: scale(1.12); } }
-@keyframes sea { to { transform: translateX(-30px); } }
 
 .home-title {
   position: relative;
@@ -1660,8 +1614,6 @@ body {
   padding: 8px 24px 10px;
   border-radius: 26px;
   background: var(--glass);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  backdrop-filter: blur(14px) saturate(1.3);
   border: 1px solid var(--glass-border);
   box-shadow: 0 16px 34px -22px rgba(20, 33, 61, 0.55);
 }
@@ -1682,24 +1634,20 @@ body {
 }
 .home-head .tagline { margin-top: 0; padding: 0; background: transparent; border: 0; }
 
-/* ---- Verre dépoli ---- */
+/* ---- Cartes claires (anciennement « verre dépoli » : le flou coûtait cher sur mobile) ---- */
 .panel, .sheet-card {
   background: var(--glass);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
-  backdrop-filter: blur(16px) saturate(1.2);
   border: 1px solid var(--glass-border);
   box-shadow: 0 30px 60px -34px rgba(20, 33, 61, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 .icon-btn {
-  background: rgba(255, 255, 255, 0.8);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.95);
   border-color: rgba(255, 255, 255, 0.95);
   box-shadow: 0 8px 18px -10px rgba(20, 33, 61, 0.55);
   transition: transform 0.15s var(--ease-back);
 }
 
-/* ---- Boutons : pilules avec reflet ---- */
+/* ---- Boutons : pilules avec reflet (2 passages puis repos) ---- */
 .btn { border-radius: 999px; letter-spacing: 0.2px; }
 .btn.primary, .btn.love, .btn.share { position: relative; overflow: hidden; }
 .btn.primary::after, .btn.love::after, .btn.share::after {
@@ -1709,7 +1657,7 @@ body {
   pointer-events: none;
   background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.38) 50%, transparent 65%);
   transform: translateX(-130%);
-  animation: btn-shine 4.5s ease-in-out infinite;
+  animation: btn-shine 4.5s ease-in-out 2;
 }
 @keyframes btn-shine { 0%, 72% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
 
@@ -1859,6 +1807,121 @@ body {
 .daily-streak { background: rgba(242, 193, 78, 0.95); color: var(--ink); }
 @media (hover: hover) { .daily:hover .tile-go { transform: translateX(-4px); background: rgba(255, 255, 255, 0.36); } }
 
+/* ---- Accueil v3 : promesse en 1 ligne, bouton « ⚡ إلعب توّا », partenaire, pied de page ---- */
+.home-stats {
+  margin: 2px auto 0;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.home-stats:empty { display: none; }
+
+/* Bouton principal : la porte bleue de Sidi Bou Saïd, médaillon doré, 1 geste pour jouer */
+.play-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 84px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 28px;
+  color: #fff;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  background:
+    radial-gradient(120% 100% at 100% 0%, rgba(255, 255, 255, 0.28), transparent 55%),
+    linear-gradient(155deg, #2A7BD0, var(--blue) 55%, var(--blue-dark));
+  box-shadow: 0 18px 34px -18px rgba(var(--blue-rgb), 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  animation: pop 0.45s var(--ease-back) backwards;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.play-btn::after { /* un seul reflet à l'arrivée : attire l'œil sans tourner en boucle */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+  transform: translateX(-130%);
+  animation: btn-shine 2.2s ease-in-out 0.6s 1 both;
+}
+.play-btn:active { transform: scale(0.98); box-shadow: 0 8px 18px -12px rgba(var(--blue-rgb), 0.95); }
+@media (hover: hover) {
+  .play-btn:hover { transform: translateY(-2px); }
+  .play-btn:hover .tile-go { transform: translateX(-4px); background: rgba(255, 255, 255, 0.36); }
+}
+.play-ico {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 1.8rem;
+  line-height: 1;
+  transform: rotate(-4deg);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 10px 18px -10px rgba(0, 0, 0, 0.55);
+}
+.play-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.play-text b { font-family: var(--font-title); font-weight: 700; font-size: 1.6rem; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+.play-text small { font-size: 0.8rem; font-weight: 700; opacity: 0.92; }
+
+/* Carte partenaire : même famille visuelle que l'appli, toujours marquée « إشهار » */
+.sponsor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 0 10px 24px -20px rgba(20, 33, 61, 0.6);
+}
+.sponsor:active { transform: scale(0.98); }
+.sponsor-ico {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--sand);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.sponsor-ico img { width: 100%; height: 100%; object-fit: cover; }
+.sponsor-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.sponsor-text small { font-size: 0.68rem; font-weight: 800; color: var(--muted); }
+.sponsor-text b { font-size: 1rem; color: var(--blue-dark); }
+.sponsor-text span { font-size: 0.82rem; color: var(--muted); }
+
+.home-foot {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 4px 0 max(8px, env(safe-area-inset-bottom));
+}
+.foot-link {
+  padding: 6px 4px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: none;
+}
+.foot-link:active { color: var(--blue); }
+
 /* ================= Comptes joueurs & classements (phase 2) ================= */
 /* Accueil : « 🏆 الترتيب · 👤 حسابي » */
 .social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -1868,8 +1931,12 @@ body {
   min-width: 0;
   padding: 10px 12px;
   font-size: 1.02rem;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line), 0 10px 22px -18px rgba(20, 33, 61, 0.7);
   animation-delay: 0.05s;
 }
+.social-btn:active { transform: scale(0.97); box-shadow: 0 0 0 1px var(--line); }
 .social-ico { flex: none; font-size: 1.45rem; line-height: 1; }
 .social-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.25; }
 .social-text > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

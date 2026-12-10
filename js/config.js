@@ -21,6 +21,12 @@ const CONFIG = {
   googleLogin: false,
   // Adresse publique du jeu : utilisée dans les liens partagés depuis l'application Android
   siteUrl: 'https://zmar1.github.io/qalleb-el-karta/',
+  // Lien « 📣 أعلن معانا » en bas de l'accueil (annonceurs) ; vide = lien masqué
+  contactEmail: 'marwen1.zarrouki@gmail.com',
+  // Carte partenaire sur l'accueil (une seule, discrète, marquée « إشهار », aucun pistage) ; null = masquée.
+  // ex. { emoji: '☕', title: 'قهوة الحومة', text: '-10% للاعبين قلّب الكارطة', url: 'https://…' }
+  //     (« image »: 'https://…/logo.png' remplace l'emoji ; mettre à jour confidentialite.html avant d'activer)
+  sponsor: null,
 };
 
 

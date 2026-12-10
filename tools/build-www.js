@@ -30,7 +30,8 @@ function main() {
 
   // Contrôle : tout ce que index.html charge doit être présent
   const html = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8');
-  const refs = [...html.matchAll(/(?:src|href)="([^"#:]+)"/g)].map((m) => m[1]);
+  // (« ?v=6 » = simple numéro de version contre le cache du navigateur : ignoré pour le contrôle)
+  const refs = [...html.matchAll(/(?:src|href)="([^"#:]+)"/g)].map((m) => m[1].split('?')[0]);
   const missing = refs.filter((ref) => !fs.existsSync(path.join(OUT, ref)));
   if (missing.length) {
     console.error(`❌ Fichiers manquants dans www/ : ${missing.join(', ')}`);

@@ -30,6 +30,11 @@ const App = (() => {
     dailyTitle: $('#daily-title'),
     dailyStatus: $('#daily-status'),
     dailyStreak: $('#daily-streak'),
+    playBtn: $('#play-btn'),
+    playSub: $('#play-sub'),
+    homeStats: $('#home-stats'),
+    sponsor: $('#sponsor'),
+    adsLink: $('#ads-link'),
     installBtn: $('#install-btn'),
     helpBtn: $('#help-btn'),
     help: $('#help'),
@@ -94,7 +99,8 @@ const App = (() => {
       if (t.ribbon) tile.dataset.ribbon = t.ribbon;
       tile.style.setProperty('--c1', t.colors[0]);
       tile.style.setProperty('--c2', t.colors[1]);
-      tile.style.animationDelay = `${i * 70}ms`;
+      // Apparition en cascade courte : toute la grille est là en moins de 0,3 s
+      tile.style.animationDelay = `${Math.min(i, 6) * 40}ms`;
 
       const span = (cls, txt) => {
         const s = document.createElement('span');
@@ -135,6 +141,10 @@ const App = (() => {
       });
       el.grid.appendChild(tile);
     });
+
+    // Ligne « 🎯 N سؤال · بلاش · بلا إنترنت » sous le titre
+    const total = quiz.reduce((sum, t) => sum + Core.countQuestions(t), 0);
+    el.homeStats.textContent = total ? L.homeStats(total) : '';
   }
 
   function renderDaily() {
@@ -398,6 +408,47 @@ const App = (() => {
     openDaily();
   });
 
+  // « ⚡ إلعب توّا » : 10 cartes خلطة en solo, niveau et chrono mémorisés, sans passer par les réglages
+  function quickPlay() {
+    topic = MIX;
+    special = null;
+    const name = loadNames(false)[0] || defaultName('solo', 0);
+    Single.start({ mode: 'solo', topic: MIX, names: [name], timeLimit: savedTimer(), level });
+  }
+  el.playSub.textContent = L.playSub;
+  el.playBtn.addEventListener('click', () => {
+    Sound.unlock();
+    Sound.play('pick');
+    quickPlay();
+  });
+
+  /* ---------- Partenaires : carte sponsor + lien « أعلن معانا » (js/config.js) ---------- */
+  function renderPartners() {
+    const cfg = typeof CONFIG === 'object' && CONFIG ? CONFIG : {};
+    const sp = cfg.sponsor;
+    const safeUrl = (u) => (/^https:\/\//i.test(String(u || '')) ? String(u) : '');
+    if (sp && sp.title && safeUrl(sp.url)) {
+      el.sponsor.href = safeUrl(sp.url);
+      $('#sponsor-title').textContent = sp.title;
+      $('#sponsor-desc').textContent = sp.text || '';
+      const ico = $('#sponsor-ico');
+      ico.textContent = '';
+      if (safeUrl(sp.image)) {
+        const img = document.createElement('img');
+        img.src = safeUrl(sp.image);
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        ico.appendChild(img);
+      } else ico.textContent = sp.emoji || '⭐';
+      el.sponsor.hidden = false;
+    }
+    if (/^[^@\s]+@[^@\s]+$/.test(cfg.contactEmail || '')) {
+      el.adsLink.href = `mailto:${cfg.contactEmail}?subject=${encodeURIComponent(L.adsSubject)}`;
+      el.adsLink.hidden = false;
+    }
+  }
+
 
   /* ---------- Aide ---------- */
   function renderHelp() {
@@ -513,11 +564,16 @@ const App = (() => {
   renderTopics();
   renderDaily();
   renderHelp();
+  renderPartners();
   Core.updateSoundButtons();
   Social.init(); // avant handleLink : récupère d'abord le retour de Google (#access_token=…)
 
+  // 1ʳᵉ visite : pas de fenêtre qui bloque l'accueil, juste un mot de bienvenue (l'aide reste sur « ؟ »)
   const linked = handleLink();
-  if (!linked && !store.get('helpSeen', false)) openHelp();
+  if (!linked && !store.get('helpSeen', false)) {
+    store.set('helpSeen', true);
+    setTimeout(() => Core.toast(L.welcome), 600);
+  }
 
   /* ---------- Questions de la base de données (js/data.js) ---------- */
   // Nouveau catalogue reçu : l'accueil se met à jour (les parties en cours gardent leurs cartes)
