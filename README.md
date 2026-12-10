@@ -297,8 +297,17 @@ Ils sont sans risque et ré-exécutables. Sur une base toute neuve : 1-schema, 2
 | `maj/18-lot-8-questions.sql` | Lot 8 : 71 nouvelles questions (à relire avant publication, voir `contenu/README.md`) |
 | `maj/19-doublons-tunisie.sql` | Thème tunisie : 7 questions « 📍 » reformulées (même texte, photos différentes) |
 | `maj/22-motif-retrait.sql` | Colonne `archive_reason` : motif du retrait (page admin). À exécuter avant la nouvelle page admin |
-
-
+| `maj/23-motif-doublons-alghaz.sql` | Motif « doublon » pour 18 énigmes alghaz archivées |
+| `maj/24-motifs-archives-existantes.sql` | Motif des 26 retraits du lot 7 (script 16) |
+| `maj/25-motif-doublons-auto.sql` | Motif « doublon » automatique : archivée identique (texte + bonne réponse) à une question en jeu |
+| `maj/26-fuites-reponses.sql` | 33 questions qui donnaient la réponse dans l'énoncé corrigées, 5 archivées |
+| `maj/27-archivees-motif-ou-retour.sql` | 99 archivées sans motif relues : 39 gardées archivées avec motif, 60 remises en jeu |
+| `maj/28-lot-9-questions.sql` | Lot 9 : 424 nouvelles questions relues (voir `contenu/lot-9/analyse-rapport.md`) |
+| `maj/29-lot-10-questions.sql` | Lot 10 : 110 nouvelles questions relues (voir `contenu/lot-10/analyse-rapport.md`) |
+| `maj/30-lot-11-questions.sql` | Lot 11 : 26 nouvelles questions relues (voir `contenu/lot-11/analyse-rapport.md`) |
+| `maj/31-lot-13-questions.sql` | Lot 13 : 31 nouvelles questions relues (voir `contenu/lot-13/analyse-rapport.md`) |
+| `maj/32-lot-15-questions.sql` | Lot 15 : 6 nouvelles questions relues (voir `contenu/lot-15/analyse-rapport.md`) — lot 14 vide |
+| `maj/33-lot-12-questions.sql` | Lot 12 : 310 nouvelles questions relues (voir `contenu/lot-12/analyse-rapport.md`) |
 
 ### Outils
 ```cmd
@@ -494,4 +503,3 @@ Le jeu gère déjà le déblocage audio des navigateurs mobiles et le bouton sil
 - monte le **volume « média »** du téléphone (sur Android, c'est un volume séparé de la sonnerie) ;
 - touche l'écran une fois : le son se réactive après un appel ou un verrouillage ;
 - dans les navigateurs intégrés (Messenger, Instagram…), ouvre plutôt le lien dans Chrome / Safari.
-

@@ -60,6 +60,10 @@ défi du jour 2 jours après leur publication.
 
 ## 🤖 Générer un lot avec l'IA (gratuit : Google Gemini)
 
+> **Règles d'un nouveau lot** (3 niveaux du jeu, doublons sous toutes formes, indices, propositions homogènes,
+> jouable à l'écrit) et procédure complète pour un gros lot : voir **[REGLES.md](REGLES.md)**.
+> Contrôle d'un lot à tout moment : `node tools/regles-questions.js contenu/lot-N`.
+
 1. **Clé gratuite** (une seule fois) : https://aistudio.google.com/apikey → *Create API key*. Crée le fichier
    `.env` à la racine du projet (il n'est jamais envoyé sur GitHub) :
    ```

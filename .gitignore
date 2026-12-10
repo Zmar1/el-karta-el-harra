@@ -24,3 +24,7 @@ keystore.properties
 # Clés secrètes (ex. GEMINI_API_KEY pour tools/generer.js)
 .env
 
+# Copies locales de la base (anti-doublons de tools/regles-questions.js)
+contenu/.catalogue-en-ligne.json
+contenu/base-complete.json
+

@@ -11,12 +11,14 @@
  *   GEMINI_API_KEY=ta_clé
  * (« .env » est ignoré par git : la clé ne part jamais sur GitHub.)
  *
- * Déroulement, par paquets de 10 :
- *   1. Rédaction : consigne détaillée (derja, niveau, 3 réponses plausibles, anecdote, variantes FR), exemples
- *      tirés de tes questions et LISTE de toutes les questions existantes du thème (jeu + contenu/lot-*).
- *   2. Contrôles locaux : format, longueurs, réponses différentes, réponse devinable, doublons et quasi-doublons.
- *   3. Vérification : une 2e passe, avec la recherche Google, contrôle chaque fait, l'unicité de la bonne réponse
- *      et l'anecdote (une anecdote fausse est retirée).
+ * Déroulement, par paquets de 10 (sans --sujet : un sous-sujet différent par paquet, voir SOUS_SUJETS) :
+ *   1. Rédaction : consigne détaillée (derja, 3 niveaux du jeu, 3 réponses plausibles et homogènes, anecdote,
+ *      variantes FR), exemples et LISTE de toutes les questions existantes du thème (jeu, lots, base en ligne,
+ *      export complet contenu/base-complete.json s'il existe).
+ *   2. Contrôles locaux : règles de tools/regles-questions.js (format, doublons sous toutes formes et tous thèmes,
+ *      indice dans la question, propositions homogènes, jouable à l'écrit).
+ *   3. Vérification : une 2e passe, avec la recherche Google, contrôle chaque fait, l'unicité de la bonne réponse,
+ *      l'anecdote, la difficulté (pas trop facile) et l'équilibre des propositions.
  *   4. Résultat : TOUTES les propositions → contenu/<lot>/<thème>.a-revoir.md (aucun .txt n'est écrit).
  * Ensuite : « node tools/review-lot.js <lot> » (tri conservateur → .txt), relecture, puis « node tools/lot-to-sql.js <lot> ».
  * Pour les 9 thèmes d'un coup : « node tools/generer-tous.js --count 100 ».
@@ -26,7 +28,8 @@
 const fs = require('fs');
 const path = require('path');
 const { loadBundled } = require('./export-seed');
-const { clean, norm } = require('./lot-to-sql');
+const { clean } = require('./lot-to-sql');
+const rules = require('./regles-questions');
 
 const ROOT = path.resolve(__dirname, '..');
 const CONTENU = path.join(ROOT, 'contenu');
@@ -76,6 +79,40 @@ const NIVEAUX = {
   mixte: 'environ 40 % de niveau INTERMÉDIAIRE (un Tunisien cultivé sait) et 60 % de niveau DIFFICILE (passionnés).',
 };
 
+// Sous-sujets : sans --sujet, chaque paquet en prend un autre (variété, volume, moins de doublons)
+const SOUS_SUJETS = {
+  tunisie: ['Carthage punique', 'Numides et Afrique romaine', 'conquête arabe, Aghlabides et Fatimides', 'Zirides et Hafsides',
+    'époque ottomane et beys husseinites', 'protectorat et mouvement national', 'patrimoine et sites archéologiques',
+    'villes, régions et gouvernorats', 'artisanat et métiers traditionnels', 'cuisine et pâtisserie tunisiennes',
+    'fêtes, traditions et costumes', 'mots et expressions du dialecte', 'personnalités tunisiennes (savants, écrivains, artistes)',
+    'nature, faune, flore, îles et oasis de Tunisie'],
+  culture: ['littérature arabe classique', 'littérature mondiale', 'philosophie', 'peinture et sculpture', 'architecture',
+    'grandes inventions et découvertes', 'histoire ancienne', 'Moyen Âge et monde islamique', 'histoire moderne',
+    'XXe siècle', 'langues et écritures', 'mythologies', 'institutions et organisations internationales', 'monnaies et économie'],
+  geographie: ['Afrique', 'Maghreb et monde arabe', 'Europe', 'Asie', 'Amériques', 'Océanie et pôles', 'fleuves et lacs',
+    'montagnes et volcans', 'déserts et climats', 'îles, détroits et mers', 'frontières et enclaves', 'records naturels',
+    'géographie de la Tunisie', 'villes célèbres et leurs surnoms'],
+  sciences: ['corps humain', 'biologie animale', 'botanique', 'chimie et éléments', 'physique', 'astronomie',
+    'mathématiques', 'savants arabes et musulmans', 'grands savants et inventeurs', 'géologie et Terre', 'médecine et santé',
+    'technologie et informatique', 'unités et mesures', 'écologie et environnement'],
+  'cinema-musique': ['cinéma tunisien', 'cinéma égyptien et arabe', 'cinéma mondial (réalisateurs)', 'films d\'animation',
+    'malouf et musique tunisienne traditionnelle', 'chanson tunisienne moderne', 'grands chanteurs arabes', 'compositeurs et paroliers',
+    'instruments de musique', 'musique classique', 'musique internationale', 'festivals', 'séries et feuilletons tunisiens',
+    'comédiens et comédiennes'],
+  sport: ['football tunisien (clubs)', 'sélection tunisienne', 'Coupe d\'Afrique des nations', 'Coupe du monde',
+    'Jeux olympiques', 'athlétisme', 'tennis', 'handball', 'basket et volley', 'natation', 'sports de combat',
+    'règles des sports', 'records et légendes du sport mondial', 'stades et compétitions de clubs'],
+  alghaz: ['devinettes traditionnelles tunisiennes (objets de la maison)', 'devinettes sur la nature et les animaux',
+    'devinettes sur le corps humain', 'jeux de mots', 'petites énigmes logiques', 'énigmes mathématiques simples',
+    'énigmes sur le temps et le calendrier', 'devinettes sur les métiers et les outils'],
+  din: ['prophètes dans le Coran', 'sourates (noms, ordre, contenu)', 'sîra du Prophète', 'compagnons et compagnes',
+    'piliers et adoration (faits consensuels)', 'histoire islamique', 'mosquées et lieux saints', 'Ramadan et fêtes',
+    'savants musulmans et imams', 'récits coraniques'],
+  amthal: ['proverbes sur le travail et l\'argent', 'proverbes sur la famille et les voisins', 'proverbes sur la parole',
+    'proverbes sur la patience et le destin', 'proverbes sur l\'amitié', 'proverbes sur la nourriture', 'proverbes sur la ruse',
+    'sens des proverbes (« شنوّة معنى المثل »)'],
+};
+
 // ---------------------------------------------------------------- outils
 function loadEnv() {
   const file = path.join(ROOT, '.env');
@@ -111,49 +148,6 @@ function defaultLot() {
   return `lot-${open.length ? open[open.length - 1] : Math.max(0, ...nums) + 1}`;
 }
 
-// Lignes « question | bonne | mauvaise | mauvaise | anecdote | variantes » d'un fichier (.txt ou .a-revoir.md)
-function readLines(file) {
-  if (!fs.existsSync(file)) return [];
-  return fs.readFileSync(file, 'utf8').split(/\r?\n/)
-    .filter((l) => l.includes('|') && !/^\s*[#↳>]/.test(l) && !/^question\s*\|/i.test(l.trim()))
-    .map((l) => {
-      const [q = '', good = '', b1 = '', b2 = '', fact = ''] = l.split('|').map(clean);
-      return { q, good, bad: [b1, b2], fact };
-    })
-    .filter((x) => x.q);
-}
-
-// Toutes les questions connues du thème : jeu + tous les lots (validées et à revoir)
-function existingQuestions(topic) {
-  const list = topic.questions.map((q) => ({ q: q.q, good: q.a[q.c], bad: q.a.filter((_, i) => i !== q.c), fact: q.f || '' }));
-  fs.readdirSync(CONTENU).filter((d) => /^lot-\d+$/.test(d)).forEach((d) => {
-    list.push(...readLines(path.join(CONTENU, d, `${topic.id}.txt`)));
-    list.push(...readLines(path.join(CONTENU, d, `${topic.id}.a-revoir.md`)));
-  });
-  return list;
-}
-
-const words = (s) => new Set(norm(s).replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter((w) => w.length > 2));
-function jaccard(a, b) {
-  let inter = 0;
-  a.forEach((w) => { if (b.has(w)) inter += 1; });
-  const union = a.size + b.size - inter;
-  return union ? inter / union : 0;
-}
-const poolEntry = (q, good) => ({ q, key: norm(q), words: words(q), good: norm(good) });
-
-function findDuplicate(it, pool) {
-  const key = norm(it.question);
-  const w = words(it.question);
-  const good = norm(it.good);
-  for (const p of pool) {
-    if (p.key === key) return p.q;
-    const j = jaccard(w, p.words);
-    if (j >= 0.6 || (good && p.good === good && j >= 0.3)) return p.q;
-  }
-  return null;
-}
-
 // Nettoyage d'un texte produit par l'IA : pas de « | », guillemets « », espaces
 const tidy = (s) => clean(String(s ?? '').replace(/\|/g, '/').replace(/"([^"]+)"/g, '«$1»').replace(/"/g, ''));
 
@@ -171,22 +165,13 @@ function normalizeItem(raw) {
   };
 }
 
-function checkFormat(it) {
-  const answers = [it.good, ...it.bad];
-  if (it.question.length < 10 || it.question.length > 250) return 'question trop courte ou trop longue';
-  if (answers.some((a) => !a)) return 'il manque une réponse';
-  if (answers.some((a) => a.length > 80)) return 'réponse trop longue';
-  if (new Set(answers.map(norm)).size < 3) return 'réponses identiques';
-  if (it.fact.length > 250) return 'anecdote trop longue';
-  if ([it.question, ...answers, it.fact].some((s) => s.includes('\uFFFD'))) return 'caractère abîmé';
-  const g = norm(it.good);
-  if (g.length > 3 && norm(it.question).includes(g)) return 'la réponse est écrite dans la question';
-  if (/\([^)]*\p{Script=Latin}/u.test(it.question)) return 'indice en alphabet latin entre parenthèses (titre original ?) : trop facile';
-  if (/يعرفوه\s*بـ/.test(it.question)) return 'la question donne la réponse (« يعرفوه بـ ») : trop facile';
-  const longestBad = Math.max(...it.bad.map((b) => b.length));
-  if (it.good.length > 20 && it.good.length > 2 * longestBad) return 'bonne réponse devinable (bien plus longue)';
-  if (!it.source || it.confiance < 5) return `source absente ou confiance insuffisante (${it.confiance || 0}/5)`;
-  return null;
+// Contrôles locaux : règles communes (tools/regles-questions.js : format, doublons sous toutes formes, indices,
+// propositions homogènes) + source et confiance déclarées par l'IA
+function checkFormat(it, topicId, pool) {
+  const r = rules.checkItem(it, topicId, pool);
+  if (r.errors.length) return { problem: r.errors.join(' ; '), typable: r.typable };
+  if (!it.source || it.confiance < 5) return { problem: `source absente ou confiance insuffisante (${it.confiance || 0}/5)`, typable: r.typable };
+  return { problem: null, typable: r.typable };
 }
 
 const toLine = (it) => [it.question, it.good, it.bad[0], it.bad[1], it.fact, it.variants.join('; ')].join(' | ');
@@ -355,12 +340,16 @@ RÈGLES (toutes obligatoires)
    (ex. « Zama », « Hadrumetum », « Ibn Khaldoun ») et synonymes arabes. Vide pour un nombre ou une date.
 7. Pas de question triviale (du type « capitale de la France », « couleur du carton rouge ») ni de question de pure
    mémoire de chiffres sans intérêt, ni question qu'on résout par élimination. Chaque question doit donner envie de
-   connaître la réponse.
+   connaître la réponse (valeur ajoutée : le joueur apprend quelque chose de vrai et d'utile).
 8. Variété : alterne les sous-sujets, les époques et les tournures ; ne commence pas toutes les questions pareil.
-9. Interdit : reprendre une question de la liste « DÉJÀ DANS LE JEU », même reformulée, ou demander le même fait.
+9. Interdit : reprendre une question de la liste « DÉJÀ DANS LE JEU », même reformulée, inversée (« X est la capitale
+   de quoi ? » après « capitale de Y ? »), ou demander le même fait sous un autre angle ; et pas deux questions dont la
+   bonne réponse est la même.
 10. Pas de caractère « | » ; guillemets « ».
 11. « source » : où vérifier le fait (ouvrage, encyclopédie, site officiel). « confiance » : de 1 à 5, ta certitude
-    que TOUT est exact (question, bonne réponse, fausseté des 2 autres, anecdote).`;
+    que TOUT est exact (question, bonne réponse, fausseté des 2 autres, anecdote).
+
+${rules.REGLES_PROMPT}`;
 }
 
 function sample(list, n) {
@@ -372,17 +361,17 @@ function sample(list, n) {
   return copy.slice(0, n);
 }
 
-function genPrompt(topic, opts, count, known, session) {
+function genPrompt(topic, opts, count, known, session, sujet) {
   const examples = sample(known.filter((k) => k.fact && k.bad.every(Boolean)), 10)
     .map((k) => `- ${k.q} | ${k.good} | ${k.bad[0]} | ${k.bad[1]} | ${k.fact}`).join('\n');
-  const done = known.concat(session).map((k) => `- ${k.q}`).join('\n');
+  const done = known.concat(session).map((k) => `- ${k.q}${k.good ? ` → ${k.good}` : ''}`).join('\n');
   return `Écris ${count} NOUVELLES questions pour le thème « ${topic.name} ».
 Niveau : ${NIVEAUX[opts.niveau] || NIVEAUX.mixte}
-${opts.sujet ? `Sous-sujet imposé : « ${opts.sujet} » (toutes les questions portent sur ce sous-sujet).\n` : ''}
+${sujet ? `Sous-sujet de ce paquet : « ${sujet} » (toutes les questions portent sur ce sous-sujet).\n` : ''}
 EXEMPLES DU STYLE ATTENDU (question | bonne | mauvaise | mauvaise | anecdote) :
 ${examples || '(aucun)'}
 
-DÉJÀ DANS LE JEU — à ne pas reprendre, même reformulé :
+DÉJÀ DANS LE JEU (question → bonne réponse) — à ne pas reprendre, même reformulé, ni le même fait, ni la même réponse :
 ${done || '(rien)'}`;
 }
 
@@ -395,9 +384,13 @@ c) la question est claire et sans ambiguïté (date, lieu, personne bien défini
    original entre parenthèses, nom latin, formule qui révèle la bonne réponse) : sinon verdict « douteux » ;
 d) l'anecdote est exacte (si elle est vide, anecdote_ok = true) ;
 e) pour la religion : fait consensuel, aucun hadith douteux ; pour les proverbes : proverbe tunisien authentique ;
-f) la derja est correcte (mot juste, pas de coquille) : sinon verdict « douteux » avec la correction dans « raison ».
-Verdicts : « ok » (tout est sûr), « douteux » (pas de confirmation claire, ambiguïté, sources contradictoires),
-« faux » (bonne réponse fausse ou une mauvaise réponse est juste). En cas d'hésitation : « douteux ».
+f) la derja est correcte (mot juste, pas de coquille) : sinon verdict « douteux » avec la correction dans « raison » ;
+g) la question n'est PAS trop facile (réponse connue de tous, ou trouvable par élimination / bon sens) et elle a de
+   l'intérêt (le joueur apprend un fait utile, pas un chiffre arbitraire) : sinon verdict « douteux » ;
+h) les 3 propositions se ressemblent (même nature, même forme, longueur proche) et aucune n'est absurde : sinon « douteux ».
+Verdicts : « ok » (tout est sûr), « douteux » (pas de confirmation claire, ambiguïté, sources contradictoires,
+trop facile, propositions déséquilibrées), « faux » (bonne réponse fausse ou une mauvaise réponse est juste).
+En cas d'hésitation : « douteux ».
 Une anecdote fausse avec une question juste : verdict « ok » et anecdote_ok = false.
 Réponds UNIQUEMENT par un tableau JSON :
 [{"n": 1, "verdict": "ok|douteux|faux", "anecdote_ok": true, "raison": "explication courte en français", "source": "site ou ouvrage consulté"}]`;
@@ -444,23 +437,29 @@ async function main() {
   fs.mkdirSync(dir, { recursive: true });
   const review = path.join(dir, `${topic.id}.a-revoir.md`);
 
-  const known = existingQuestions(topic);
-  const pool = known.map((k) => poolEntry(k.q, k.good));
+  const all = await rules.loadKnown();
+  const seenQ = new Set();
+  const known = all.known.filter((k) => k.topic === topic.id && k.good && !seenQ.has(rules.strong(k.q)) && seenQ.add(rules.strong(k.q)));
+  const pool = rules.makePool(all.known);
   const session = [];
-  const stats = { ok: 0, douteux: 0, faux: 0, rejet: 0, anecdote: 0 };
+  const stats = { ok: 0, douteux: 0, faux: 0, rejet: 0, anecdote: 0, ecrit: 0 };
   const maxRounds = Math.ceil(opts.nombre / BATCH) * 2 + 1;
+  const subjects = opts.sujet ? [opts.sujet] : sample(SOUS_SUJETS[topic.id] || [''], 99);
 
   console.log(`🤖 ${topic.emoji || ''} ${topic.id} : ${opts.nombre} questions → contenu/${lot}/ (modèle ${MODEL}, `
-    + `${known.length} questions déjà connues${opts.sujet ? `, sous-sujet « ${opts.sujet} »` : ''})`);
+    + `${known.length} questions du thème déjà connues, ${all.known.length} au total — base en ligne : ${all.live}`
+    + `${all.full ? ', export complet inclus' : ''})`);
+  if (!all.full) console.log('   ℹ️  Sans contenu/base-complete.json, les questions archivées ou en brouillon ne sont pas prises en compte.');
 
   for (let round = 1; stats.ok < opts.nombre && round <= maxRounds; round += 1) {
     const ask = Math.min(BATCH, opts.nombre - stats.ok) + EXTRA;
-    console.log(`\n✍️  Paquet ${round} : ${ask} questions demandées…`);
+    const sujet = subjects[(round - 1) % subjects.length];
+    console.log(`\n✍️  Paquet ${round} : ${ask} questions demandées${sujet ? ` (« ${sujet} »)` : ''}…`);
     let raw;
     try {
       raw = JSON.parse(await gemini({
         system: genSystem(topic),
-        prompt: genPrompt(topic, opts, ask, known, session),
+        prompt: genPrompt(topic, opts, ask, known, session, sujet),
         schema: GEN_SCHEMA,
         temperature: 0.9,
       }));
@@ -471,18 +470,19 @@ async function main() {
       continue;
     }
 
-    // Contrôles locaux
+    // Contrôles locaux (règles communes)
     const fresh = [];
     const rejected = [];
     (Array.isArray(raw) ? raw : []).forEach((r) => {
       const it = normalizeItem(r);
-      const problem = checkFormat(it) || (findDuplicate(it, pool) && `doublon de « ${findDuplicate(it, pool)} »`);
-      session.push({ q: it.question });
+      const { problem, typable } = checkFormat(it, topic.id, pool);
+      session.push({ q: it.question, good: it.good });
       if (problem) {
         rejected.push({ it, raison: `écartée : ${problem}` });
         return;
       }
-      pool.push(poolEntry(it.question, it.good));
+      it.typable = typable;
+      pool.push(rules.poolEntry({ topic: topic.id, q: it.question, good: it.good, bad: it.bad, src: 'cette session' }));
       fresh.push(it);
     });
     stats.rejet += rejected.length;
@@ -521,9 +521,11 @@ async function main() {
       }
     });
     stats.ok += good.length;
+    stats.ecrit += good.filter((it) => it.typable).length;
     appendReview(review, 'à valider AVANT import — aucune génération automatique', good.map((it) => ({
       it,
-      raison: 'proposée par l\'IA : vérification humaine obligatoire avant copie dans le fichier .txt',
+      raison: `proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — `
+        + `${it.typable ? '✍️ jouable à l\'écrit (صعيب)' : '⚠️ R5 pas jouable à l\'écrit : ساهل et متوسّط seulement'}`,
       source: it.source,
     })), topic.id);
     appendReview(review, 'mises de côté par la vérification', doubtful, topic.id);
@@ -533,9 +535,10 @@ async function main() {
     if (stats.ok < opts.nombre) await sleep(PAUSE);
   }
 
-  console.log(`\n📊 Bilan ${topic.id} : ${stats.ok} propositions en attente de validation humaine`);
+  console.log(`\n📊 Bilan ${topic.id} : ${stats.ok} propositions en attente de validation humaine`
+    + ` (${stats.ecrit} jouables à l'écrit, niveau صعيب)`);
   console.log(`   ${stats.douteux} douteuses + ${stats.faux} fausses → contenu/${lot}/${topic.id}.a-revoir.md`);
-  console.log(`   ${stats.rejet} écartées par les contrôles (format, source, confiance, doublons…)`);
+  console.log(`   ${stats.rejet} écartées par les règles (doublons sous toutes formes, indices, propositions, source…)`);
   console.log(`   Aucun .txt n'a été créé ou rempli automatiquement.`);
   if (!opts.verif) console.log('   ⚠️  --sans-verif : AUCUNE vérification des faits, jamais utiliser pour l\'import.');
   console.log(`\n👉 Vérifie chaque ligne dans contenu/${lot}/${topic.id}.a-revoir.md, puis copie manuellement les lignes acceptées dans le .txt avant node tools/lot-to-sql.js ${lot}.`);

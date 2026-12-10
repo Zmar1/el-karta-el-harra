@@ -11,7 +11,8 @@
     "check:live": "node tools/check-live.js",
     "generer": "node tools/generer.js",
     "generer:tous": "node tools/generer-tous.js",
-    "review:lot": "node tools/review-lot.js"
+    "review:lot": "node tools/review-lot.js",
+    "regles": "node tools/regles-questions.js"
   },
   "dependencies": {
     "@capacitor/android": "8.6.3",

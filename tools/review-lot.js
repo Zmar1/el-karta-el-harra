@@ -70,10 +70,10 @@ function itemLine(it) {
   return [it.question, it.good, it.bad1, it.bad2, it.fact, it.variants].join(' | ');
 }
 
-function main() {
+function main(rulesCtx) {
   if (!fs.existsSync(DIR)) throw new Error(`Dossier introuvable: ${DIR}`);
   const report = [];
-  let total = 0, accepted = 0, rejected = 0;
+  let total = 0, accepted = 0, rejected = 0, typed = 0;
 
   fs.readdirSync(DIR).filter((f) => f.endsWith('.a-revoir.md')).sort().forEach((file) => {
     const topic = file.replace('.a-revoir.md', '');
@@ -92,13 +92,20 @@ function main() {
       const key = `${topic}|${norm(it.question)}`;
       let why = reason(topic, it);
       if (!why && seen.has(key)) why = 'doublon interne';
+      // Règles communes (tools/regles-questions.js) : doublons sous toutes formes, indices, propositions homogènes
+      const item = { question: it.question, good: it.good, bad: [it.bad1, it.bad2], fact: it.fact,
+        variants: it.variants.split(/[;\u061B]/).map(clean).filter(Boolean) };
+      const r = rulesCtx.rules.checkItem(item, topic, rulesCtx.pool);
+      if (!why && r.errors.length) why = r.errors.join(' ; ');
       if (why) {
         rejectedItems.push({ it, why });
         rejected += 1;
       } else {
         seen.add(key);
+        rulesCtx.pool.push(rulesCtx.rules.poolEntry({ topic, q: it.question, good: it.good, bad: [it.bad1, it.bad2], src: LOT }));
         acceptedItems.push(it);
         accepted += 1;
+        if (r.typable) typed += 1;
       }
     });
 
@@ -115,17 +122,26 @@ function main() {
     report.push(`${topic}: ${acceptedItems.length} validées, ${rejectedItems.length} mises en quarantaine`);
   });
 
-  fs.writeFileSync(path.join(DIR, 'review-rapport.txt'), [
+  // .md et non .txt : lot-to-sql.js lit tous les .txt du lot comme des thèmes
+  fs.writeFileSync(path.join(DIR, 'review-rapport.md'), [
     `Lot : ${LOT}`,
     `Total proposé : ${total}`,
-    `Validées : ${accepted}`,
+    `Validées : ${accepted} (dont ${typed} jouables à l'écrit, niveau صعيب)`,
     `Quarantaines : ${rejected}`,
     '',
     ...report,
   ].join('\n') + '\n', 'utf8');
 
-  console.log(`✅ Lot ${LOT} : ${accepted} validées, ${rejected} mises en quarantaine (total ${total})`);
+  console.log(`✅ Lot ${LOT} : ${accepted} validées (${typed} jouables à l'écrit), ${rejected} mises en quarantaine (total ${total})`);
   report.forEach((x) => console.log(`   ${x}`));
 }
 
-main();
+(async () => {
+  const rules = require('./regles-questions');
+  const { known, live, full } = await rules.loadKnown({ exclude: LOT });
+  console.log(` ${known.length} questions connues hors ${LOT} (base en ligne : ${live}${full ? ', export complet inclus' : ''})`);
+  main({ rules, pool: rules.makePool(known) });
+})().catch((e) => {
+  console.error(`❌ ${e.stack || e.message}`);
+  process.exit(1);
+});

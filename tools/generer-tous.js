@@ -17,12 +17,13 @@ const ROOT = path.resolve(__dirname, '..');
 const THEMES = ['tunisie', 'culture', 'geographie', 'sciences', 'cinema-musique', 'sport', 'alghaz', 'din', 'amthal'];
 
 function parseArgs(argv) {
-  const o = { count: 100, lot: '', modele: '', pause: 15 };
+  const o = { count: 100, lot: '', modele: '', pause: 15, niveau: '' };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--count') o.count = parseInt(argv[++i], 10);
     else if (argv[i] === '--lot') o.lot = argv[++i] || '';
     else if (argv[i] === '--modele') o.modele = argv[++i] || '';
     else if (argv[i] === '--pause') o.pause = parseInt(argv[++i], 10);
+    else if (argv[i] === '--niveau') o.niveau = argv[++i] || '';
   }
   if (!(o.count > 0) || o.count > 500) throw new Error('--count doit être compris entre 1 et 500');
   if (!(o.pause >= 0)) throw new Error('--pause doit être positif ou nul');
@@ -39,7 +40,8 @@ function nextLot() {
 
 const opts = parseArgs(process.argv.slice(2));
 const lot = opts.lot || nextLot();
-const report = path.join(ROOT, 'contenu', lot, 'generation-rapport.txt');
+// .md et non .txt : lot-to-sql.js lit tous les .txt du lot comme des thèmes
+const report = path.join(ROOT, 'contenu', lot, 'generation-rapport.md');
 
 fs.mkdirSync(path.dirname(report), { recursive: true });
 const start = new Date();
@@ -52,6 +54,7 @@ for (let i = 0; i < THEMES.length; i += 1) {
   const theme = THEMES[i];
   const args = [path.join(ROOT, 'tools', 'generer.js'), theme, String(opts.count), '--lot', lot];
   if (opts.modele) args.push('--modele', opts.modele);
+  if (opts.niveau) args.push('--niveau', opts.niveau);
 
   console.log(`\n════════ [${i + 1}/${THEMES.length}] ${theme} ════════`);
   const r = spawnSync(process.execPath, args, { cwd: ROOT, stdio: 'inherit', windowsHide: false });
@@ -75,7 +78,7 @@ const lines = [
 ];
 fs.writeFileSync(report, `${lines.join('\n')}\n`, 'utf8');
 
-console.log(`\n📊 Rapport : contenu/${lot}/generation-rapport.txt`);
+console.log(`\n📊 Rapport : contenu/${lot}/generation-rapport.md`);
 console.log(`👉 Toutes les propositions sont dans les fichiers .a-revoir.md, aucune n'est publiée automatiquement.`);
 
 process.exit(results.every((r) => r.status === 'ok') ? 0 : 1);
