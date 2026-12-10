@@ -71,12 +71,15 @@ préciser sourate/verset quand c'est utile. Ton respectueux.`,
   amthal: `Proverbes tunisiens (أمثال تونسية) AUTHENTIQUES et connus : « كمّل المثل: … » (le début du proverbe dans la
 question, la fin dans les réponses) ou « شنوّة معنى المثل: … ». Ne JAMAIS inventer ni modifier un proverbe. L'anecdote
 commence par « معناه: » et explique le sens en derja.`,
-  choufli: `Sitcom tunisienne « Choufli Hal » (شوفلي حل) : 5 saisons diffusées pendant le Ramadan de 2005 à 2009 sur
-Tunisie 7, écrite par Hatem Bel Hadj et réalisée par Slaheddine Essid. Personnages et acteurs (Slimane Labyedh joué par
-Kamel Touati, Sboui joué par Sofiene Chaari, et les autres membres de la famille, voisins et patients), répliques et
-expressions devenues cultes, situations et épisodes marquants, coulisses, génériques. UNIQUEMENT des faits sûrs et
-vérifiables (ne JAMAIS inventer un personnage, un lien de parenté ou une réplique) ; les mauvaises réponses sont
-d'autres personnages ou acteurs de la série, ou d'autres sitcoms tunisiennes connues.`,
+  choufli: `Sitcom tunisienne « Choufli Hal » (شوفلي حل) : UNIQUEMENT l'HISTOIRE de la série (déroulement, intrigues
+des saisons, personnages, liens de parenté, métiers des personnages, situations, lieux de l'histoire). INTERDIT : réalisateur,
+scénariste, acteurs, chaîne, dates de diffusion, nombre d'épisodes ou de saisons, coulisses. Repères sûrs (Wikipédia) :
+Slimane (طبيب نفساني) partage sa salle d'attente avec la voyante Jannet (propriétaire de l'immeuble) ; sa mère Fadhila
+(mariée à Hattab puis Omrane) ; Sboui, son demi-frère, secrétaire puis coursier ; Zeineb (femme de Slimane), Amani et
+Fatma (leurs filles) ; Azza (fille adoptive de Jannet, femme de Sboui, jumeaux Omrane et Sabra) ; Dalenda « Daddou » ;
+Kalthoum et « Sidi Daoued » ; Douja et Houssi ; Foufa et Taïeb ; Béji Matrix ; Farid « Fouchika ». Ne JAMAIS inventer
+un personnage, un lien de parenté, une réplique ou un épisode ; les mauvaises réponses sont d'autres personnages ou lieux
+de la série.`,
 };
 
 const NIVEAUX = {
@@ -117,10 +120,11 @@ const SOUS_SUJETS = {
   amthal: ['proverbes sur le travail et l\'argent', 'proverbes sur la famille et les voisins', 'proverbes sur la parole',
     'proverbes sur la patience et le destin', 'proverbes sur l\'amitié', 'proverbes sur la nourriture', 'proverbes sur la ruse',
     'sens des proverbes (« شنوّة معنى المثل »)'],
-  choufli: ['personnages principaux et leurs acteurs', 'famille de Slimane Labyedh (liens de parenté)',
-    'Sboui et ses répliques', 'voisins, amis et personnages secondaires', 'patients du cabinet et invités célèbres',
-    'répliques et expressions cultes', 'épisodes et situations marquants', 'coulisses, tournage et équipe technique',
-    'carrière des acteurs de la série', 'diffusion, saisons et succès de la série'],
+  choufli: ['saison 1 : le cabinet et la voyante', 'saison 2 : Sboui au chômage, Dalenda secrétaire',
+    'saison 3 : fiançailles de Sboui et Azza, Fouchika', 'saison 4 : la maison d\'Ennasr, le bac d\'Amani',
+    'saison 5 : le spa de Zeineb, les jumeaux', 'saison 6 : la pub de Sboui, le mariage de Dalenda',
+    'le téléfilm du Nouvel An', 'famille de Slimane (liens de parenté)', 'voisins de l\'immeuble',
+    'métiers et manies des personnages'],
 };
 
 // ---------------------------------------------------------------- outils

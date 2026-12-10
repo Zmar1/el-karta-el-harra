@@ -28,6 +28,10 @@ const L = {
   loveBadge: '💬 لزوز',
   tileBest: (b) => `🏅 ${b}`,
   mix: { name: 'خلطة', description: 'شويّة من كل موضوع' },
+  // Petite phrase affichée sous la description du thème (écran de réglages)
+  tributes: {
+    choufli: '🤲 ربّي يرحم الممثّلين متاع «شوفلي حل» اللي فارقونا، و يجعل الضحكة اللي خلّاوها فينا في ميزان حسناتهم',
+  },
   welcome: '👋 مرحبا بيك! إختار موضوع ولا 🎲 خلطة و قلّب أوّل كارطة',
 
   adsSubject: 'إشهار في قلّب الكارطة',

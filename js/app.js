@@ -43,6 +43,7 @@ const App = (() => {
     medal: $('#setup-medal'),
     name: $('#setup-name'),
     desc: $('#setup-desc'),
+    tribute: $('#setup-tribute'),
     modeSwitch: $('#mode-switch'),
     modeBtns: $$('#mode-switch button'),
     modeDesc: $('#mode-desc'),
@@ -280,6 +281,9 @@ const App = (() => {
     else Core.fillMedal(el.medal, t);
     el.name.textContent = hero.name;
     el.desc.textContent = hero.desc;
+    const tribute = !sp && L.tributes && L.tributes[t.id];
+    el.tribute.textContent = tribute || '';
+    el.tribute.hidden = !tribute;
 
     const love = t.type === 'love';
     el.modeSwitch.hidden = love || !!sp;
