@@ -2356,6 +2356,30 @@ body {
 .kelma-panel { max-width: none; }
 
 /* Réglages */
+/* Règles repliables : une pastille « ℹ️ كيفاش نلعبو؟ » qui déplie le texte */
+.kelma-howto { margin: 0 0 12px; }
+.kelma-howto > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #F7F4EC;
+  border: 1px solid var(--line);
+  color: var(--blue-dark);
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+  user-select: none;
+}
+.kelma-howto > summary::-webkit-details-marker { display: none; }
+.kelma-howto > summary::after { content: '▾'; transition: transform 0.2s; }
+.kelma-howto[open] > summary::after { transform: rotate(180deg); }
+.kelma-howto[open] > summary { margin-bottom: 10px; }
+.kelma-howto[open] > :not(summary) { animation: pop 0.3s var(--ease-back); }
+.kelma-howto .subtitle { margin-bottom: 8px; }
+.kelma-howto .kelma-rules { margin-bottom: 0; }
 .kelma-rules {
   list-style: none;
   display: flex;
@@ -2376,7 +2400,7 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  padding: 10px 12px;
   border-radius: 14px;
   background: #fff;
   border: 2px solid var(--line);
@@ -2456,6 +2480,9 @@ body {
   pointer-events: none;
 }
 .kelma-card.hot { background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 38%), linear-gradient(160deg, #F2793A, #C9430F 55%, #8E2A06); }
+/* ⚡ الكلمة الذهبية (mort subite en cas d'égalité) */
+.kelma-card.golden { background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 38%), linear-gradient(160deg, #F5C84C, #C99312 55%, #8A6200); }
+.kelma-card.golden .kc-hot { color: #8A6200; }
 .kelma-card.deal { animation: deal 0.5s var(--ease-back); }
 .kelma-card:active { transform: scale(0.98); }
 .kc-cat, .kc-hot {
@@ -2528,7 +2555,7 @@ body {
 .kr-word { font-family: var(--font-title); font-size: 1.8rem; color: var(--blue-dark); }
 .kr-next { margin-top: 6px; }
 
-/* Finale : la grille en zellige */
+/* Finale : 🔥 الريمونتادا — tir à la corde entre les 2 équipes */
 .kfinal-play { display: none; flex-direction: column; gap: 12px; }
 #kelma-final.running .kfinal-intro { display: none; }
 #kelma-final.running .kfinal-play { display: flex; }
@@ -2538,28 +2565,43 @@ body {
 .kf-time { text-align: center; font-family: var(--font-title); font-size: 1.6rem; color: var(--blue-dark); }
 #kelma-final.hurry .kf-time { color: var(--red); animation: kf-beat 1s ease-in-out infinite; }
 @keyframes kf-beat { 50% { transform: scale(1.15); } }
-.kf-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.kf-cell {
-  min-height: 56px;
-  display: grid;
-  place-items: center;
-  padding: 4px;
-  border-radius: 12px;
-  background: #F1EEE6;
-  border: 1px dashed var(--line);
-  font-size: 0.78rem;
-  font-weight: 800;
+.kscore.bump .kpts { display: inline-block; animation: pop 0.4s var(--ease-back); }
+.kf-tug {
+  position: relative;
+  height: 16px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #34B27B, var(--green));
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+.kf-tug-t1 {
+  display: block;
+  height: 100%;
+  background: linear-gradient(180deg, #2F74C0, var(--blue));
+  transition: width 0.5s var(--ease-back);
+}
+/* Ligne du milieu : la franchir = renverser le match */
+.kf-tug::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(242, 193, 78, 0.9);
+}
+.kf-goal {
   text-align: center;
-  color: var(--muted);
+  font-weight: 800;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #FFF1C2;
+  color: #6B4F00;
 }
-.kf-cell.on {
-  border: 0;
-  color: #fff;
-  background:
-    repeating-conic-gradient(from 45deg, rgba(255, 255, 255, 0.14) 0 25%, transparent 0 50%) 0 0 / 14px 14px,
-    linear-gradient(160deg, #1D5797, #0A2647);
-  animation: pop 0.35s var(--ease-back);
-}
+#kelma-final.flipped .kf-goal { background: linear-gradient(90deg, #F2793A, #C9430F); color: #fff; }
+.kf-goal.pulse { animation: pop 0.5s var(--ease-back); }
 .kf-word {
   display: grid;
   place-items: center;

@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
   <!-- Calligraphie du titre : uniquement les lettres de « قلّب الكارطة » (quelques Ko au lieu de la police entière) -->
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&text=%D9%82%D9%84%D9%91%D8%A8%20%D8%A7%D9%84%D9%83%D8%A7%D8%B1%D8%B7%D8%A9&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=13">
 
 </head>
 <body>
@@ -317,12 +317,16 @@
       <div id="kelma-setup" class="kelma-view panel kelma-panel">
         <div class="hero-emoji" aria-hidden="true">🔐</div>
         <h1 id="kelma-title"></h1>
-        <p id="kelma-lead" class="subtitle"></p>
-        <ol id="kelma-rules" class="kelma-rules"></ol>
+        <!-- Règles repliées : ouvertes automatiquement la 1ʳᵉ fois seulement, puis via « ℹ️ » -->
+        <details id="kelma-howto" class="kelma-howto">
+          <summary id="kelma-howto-label"></summary>
+          <p id="kelma-lead" class="subtitle"></p>
+          <ol id="kelma-rules" class="kelma-rules"></ol>
+        </details>
         <form id="kelma-form" autocomplete="off">
           <div class="kelma-teams">
-            <label class="kelma-team t1"><span aria-hidden="true">🌼</span><input id="kelma-t1" maxlength="16" dir="auto"></label>
-            <label class="kelma-team t2"><span aria-hidden="true">🫒</span><input id="kelma-t2" maxlength="16" dir="auto"></label>
+            <label class="kelma-team t1"><input id="kelma-t1" maxlength="16" dir="auto"></label>
+            <label class="kelma-team t2"><input id="kelma-t2" maxlength="16" dir="auto"></label>
           </div>
           <p id="kelma-cats-label" class="kelma-label"></p>
           <div id="kelma-cats" class="kelma-cats"></div>
@@ -360,10 +364,10 @@
         </div>
       </div>
 
-      <!-- Finale : la grille -->
+      <!-- Finale : 🔥 الريمونتادا (l'équipe menée vole des points) ou ⚡ الكلمة الذهبية (égalité) -->
       <div id="kelma-final" class="kelma-view">
         <div class="kfinal-intro panel kelma-panel">
-          <div class="hero-emoji" aria-hidden="true">🔐</div>
+          <div class="hero-emoji kf-emoji" aria-hidden="true">🔥</div>
           <h1 class="kf-title"></h1>
           <p class="subtitle kf-lead"></p>
           <p class="kf-bonus"></p>
@@ -373,7 +377,12 @@
         <div class="kfinal-play">
           <div class="timer-track kf-track"><i class="kf-bar"></i></div>
           <p class="kf-time"></p>
-          <div class="kf-grid" aria-live="polite"></div>
+          <div class="kelma-score kf-scores">
+            <div class="kscore t1"><span class="kname"></span><b class="kpts">0</b></div>
+            <div class="kscore t2"><span class="kname"></span><b class="kpts">0</b></div>
+          </div>
+          <div class="kf-tug" aria-hidden="true"><i class="kf-tug-t1"></i></div>
+          <p class="kf-goal" aria-live="polite"></p>
           <div class="kf-word"></div>
           <div class="kelma-actions">
             <button type="button" class="btn kbtn-ok kf-ok"></button>

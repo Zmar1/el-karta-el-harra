@@ -6,8 +6,9 @@
  *  - Chaque mot vaut 5 points au départ ; à chaque tentative ratée, il perd 1 point et la main passe à l'autre
  *    équipe (comme dans l'émission). À 0 : personne ne marque. Équipe qui commence : alternée à chaque mot.
  *  - Cartes 🌶️ (2 par partie) : points ×2.
- *  - Finale « الشبكة » : l'équipe en tête a 60 s pour faire deviner 8 mots (indices libres d'un mot) ; chaque mot
- *    allume une case de la grille en zellige (+2), la grille complète rapporte +10.
+ *  - Finale « 🔥 الريمونتادا » : l'équipe MENÉE a 60 s ; chaque mot trouvé VOLE 2 points au leader (+2 / −2).
+ *    Un « tir à la corde » montre l'écart en direct et combien de mots il reste pour renverser le match.
+ *  - Égalité après les manches : « ⚡ الكلمة الذهبية » (mort subite) — le premier qui trouve gagne.
  *  - Les mots récemment joués sont évités d'une partie à l'autre.
  */
 const Kelma = (() => {
@@ -16,8 +17,9 @@ const Kelma = (() => {
   const { $, $$, store, shuffle } = Core;
   const T = L.kelma;
   const START_POT = 5;
-  const FINAL_WORDS = 8;
+  const FINAL_WORDS = 8; // mots minimum réservés à la finale
   const FINAL_TIME = 60;
+  const STEAL = 2; // points volés au leader par mot trouvé pendant la ريمونتادا
   const LENGTHS = [8, 12];
   const RECENT_MAX = 120;
 
@@ -78,9 +80,11 @@ const Kelma = (() => {
 
   function renderScores(root) {
     $$('.kscore', root).forEach((node, i) => {
-      $('.kname', node).textContent = `${i === 0 ? '🌼' : '🫒'} ${teamName(i)}`;
+      $('.kname', node).textContent = teamName(i);
       $('.kpts', node).textContent = state.teams[i].score;
-      node.classList.toggle('active', state.phase === 'play' && state.turn === i);
+      const active = (state.phase === 'play' && state.turn === i)
+        || (state.phase === 'final' && state.final && state.final.team === i);
+      node.classList.toggle('active', active);
     });
   }
 
@@ -89,8 +93,11 @@ const Kelma = (() => {
     el.head.textContent = `🔐 ${T.title}`;
     el.sub.textContent = '';
     $('#kelma-title').textContent = T.title;
+    $('#kelma-howto-label').textContent = T.howTo;
     $('#kelma-lead').textContent = T.lead;
     $('#kelma-rules').innerHTML = T.rules.map((r) => `<li>${r}</li>`).join('');
+    // Règles dépliées seulement tant qu'on n'a jamais lancé de partie ; ensuite, un tap sur « ℹ️ » suffit
+    $('#kelma-howto').open = !store.get('kelma.rulesSeen', false);
     const names = store.get('kelma.teams', ['', '']);
     // Pas de nom imposé : le champ est vide (on écrit le nom), sinon « فريق 1 / فريق 2 »
     el.t1.value = names[0] && names[0] !== 'الياسمين' ? names[0] : '';
@@ -173,6 +180,7 @@ const Kelma = (() => {
     store.set('kelma.teams', typed);
     store.set('kelma.cats', picked);
     store.set('kelma.len', len);
+    store.set('kelma.rulesSeen', true);
 
     const hot = new Set(shuffle([...Array(len).keys()]).slice(0, 2));
     state = {
@@ -187,6 +195,10 @@ const Kelma = (() => {
       pot: START_POT,
       turn: 0,
       used: [],
+      golden: false, // ⚡ mort subite en cas d'égalité
+      goldenWon: false,
+      comeback: false, // 🔥 la ريمونتادا a renversé le match
+      finalNote: '',
     };
     Sound.unlock();
     Core.keepAwake();
@@ -205,12 +217,13 @@ const Kelma = (() => {
     const hot = state.hot.has(state.idx);
     $('.kc-cat', el.card).textContent = `${w.cat.emoji} ${w.cat.name}`;
     const hotTag = $('.kc-hot', el.card);
-    hotTag.textContent = T.hot;
-    hotTag.hidden = !hot;
+    hotTag.textContent = state.golden ? T.goldenTag : T.hot;
+    hotTag.hidden = !hot && !state.golden;
     $('.kc-word', el.card).textContent = w.word;
     $('.kc-hold', el.card).textContent = `👆 ${T.hold}`;
     $('.kc-hold-sub', el.card).textContent = T.holdSub;
     el.card.classList.toggle('hot', hot);
+    el.card.classList.toggle('golden', state.golden);
     el.card.classList.remove('peek');
     Core.restartAnim(el.card, 'deal');
     el.result.hidden = true;
@@ -222,7 +235,7 @@ const Kelma = (() => {
   }
 
   function renderTurn() {
-    el.sub.textContent = T.round(state.idx + 1, state.len);
+    el.sub.textContent = state.golden ? T.goldenTitle : T.round(state.idx + 1, state.len);
     el.turn.textContent = T.turn(teamName(state.turn));
     el.play.dataset.turn = String(state.turn + 1);
     const mult = state.hot.has(state.idx) ? 2 : 1;
@@ -244,6 +257,12 @@ const Kelma = (() => {
     state.teams[state.turn].score += gain;
     Sound.play('correct');
     Core.vibrate(40);
+    if (state.golden) {
+      state.goldenWon = true;
+      state.finalNote = T.goldenNote;
+      endWord(T.goldenWin(teamName(state.turn)), true);
+      return;
+    }
     endWord(T.win(teamName(state.turn), gain), true);
   }
 
@@ -275,8 +294,10 @@ const Kelma = (() => {
     $('.kr-title', el.result).textContent = title;
     $('.kr-was', el.result).textContent = T.wordWas;
     $('.kr-word', el.result).textContent = current().word;
-    const last = state.idx + 1 >= state.len;
-    $('.kr-next', el.result).textContent = last ? T.toFinal : T.next;
+    let next = T.next;
+    if (state.golden) next = win ? T.seeResult : T.goldenAgain;
+    else if (state.idx + 1 >= state.len) next = isTie() ? T.toGolden : T.toFinal;
+    $('.kr-next', el.result).textContent = next;
     el.result.hidden = false;
     el.result.classList.toggle('win', win);
     Core.restartAnim(el.result, 'pop-in');
@@ -284,47 +305,74 @@ const Kelma = (() => {
 
   function nextWord() {
     if (state.phase !== 'result') return;
+    if (state.golden) {
+      if (state.goldenWon) finish();
+      else nextGolden();
+      return;
+    }
     state.idx += 1;
     if (state.idx >= state.len) { openFinal(); return; }
     newWord();
   }
 
-  /* ---------- Finale : الشبكة ---------- */
+  const isTie = () => state.teams[0].score === state.teams[1].score;
+
+  /* ---------- Finale : 🔥 الريمونتادا (ou ⚡ الكلمة الذهبية si égalité) ---------- */
+  // Nombre de mots que l'équipe menée doit encore trouver pour passer devant (0 = déjà devant)
+  function wordsToFlip() {
+    const f = state.final;
+    let me = state.teams[f.team].score;
+    let them = state.teams[1 - f.team].score;
+    let n = 0;
+    while (me <= them) {
+      me += STEAL;
+      them = Math.max(0, them - STEAL);
+      n += 1;
+    }
+    return n;
+  }
+
   function openFinal() {
     const [a, b] = state.teams;
-    const leader = a.score === b.score ? (Math.random() < 0.5 ? 0 : 1) : (a.score > b.score ? 0 : 1);
+    const golden = isTie();
+    const chaser = golden ? null : (a.score < b.score ? 0 : 1);
     state.phase = 'final-intro';
     state.final = {
-      team: leader,
-      queue: state.spare.slice(0, FINAL_WORDS),
+      golden,
+      team: chaser,
+      queue: state.spare.slice(),
       found: 0,
+      stolen: 0,
       left: FINAL_TIME,
     };
-    el.sub.textContent = T.finalTitle;
     const root = el.final;
-    root.classList.remove('running');
-    $('.kf-title', root).textContent = T.finalTitle;
-    $('.kf-lead', root).textContent = T.finalLead(teamName(leader));
-    $('.kf-bonus', root).textContent = T.finalBonus;
-    $('.kf-go', root).textContent = T.finalGo;
-    $('.kf-skip', root).textContent = T.finalSkip;
+    root.classList.remove('running', 'hurry', 'flipped');
+    $('.kf-emoji', root).textContent = golden ? '⚡' : '🔥';
+    $('.kf-title', root).textContent = golden ? T.goldenTitle : T.finalTitle;
+    el.sub.textContent = golden ? T.goldenTitle : T.finalTitle;
+    if (golden) {
+      $('.kf-lead', root).textContent = T.goldenLead;
+      $('.kf-bonus', root).textContent = T.goldenBonus;
+      $('.kf-go', root).textContent = T.goldenGo;
+      $('.kf-skip', root).textContent = T.goldenSkip;
+    } else {
+      const gap = Math.abs(a.score - b.score);
+      $('.kf-lead', root).textContent = T.finalLead(teamName(chaser), teamName(1 - chaser), gap);
+      $('.kf-bonus', root).textContent = T.finalBonus(wordsToFlip());
+      $('.kf-go', root).textContent = T.finalGo;
+      $('.kf-skip', root).textContent = T.finalSkip;
+    }
     $('.kf-ok', root).textContent = T.finalFound;
     $('.kf-pass', root).textContent = T.finalPass;
-    const grid = $('.kf-grid', root);
-    grid.innerHTML = '';
-    for (let i = 0; i < FINAL_WORDS; i += 1) {
-      const cell = document.createElement('span');
-      cell.className = 'kf-cell';
-      cell.textContent = '🔒';
-      grid.appendChild(cell);
-    }
     show(root);
   }
 
   function startFinal() {
     if (state.phase !== 'final-intro') return;
+    if (state.final.golden) { startGolden(); return; }
     state.phase = 'final';
     el.final.classList.add('running');
+    renderRace();
     renderFinalWord();
     updateClock();
     Sound.play('special');
@@ -336,11 +384,37 @@ const Kelma = (() => {
     }, 1000);
   }
 
+  // ⚡ Mort subite : on rejoue la mécanique normale (pot de 5, main alternée) sur un mot unique
+  function startGolden() {
+    state.golden = true;
+    show(el.play);
+    nextGolden();
+  }
+
+  function nextGolden() {
+    if (!state.spare.length) { state.finalNote = ''; finish(); return; }
+    state.deck.push(state.spare.shift());
+    state.idx = state.deck.length - 1;
+    newWord();
+  }
+
   function updateClock() {
     const f = state.final;
     $('.kf-time', el.final).textContent = `⏱️ ${f.left}`;
     $('.kf-bar', el.final).style.width = `${(f.left / FINAL_TIME) * 100}%`;
     el.final.classList.toggle('hurry', f.left <= 10);
+  }
+
+  // Scores en direct + « tir à la corde » : la barre bleue (équipe 1) pousse la verte (équipe 2)
+  function renderRace() {
+    renderScores(el.final);
+    const [a, b] = state.teams;
+    const total = a.score + b.score;
+    $('.kf-tug-t1', el.final).style.width = `${total ? (a.score / total) * 100 : 50}%`;
+    const n = wordsToFlip();
+    $('.kf-goal', el.final).textContent = n === 0 ? T.flipped : T.goal(n);
+    el.final.classList.toggle('flipped', n === 0);
+    el.final.dataset.chaser = String(state.final.team + 1);
   }
 
   function renderFinalWord() {
@@ -354,16 +428,27 @@ const Kelma = (() => {
     if (state.phase !== 'final') return;
     const f = state.final;
     const w = f.queue.shift();
-    const cell = $$('.kf-cell', el.final)[f.found];
-    if (cell) {
-      cell.textContent = w.word;
-      cell.classList.add('on');
-    }
+    const me = state.teams[f.team];
+    const them = state.teams[1 - f.team];
+    const behind = me.score <= them.score;
+    const take = Math.min(STEAL, them.score);
+    them.score -= take;
+    me.score += STEAL;
     f.found += 1;
+    f.stolen += take;
     state.used.push(w.word);
-    Sound.play('correct');
-    Core.vibrate(30);
-    if (f.found >= FINAL_WORDS) { finishFinal(); return; }
+    renderRace();
+    $$('.kscore', el.final).forEach((node) => Core.restartAnim(node, 'bump'));
+    if (behind && me.score > them.score) {
+      // Le moment où le match bascule 🔥
+      Sound.play('special');
+      Core.vibrate([60, 40, 90]);
+      Core.restartAnim($('.kf-goal', el.final), 'pulse');
+    } else {
+      Sound.play('correct');
+      Core.vibrate(30);
+    }
+    if (!f.queue.length) { finishFinal(); return; }
     renderFinalWord();
   }
 
@@ -380,9 +465,11 @@ const Kelma = (() => {
     clearInterval(tick);
     tick = null;
     const f = state.final;
-    const bonus = f.found * 2 + (f.found >= FINAL_WORDS ? 10 : 0);
-    state.teams[f.team].score += bonus;
-    state.finalNote = f.found >= FINAL_WORDS ? T.finalFull : T.finalScore(f.found);
+    const me = state.teams[f.team];
+    const them = state.teams[1 - f.team];
+    state.comeback = me.score > them.score;
+    if (state.comeback) state.finalNote = T.finalWin;
+    else state.finalNote = T.finalHeld(them.name, f.stolen);
     finish();
   }
 
@@ -395,7 +482,11 @@ const Kelma = (() => {
     remember(state.used);
     const [a, b] = state.teams;
     const root = el.end;
-    $('.ke-title', root).textContent = a.score === b.score ? T.endTie : T.endTitle(a.score > b.score ? a.name : b.name);
+    const winner = a.score > b.score ? a.name : b.name;
+    let title = T.endTitle(winner);
+    if (a.score === b.score) title = T.endTie;
+    else if (state.comeback) title = T.endComeback(winner);
+    $('.ke-title', root).textContent = title;
     $('.ke-sub', root).textContent = state.finalNote || '';
     $('.ke-replay', root).textContent = T.replay;
     $('.ke-menu', root).textContent = T.menu;
