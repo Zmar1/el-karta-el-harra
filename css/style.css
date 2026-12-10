@@ -2075,6 +2075,73 @@ body {
   .tile, .tile-medal { transition: none; }
 }
 
+/* =====================================================================
+   DESIGN 5 — thèmes à anneau de progression & cartes « nuit de Sidi Bou Saïd »
+   ===================================================================== */
+
+/* ---- Thèmes : l'emoji est entouré d'un anneau = progression (sans chiffre) ---- */
+.tile-ring {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  border-radius: 50%;
+  background: conic-gradient(#FFF3C4 var(--p, 0%), rgba(255, 255, 255, 0.25) 0);
+  box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.6);
+}
+.tile-ring .tile-medal { margin: 0; }
+
+/* ---- Dos des cartes à choisir : bleu nuit, motif losange, médaillon doré ---- */
+.face.front {
+  --khatam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 2 L42 22 L22 42 L2 22 Z M22 12 L32 22 L22 32 L12 22 Z' fill='none' stroke='%23fff' stroke-opacity='.14' stroke-width='1.2'/%3E%3C/svg%3E");
+  background:
+    radial-gradient(120% 55% at 50% 0%, rgba(255, 255, 255, 0.3), transparent 62%),
+    radial-gradient(circle at 90% 95%, rgba(242, 193, 78, 0.35), transparent 50%),
+    var(--khatam),
+    linear-gradient(165deg, #3B8FE6 0%, #0E5AA7 45%, #082E5C 100%);
+  box-shadow: 0 12px 24px -12px rgba(6, 30, 66, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+/* Liseré doré en arche (bordure dégradée) */
+.face.front::after {
+  inset: 6px;
+  border: 2px solid transparent;
+  border-radius: 999px 999px 10px 10px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0)) padding-box,
+    linear-gradient(160deg, #FFF0B3, #F2C14E 35%, rgba(255, 255, 255, 0.3) 55%, #F2C14E 75%, #FFF0B3) border-box;
+}
+/* Numéro = médaillon nacré et lumineux */
+.face.front .num {
+  background: radial-gradient(circle at 32% 28%, #FFFFFF 0 22%, #FFF0B3 55%, #F2C14E 100%);
+  color: #0A3B73;
+  font-family: var(--font-title);
+  font-weight: 700;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22), 0 0 20px rgba(242, 193, 78, 0.55), 0 6px 12px -4px rgba(0, 0, 0, 0.55);
+  transition: transform 0.3s var(--ease-back);
+}
+@media (hover: hover) {
+  .card:not(.played):not(.picked):hover .face.front .num { transform: scale(1.12) rotate(-6deg); }
+}
+
+/* Variante 🌶️ : porte de braise */
+.card.hot .face.front,
+.qcard.hot .face.front,
+.big-card.hot .face.front {
+  background:
+    radial-gradient(120% 55% at 50% 0%, rgba(255, 255, 255, 0.3), transparent 62%),
+    var(--khatam),
+    linear-gradient(165deg, #FFB072 0%, #EE5A1E 50%, #A93A0A 100%);
+}
+
+/* Variante Amoureux : rose bougainvillier */
+.theme-love .face.front,
+.modal.theme-love .big-card .face.front {
+  background:
+    radial-gradient(120% 55% at 50% 0%, rgba(255, 255, 255, 0.3), transparent 62%),
+    var(--khatam),
+    linear-gradient(165deg, #FF9CC6 0%, #D6336C 50%, #8E1A49 100%);
+}
+
 /* ================= Accessibilité ================= */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

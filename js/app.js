@@ -113,21 +113,22 @@ const App = (() => {
       art.setAttribute('aria-hidden', 'true');
       const medal = span('tile-medal'); // emoji « autocollant » qui flotte sur la carte
       Core.fillMedal(medal, t);
+      // Anneau de progression autour de l'emoji : part des questions déjà découvertes (sans chiffre)
+      const ring = span('tile-ring');
+      ring.style.setProperty('--p', `${Math.round((seen / Math.max(1, total)) * 100)}%`);
+      ring.appendChild(medal);
       const go = span('tile-go', '←');
       go.setAttribute('aria-hidden', 'true');
       const top = span('tile-top');
-      top.append(medal, go);
+      top.append(ring, go);
 
-      // Pas de nombre de questions : seulement le meilleur score (si déjà joué) et la progression visuelle
+      // Pas de nombre de questions : seulement le meilleur score (si déjà joué)
       const meta = span('tile-meta');
       if (t.type === 'love') meta.append(span('tile-chip', L.loveBadge));
       if (best !== null && t.type !== 'love') meta.append(span('tile-chip gold', L.tileBest(best)));
-      const progress = span('tile-progress');
-      progress.style.setProperty('--p', `${Math.round((seen / Math.max(1, total)) * 100)}%`);
-      progress.appendChild(document.createElement('i'));
 
       const text = span('tile-text');
-      text.append(span('tile-name', t.name), span('tile-desc', t.description), meta, progress);
+      text.append(span('tile-name', t.name), span('tile-desc', t.description), meta);
       tile.append(art, top, text);
       tile.setAttribute('aria-label', `${t.name} — ${t.description}`);
 
