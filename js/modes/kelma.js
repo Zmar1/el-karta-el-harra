@@ -91,15 +91,34 @@ const Kelma = (() => {
     $('#kelma-title').textContent = T.title;
     $('#kelma-lead').textContent = T.lead;
     $('#kelma-rules').innerHTML = T.rules.map((r) => `<li>${r}</li>`).join('');
-    const names = store.get('kelma.teams', [T.team1, T.team2]);
-    el.t1.value = names[0] || T.team1;
-    el.t2.value = names[1] || T.team2;
+    const names = store.get('kelma.teams', ['', '']);
+    // Pas de nom imposé : le champ est vide (on écrit le nom), sinon « فريق 1 / فريق 2 »
+    el.t1.value = names[0] && names[0] !== 'الياسمين' ? names[0] : '';
+    el.t2.value = names[1] && names[1] !== 'الزيتونة' ? names[1] : '';
+    el.t1.placeholder = T.teamLabel(1);
+    el.t2.placeholder = T.teamLabel(2);
     el.t1.setAttribute('aria-label', T.teamLabel(1));
     el.t2.setAttribute('aria-label', T.teamLabel(2));
 
+    // Catégories : rien de coché au départ = « 🎲 الكل ». Toucher un sujet le coche (et décoche « الكل »).
     $('#kelma-cats-label').textContent = T.cats;
-    const chosen = store.get('kelma.cats', allCats());
+    let chosen = store.get('kelma.cats', []);
+    if (chosen.length >= allCats().length) chosen = [];
     el.cats.innerHTML = '';
+    const all = document.createElement('button');
+    all.type = 'button';
+    all.className = 'kcat all';
+    all.textContent = T.allCats;
+    el.cats.appendChild(all);
+    const syncAll = () => {
+      const any = $$('.kcat[data-cat][aria-pressed="true"]', el.cats).length > 0;
+      all.setAttribute('aria-pressed', String(!any));
+    };
+    all.addEventListener('click', () => {
+      $$('.kcat[data-cat]', el.cats).forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      syncAll();
+      Sound.play('pick');
+    });
     KELMA_WORDS.forEach((c) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -109,10 +128,12 @@ const Kelma = (() => {
       b.setAttribute('aria-pressed', String(chosen.includes(c.id)));
       b.addEventListener('click', () => {
         b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+        syncAll();
         Sound.play('pick');
       });
       el.cats.appendChild(b);
     });
+    syncAll();
 
     $('#kelma-len-label').textContent = T.length;
     const len = LENGTHS.includes(store.get('kelma.len', 8)) ? store.get('kelma.len', 8) : 8;
@@ -141,15 +162,16 @@ const Kelma = (() => {
 
   function start(e) {
     if (e) e.preventDefault();
-    const cats = $$('.kcat', el.cats).filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.cat);
-    if (!cats.length) { Core.toast(T.needCat); return; }
+    const picked = $$('.kcat[data-cat]', el.cats).filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.cat);
+    const cats = picked.length ? picked : allCats(); // rien de coché = tous les sujets
     const lenBtn = $$('button', el.len).find((b) => b.getAttribute('aria-pressed') === 'true');
     const len = lenBtn ? Number(lenBtn.dataset.len) : 8;
-    const names = [el.t1.value.trim() || T.team1, el.t2.value.trim() || T.team2];
+    const typed = [el.t1.value.trim(), el.t2.value.trim()];
+    const names = [typed[0] || T.team1, typed[1] || T.team2];
     const words = drawWords(cats, len + FINAL_WORDS + 10); // + mots de rechange (« بدّل ») et de la finale
     if (words.length < len + FINAL_WORDS) { Core.toast(T.needMore); return; }
-    store.set('kelma.teams', names);
-    store.set('kelma.cats', cats);
+    store.set('kelma.teams', typed);
+    store.set('kelma.cats', picked);
     store.set('kelma.len', len);
 
     const hot = new Set(shuffle([...Array(len).keys()]).slice(0, 2));

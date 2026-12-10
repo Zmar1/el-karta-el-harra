@@ -2383,7 +2383,7 @@ body {
 }
 .kelma-team.t1 { border-color: rgba(var(--blue-rgb), 0.35); }
 .kelma-team.t2 { border-color: rgba(31, 138, 91, 0.4); }
-.kelma-team input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-weight: 800; color: var(--ink); outline: none; }
+.kelma-team input { flex: 1; width: 100%; min-width: 0; border: 0; background: none; font: inherit; font-weight: 800; color: var(--ink); outline: none; }
 .kelma-label { margin-top: 4px; font-weight: 800; color: var(--blue-dark); font-size: 0.9rem; text-align: start; }
 .kelma-cats { display: flex; flex-wrap: wrap; gap: 6px; }
 .kcat {
@@ -2399,6 +2399,10 @@ body {
   transition: background 0.2s, color 0.2s, box-shadow 0.2s;
 }
 .kcat[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 6px 12px -8px var(--blue); }
+.kcat[data-cat][aria-pressed="true"]::before { content: '✓ '; font-weight: 900; }
+.kcat.all[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--ink); box-shadow: 0 6px 12px -8px #B8860B; }
+.kelma-teams > .kelma-team { min-width: 0; }
+.kelma-team input::placeholder { color: #A8A29A; font-weight: 600; font-size: 0.85rem; }
 .kelma-len { grid-template-columns: 1fr 1fr; }
 
 /* Partie : scores des 2 équipes */
