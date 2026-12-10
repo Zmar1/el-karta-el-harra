@@ -1807,74 +1807,10 @@ body {
 .daily-streak { background: rgba(242, 193, 78, 0.95); color: var(--ink); }
 @media (hover: hover) { .daily:hover .tile-go { transform: translateX(-4px); background: rgba(255, 255, 255, 0.36); } }
 
-/* ---- Accueil v3 : promesse en 1 ligne, bouton « ⚡ إلعب توّا », partenaire, pied de page ---- */
-.home-stats {
-  margin: 2px auto 0;
-  text-align: center;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--muted);
-}
-.home-stats:empty { display: none; }
-
-/* Bouton principal : la porte bleue de Sidi Bou Saïd, médaillon doré, 1 geste pour jouer */
-.play-btn {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  min-height: 84px;
-  padding: 14px 18px;
-  border: 0;
-  border-radius: 28px;
-  color: #fff;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  background:
-    radial-gradient(120% 100% at 100% 0%, rgba(255, 255, 255, 0.28), transparent 55%),
-    linear-gradient(155deg, #2A7BD0, var(--blue) 55%, var(--blue-dark));
-  box-shadow: 0 18px 34px -18px rgba(var(--blue-rgb), 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  animation: pop 0.45s var(--ease-back) backwards;
-  transition: transform 0.12s, box-shadow 0.12s;
-}
-.play-btn::after { /* un seul reflet à l'arrivée : attire l'œil sans tourner en boucle */
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
-  transform: translateX(-130%);
-  animation: btn-shine 2.2s ease-in-out 0.6s 1 both;
-}
-.play-btn:active { transform: scale(0.98); box-shadow: 0 8px 18px -12px rgba(var(--blue-rgb), 0.95); }
-@media (hover: hover) {
-  .play-btn:hover { transform: translateY(-2px); }
-  .play-btn:hover .tile-go { transform: translateX(-4px); background: rgba(255, 255, 255, 0.36); }
-}
-.play-ico {
-  flex: none;
-  width: 56px;
-  height: 56px;
-  display: grid;
-  place-items: center;
-  border-radius: 20px;
-  background: var(--gold);
-  color: var(--ink);
-  font-size: 1.8rem;
-  line-height: 1;
-  transform: rotate(-4deg);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 10px 18px -10px rgba(0, 0, 0, 0.55);
-}
-.play-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
-.play-text b { font-family: var(--font-title); font-weight: 700; font-size: 1.6rem; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
-.play-text small { font-size: 0.8rem; font-weight: 700; opacity: 0.92; }
-
 /* Carte partenaire : même famille visuelle que l'appli, toujours marquée « إشهار » */
+
+
+
 .sponsor {
   display: flex;
   align-items: center;
@@ -2067,6 +2003,77 @@ body {
 /* Fin de partie : XP et rang */
 .end-rank { margin: -2px 0 8px; padding: 10px 12px; border-radius: 14px; background: #FFF9E8; border: 1px solid #F5DFA0; font-weight: 800; }
 .btn.social-cta { margin-top: 10px; }
+
+/* =====================================================================
+   THÈMES v4 — cartes « à découvrir » en 3D : la carte s'incline sous le doigt,
+   le reflet suit la lumière, l'emoji flotte, et la carte se « soulève » à l'ouverture
+   (sans nombre de questions : seulement le meilleur score et la progression)
+   ===================================================================== */
+.topic-grid { gap: 14px; padding: 8px 4px 20px; perspective: 900px; }
+.tile {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 30%;
+  min-height: 200px;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.38), 0 18px 30px -18px var(--c2);
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s;
+}
+/* Reflet lumineux qui suit le pointeur */
+.tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.5), transparent 55%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .tile:hover { transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-6px); }
+  .tile:hover::before { opacity: 1; }
+  .tile:hover { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5), 0 28px 38px -20px var(--c2); }
+}
+/* Emoji « autocollant » qui flotte au-dessus de la carte */
+.tile-medal {
+  width: 66px;
+  height: 66px;
+  border: 0;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.96);
+  font-size: 2.1rem;
+  transform: rotate(-6deg);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.3), 0 14px 22px -12px rgba(0, 0, 0, 0.6);
+  animation: tile-float 3.4s ease-in-out infinite;
+}
+@keyframes tile-float {
+  0%, 100% { transform: rotate(-6deg) translateY(0); }
+  50% { transform: rotate(-2deg) translateY(-6px); }
+}
+.tile-meta:empty { display: none; }
+.tile-text { gap: 4px; }
+.tile-name { font-size: 1.3rem; }
+/* Ouverture : la carte se soulève puis part vers l'écran de réglages */
+.tile.picked { animation: tile-pick 0.32s var(--ease-out) both; }
+@keyframes tile-pick {
+  0% { transform: perspective(900px) rotateY(0deg) scale(1); }
+  45% { transform: perspective(900px) rotateY(-12deg) scale(0.95); }
+  100% { transform: perspective(900px) rotateY(0deg) scale(1.08); opacity: 0.6; }
+}
+/* Grandes cartes (🎲 خلطة, للمحبّين) : pleine largeur, horizontales */
+.tile.wide { min-height: 0; padding: 16px 18px; }
+.tile.wide .tile-medal { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile, .tile-medal { transition: none; }
+}
 
 /* ================= Accessibilité ================= */
 @media (prefers-reduced-motion: reduce) {

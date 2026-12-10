@@ -30,9 +30,6 @@ const App = (() => {
     dailyTitle: $('#daily-title'),
     dailyStatus: $('#daily-status'),
     dailyStreak: $('#daily-streak'),
-    playBtn: $('#play-btn'),
-    playSub: $('#play-sub'),
-    homeStats: $('#home-stats'),
     sponsor: $('#sponsor'),
     adsLink: $('#ads-link'),
     installBtn: $('#install-btn'),
@@ -114,17 +111,17 @@ const App = (() => {
 
       const art = span('tile-art', t.emoji); // grand emoji en filigrane (décor)
       art.setAttribute('aria-hidden', 'true');
-      const medal = span('tile-medal');
+      const medal = span('tile-medal'); // emoji « autocollant » qui flotte sur la carte
       Core.fillMedal(medal, t);
       const go = span('tile-go', '←');
       go.setAttribute('aria-hidden', 'true');
       const top = span('tile-top');
       top.append(medal, go);
 
+      // Pas de nombre de questions : seulement le meilleur score (si déjà joué) et la progression visuelle
       const meta = span('tile-meta');
-      meta.append(span('tile-chip', t.type === 'love' ? L.loveBadge(total) : L.tileCount(total)));
+      if (t.type === 'love') meta.append(span('tile-chip', L.loveBadge));
       if (best !== null && t.type !== 'love') meta.append(span('tile-chip gold', L.tileBest(best)));
-      // Progression : part des questions de ce thème déjà découvertes
       const progress = span('tile-progress');
       progress.style.setProperty('--p', `${Math.round((seen / Math.max(1, total)) * 100)}%`);
       progress.appendChild(document.createElement('i'));
@@ -132,19 +129,33 @@ const App = (() => {
       const text = span('tile-text');
       text.append(span('tile-name', t.name), span('tile-desc', t.description), meta, progress);
       tile.append(art, top, text);
-      tile.setAttribute('aria-label', `${t.name} — ${t.description} — ${L.tileSeen(seen, total)}`);
+      tile.setAttribute('aria-label', `${t.name} — ${t.description}`);
+
+      // Effet 3D : la carte s'incline et le reflet suit le doigt / la souris
+      if (window.matchMedia('(hover: hover)').matches) {
+        tile.addEventListener('pointermove', (e) => {
+          const r = tile.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width;
+          const y = (e.clientY - r.top) / r.height;
+          tile.style.setProperty('--rx', `${((0.5 - y) * 14).toFixed(2)}deg`);
+          tile.style.setProperty('--ry', `${((x - 0.5) * 14).toFixed(2)}deg`);
+          tile.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+          tile.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+        });
+        tile.addEventListener('pointerleave', () => {
+          ['--rx', '--ry', '--mx', '--my'].forEach((p) => tile.style.removeProperty(p));
+        });
+      }
 
       tile.addEventListener('click', () => {
+        if (tile.classList.contains('picked')) return;
         Sound.unlock();
         Sound.play('pick');
-        openSetup(t);
+        tile.classList.add('picked'); // petite animation d'ouverture avant l'écran de réglages
+        Core.later(() => openSetup(t), 260);
       });
       el.grid.appendChild(tile);
     });
-
-    // Ligne « 🎯 N سؤال · بلاش · بلا إنترنت » sous le titre
-    const total = quiz.reduce((sum, t) => sum + Core.countQuestions(t), 0);
-    el.homeStats.textContent = total ? L.homeStats(total) : '';
   }
 
   function renderDaily() {
@@ -406,20 +417,6 @@ const App = (() => {
     Sound.unlock();
     Sound.play('pick');
     openDaily();
-  });
-
-  // « ⚡ إلعب توّا » : 10 cartes خلطة en solo, niveau et chrono mémorisés, sans passer par les réglages
-  function quickPlay() {
-    topic = MIX;
-    special = null;
-    const name = loadNames(false)[0] || defaultName('solo', 0);
-    Single.start({ mode: 'solo', topic: MIX, names: [name], timeLimit: savedTimer(), level });
-  }
-  el.playSub.textContent = L.playSub;
-  el.playBtn.addEventListener('click', () => {
-    Sound.unlock();
-    Sound.play('pick');
-    quickPlay();
   });
 
   /* ---------- Partenaires : carte sponsor + lien « أعلن معانا » (js/config.js) ---------- */

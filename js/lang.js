@@ -25,16 +25,11 @@ const L = {
   category: (q, isNew) => `${q.emoji} ${q.topic}${isNew ? ' · ✨ جديد' : ''}`,
 
   /* ---------- Accueil ---------- */
-  questionsBadge: (n, best) => `🎯 ${n} سؤال${best !== null ? ` · 🏅 ${best}` : ''}`,
-  loveBadge: (n) => `💬 ${n} سؤال · لزوز`,
-  tileCount: (n) => `🎯 ${n} سؤال`,
+  loveBadge: '💬 لزوز',
   tileBest: (b) => `🏅 ${b}`,
-  tileSeen: (s, n) => `شفت ${s} من ${n} سؤال`,
   mix: { name: 'خلطة', description: 'شويّة من كل موضوع' },
-  // Ligne « ce qui nous distingue » sous le titre, et bouton « ⚡ إلعب توّا »
-  homeStats: (n) => `🎯 ${ltr(n.toLocaleString('fr-FR'))} سؤال · 🎁 بلاش · 📴 حتّى بلا إنترنت`,
-  playSub: '10 كارطات من كل المواضيع · بلا تسجيل',
-  welcome: '👋 مرحبا بيك! إضغط ⚡ إلعب توّا و قلّب أوّل كارطة',
+  welcome: '👋 مرحبا بيك! إختار موضوع ولا 🎲 خلطة و قلّب أوّل كارطة',
+
   adsSubject: 'إشهار في قلّب الكارطة',
 
   /* ---------- Aide (affichée à la 1ʳᵉ visite et via le bouton ؟) ---------- */
