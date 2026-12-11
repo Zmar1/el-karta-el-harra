@@ -325,7 +325,7 @@ const GEN_SCHEMA = {
 };
 
 function genSystem(topic) {
-  return `Tu es l'auteur des questions de « قلّب الكارطة », un jeu de quiz 100 % tunisien. Tes questions sont réputées
+  return `Tu es l'auteur des questions de « الكارطة الحارّة », un jeu de quiz 100 % tunisien. Tes questions sont réputées
 pour leur exactitude, leur intérêt et leur style tunisien. Thème : « ${topic.name} » (${topic.description || topic.id}).
 
 PÉRIMÈTRE DU THÈME

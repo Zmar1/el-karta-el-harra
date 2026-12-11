@@ -1,5 +1,5 @@
 -- =====================================================================
---  قلّب الكارطة — Donner les droits d'administration à TON compte (une seule fois)
+--  الكارطة الحارّة — Donner les droits d'administration à TON compte (une seule fois)
 --
 --  1. Supabase → Authentication → Users → Add user → Create new user
 --     (ton e-mail + un mot de passe solide, coche « Auto Confirm User »).

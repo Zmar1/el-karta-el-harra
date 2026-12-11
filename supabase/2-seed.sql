@@ -1,5 +1,5 @@
 -- =====================================================================
---  قلّب الكارطة — Questions d'origine du jeu : 790 questions, 11 thèmes
+--  الكارطة الحارّة — Questions d'origine du jeu : 790 questions, 11 thèmes
 --
 --  ⚠️ Fichier GÉNÉRÉ par « node tools/export-seed.js » depuis js/topics/*.js : ne pas modifier à la main.
 --  À exécuter APRÈS 1-schema.sql : SQL Editor → New query → coller tout le fichier → Run.

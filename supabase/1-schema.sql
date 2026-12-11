@@ -1,5 +1,5 @@
 -- =====================================================================
---  قلّب الكارطة — Base de données (Supabase / PostgreSQL) · Phase 1
+--  الكارطة الحارّة — Base de données (Supabase / PostgreSQL) · Phase 1
 --
 --  À exécuter dans Supabase : SQL Editor → New query → coller TOUT ce fichier → Run.
 --  Ré-exécutable sans risque : aucune donnée n'est supprimée, fonctions et règles sont mises à jour.

@@ -1,7 +1,13 @@
-# 🇹🇳 قلّب الكارطة — Qalleb el Karta
+# 🇹🇳 الكارطة الحارّة — El Karta El 7arra
 
 Jeu de cartes-quiz **100 % tunisien**, entièrement en **derja (arabe tunisien)**, jouable sur smartphone :
 des cartes face cachée, on en touche une, elle se retourne et révèle une question.
+
+> 🏷️ **Nouveau nom (déc. 2026)** : l'ancien nom du jeu (« Qalleb el Karta ») est remplacé partout à l'écran.
+> Identifiant Android : `tn.kartaharra.app`. **Volontairement inchangés** : l'adresse du site / dépôt GitHub
+> (`qalleb-el-karta`, les liens de défi déjà partagés restent valables) et les clés internes `qalleb…`
+> (tirage du défi du jour, caches hors ligne). Dans Supabase, recolle `supabase/email-code.html` dans les modèles
+> d'e-mail (nouveau nom dans l'en-tête et le sujet).
 
 ## 🌟 Ce qui le rend unique
 
@@ -185,7 +191,7 @@ Pas de minuteur, pas de gagnant : un bilan des cœurs à la fin.
 
 **Légèreté** : aucun flou d'arrière-plan (`backdrop-filter`) ni fond `fixed`, animations décoratives limitées à quelques
 passages (seules les mouettes du panorama tournent en boucle), police calligraphique du titre réduite aux lettres
-de « قلّب الكارطة » (paramètre `text=` de Google Fonts).
+de « الكارطة الحارّة » (paramètre `text=` de Google Fonts).
 
 **Partenaires** (`js/config.js`) : `contactEmail` affiche « 📣 أعلن معانا » en bas de l'accueil (e-mail pré-rempli) ;
 `sponsor: { emoji, title, text, url }` (ou `image` au lieu d'`emoji`, adresses en `https://` uniquement) affiche une
@@ -231,7 +237,7 @@ icon.svg                 → icône (porte de Sidi Bou Saïd + croissant et éto
 publier.bat              → publication sur GitHub Pages (branche main) ; sur une autre branche : simple sauvegarde
 confidentialite.html     → politique de confidentialité (obligatoire sur le Play Store)
 package.json             → outils de l'application Android (Capacitor) : npm install, npm run android…
-capacitor.config.json    → identifiant (tn.qallebkarta.app) et nom de l'application Android
+capacitor.config.json    → identifiant (tn.kartaharra.app) et nom de l'application Android
 android/                 → projet Android (généré par Capacitor, à ouvrir dans Android Studio)
 assets/                  → images sources de l'icône et de l'écran de démarrage de l'application
 tools/build-www.js       → copie le jeu (sans l'admin ni les outils) dans www/ pour l'application
@@ -361,12 +367,12 @@ monte de niveau. Connexion **sans mot de passe** : un **code à 6 chiffres reçu
    d'e-mails ne sont pas modifiables (« Set up custom SMTP to edit the source »).
 4. **Avant d'ouvrir au public : ton propre service d'e-mails (SMTP)**. Le plus simple, gratuit, ~5 minutes :
    **un Gmail dédié au jeu** (jusqu'à ~500 e-mails / jour) :
-   - crée une adresse Gmail pour le jeu (ex. `qalleb.karta…@gmail.com`) ;
+   - crée une adresse Gmail pour le jeu (ex. `karta.harra…@gmail.com`) ;
    - dans ce compte Google : **Sécurité → Validation en deux étapes** : active-la ;
    - puis https://myaccount.google.com/apppasswords : crée un mot de passe d'application nommé « Supabase »
      → copie les **16 caractères** ;
    - Supabase → **Authentication → Emails → SMTP Settings** : active *Enable Custom SMTP* et remplis :
-     *Sender email* = l'adresse Gmail, *Sender name* = `قلّب الكارطة`, *Host* = `smtp.gmail.com`, *Port* = `587`,
+     *Sender email* = l'adresse Gmail, *Sender name* = `الكارطة الحارّة`, *Host* = `smtp.gmail.com`, *Port* = `587`,
      *Username* = l'adresse Gmail, *Password* = les 16 caractères → **Save** ;
    - Supabase → **Authentication → Rate Limits** : monte la limite d'e-mails par heure (ex. 60).
 
@@ -376,7 +382,7 @@ monte de niveau. Connexion **sans mot de passe** : un **code à 6 chiffres reçu
    mieux (moins de Spam).
 5. **Le code à 6 chiffres** (une fois le SMTP branché, les modèles deviennent modifiables) :
    **Authentication → Emails → Templates** : dans **Magic Link** ET **Confirm signup**, bouton **Source** → remplace
-   tout par le contenu de `supabase/email-code.html`, sujet `🇹🇳 الكود متاعك لقلّب الكارطة` → **Save changes**.
+   tout par le contenu de `supabase/email-code.html`, sujet `🇹🇳 الكود متاعك للكارطة الحارّة` → **Save changes**.
    Garde la longueur du code à **6** (Authentication → Sign In / Providers → Email → *Email OTP Length*).
    Le code est indispensable pour le jeu **installé sur iPhone** (un lien s'ouvrirait dans Safari, pas dans le jeu).
 
@@ -394,7 +400,7 @@ monte de niveau. Connexion **sans mot de passe** : un **code à 6 chiffres reçu
 
 ## 📱 Application Android (phase 3) — Play Store
 
-Le même jeu, emballé par **Capacitor** dans une vraie application (`tn.qallebkarta.app`, « قلّب الكارطة ») :
+Le même jeu, emballé par **Capacitor** dans une vraie application (`tn.kartaharra.app`, « الكارطة الحارّة ») :
 tout est embarqué (jouable hors ligne dès l'installation), questions et comptes via la même base Supabase,
 **bouton retour** du téléphone géré (ferme la fenêtre / revient à l'écran précédent / quitte depuis l'accueil),
 **partage natif** (WhatsApp, Messenger…) et liens de défi qui pointent vers le site public.
@@ -422,7 +428,7 @@ Après chaque modification du jeu : `npm run android`, puis ▶️ dans Android 
    (hors de GitHub) : sans elle, impossible de mettre l'application à jour. Choisis *release* → le fichier `.aab` est créé.
 4. Dans la Play Console : crée l'application → **Test fermé** → envoie le `.aab` → ajoute tes 12 testeurs (leurs
    adresses Gmail) → ils installent via le lien d'invitation et jouent pendant 14 jours.
-5. **Fiche du Play Store** : nom « قلّب الكارطة », description courte et longue (en arabe et en français),
+5. **Fiche du Play Store** : nom « الكارطة الحارّة », description courte et longue (en arabe et en français),
    icône 512 px (`assets/icon-only.png` redimensionnée), image de présentation 1024 × 500, au moins 2 captures d'écran.
 6. **Questionnaires** (réponses pour ce jeu) :
    - *Accès à l'application* : tout est accessible sans identifiant (le compte est facultatif) ;

@@ -1,8 +1,8 @@
 {
-  "name": "qalleb-el-karta",
+  "name": "el-karta-el-harra",
   "version": "1.0.0",
   "private": true,
-  "description": "قلّب الكارطة — jeu de cartes-quiz 100 % tunisien (site web + application Android)",
+  "description": "الكارطة الحارّة — jeu de cartes-quiz 100 % tunisien (site web + application Android)",
   "scripts": {
     "www": "node tools/build-www.js",
     "android": "node tools/build-www.js && npx cap sync android",

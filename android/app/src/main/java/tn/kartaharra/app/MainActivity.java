@@ -1,4 +1,4 @@
-package tn.qallebkarta.app;
+package tn.kartaharra.app;
 
 import com.getcapacitor.BridgeActivity;
 

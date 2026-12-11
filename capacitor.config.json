@@ -1,6 +1,6 @@
 {
-  "appId": "tn.qallebkarta.app",
-  "appName": "قلّب الكارطة",
+  "appId": "tn.kartaharra.app",
+  "appName": "الكارطة الحارّة",
   "webDir": "www",
   "server": {
     "androidScheme": "https"

@@ -103,7 +103,7 @@ const L = {
   },
   welcome: '👋 مرحبا بيك! إختار موضوع ولا 🎲 خلطة و قلّب أوّل كارطة',
 
-  adsSubject: 'إشهار في قلّب الكارطة',
+  adsSubject: 'إشهار في الكارطة الحارّة',
 
   /* ---------- Aide (affichée à la 1ʳᵉ visite et via le bouton ؟) ---------- */
   help: {
@@ -192,7 +192,7 @@ const L = {
     report: '📮 جوابي صحيح؟ بلّغ الأدمين',
     reported: '📮 وصل للأدمين، يعطيك الصحّة! 🙏',
     // Sans base de données : message à partager, l'admin ajoute la variante dans la page admin
-    reportText: (id, question, typed, good) => `📮 قلّب الكارطة · جواب مرفوض\n🆔 ${id}\n❓ ${question}\n✍️ ${typed}\n✅ ${good}`,
+    reportText: (id, question, typed, good) => `📮 الكارطة الحارّة · جواب مرفوض\n🆔 ${id}\n❓ ${question}\n✍️ ${typed}\n✅ ${good}`,
   },
 
   /* ---------- Base de données (js/data.js) ---------- */
@@ -284,7 +284,7 @@ const L = {
     shareBtn: '📤 شارك نتيجتك',
     // Texte partagé (WhatsApp, Messenger…) : pas de caractères de contrôle bidi
     shareText: (num, s, c, total, streak, grid) => [
-      `قلّب الكارطة 🇹🇳 · تحدّي اليوم #${num}`,
+      `الكارطة الحارّة 🇹🇳 · تحدّي اليوم #${num}`,
       `⭐ ${s} · ✅ ${c}/${total}${streak > 1 ? ` · 🔥 ${streak}` : ''}`,
       grid,
       'تنجّم تعمل خير منّي؟ 👇',
@@ -303,8 +303,8 @@ const L = {
     tie: 'تعادل! 🤝',
     shareBtn: '🤝 تحدّى صاحبك',
     replyBtn: '🔁 ردّ عليه بتحدّي',
-    shareText: (s, topic, lvl) => `🤝 جبت ⭐ ${s} في «${topic}» (${lvl}) على قلّب الكارطة 🇹🇳\nنفس الأسئلة، تنجّم تغلبني؟ 😏👇`,
-    replyText: (opp, os, ms, topic) => `🤝 ${opp}: ⭐ ${os} — أنا: ⭐ ${ms} في «${topic}»\nقلّب الكارطة 🇹🇳 · نعاودو؟ 😏👇`,
+    shareText: (s, topic, lvl) => `🤝 جبت ⭐ ${s} في «${topic}» (${lvl}) على الكارطة الحارّة 🇹🇳\nنفس الأسئلة، تنجّم تغلبني؟ 😏👇`,
+    replyText: (opp, os, ms, topic) => `🤝 ${opp}: ⭐ ${os} — أنا: ⭐ ${ms} في «${topic}»\nالكارطة الحارّة 🇹🇳 · نعاودو؟ 😏👇`,
   },
 
   share: {

@@ -105,7 +105,7 @@ const rows = (list) => `[\n${list.map((r) => JSON.stringify(r)).join(',\n')}\n]`
 
 function sql(topicRows, questionRows) {
   return `-- =====================================================================
---  قلّب الكارطة — Questions d'origine du jeu : ${questionRows.length} questions, ${topicRows.length} thèmes
+--  الكارطة الحارّة — Questions d'origine du jeu : ${questionRows.length} questions, ${topicRows.length} thèmes
 --
 --  ⚠️ Fichier GÉNÉRÉ par « node tools/export-seed.js » depuis js/topics/*.js : ne pas modifier à la main.
 --  À exécuter APRÈS 1-schema.sql : SQL Editor → New query → coller tout le fichier → Run.
