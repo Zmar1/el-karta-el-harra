@@ -18,7 +18,7 @@ const Data = (() => {
 
   const CACHE_KEY = 'quizcards.catalog';
   const QUEUE_KEY = 'quizcards.reports';
-  const IMG_CACHE = 'qalleb-img';             // photos hébergées dans Supabase (servies hors ligne par sw.js)
+  const IMG_CACHE = 'karta-harra-img';             // photos hébergées dans Supabase (servies hors ligne par sw.js)
   const MIN_QUESTIONS = 10;                   // un thème avec moins de questions publiées reste caché
   const CHECK_EVERY = 10 * 60 * 1000;         // nouvelle vérification au plus toutes les 10 min
   const TIMEOUT = 10000;

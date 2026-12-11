@@ -20,7 +20,7 @@ const CONFIG = {
   // Bouton « كمّل بـ Google » : mets true seulement APRÈS avoir activé Google dans Supabase (voir README)
   googleLogin: false,
   // Adresse publique du jeu : utilisée dans les liens partagés depuis l'application Android
-  siteUrl: 'https://zmar1.github.io/qalleb-el-karta/',
+  siteUrl: 'https://zmar1.github.io/el-karta-el-harra/',
   // Lien « 📣 أعلن معانا » en bas de l'accueil (annonceurs) ; vide = lien masqué
   contactEmail: 'marwen1.zarrouki@gmail.com',
   // Carte partenaire sur l'accueil (une seule, discrète, marquée « إشهار », aucun pistage) ; null = masquée.

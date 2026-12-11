@@ -18,9 +18,9 @@ if not errorlevel 1 goto push
 echo.
 echo ================== PREMIERE PUBLICATION ==================
 echo  1. Va sur https://github.com/new  (cree un compte gratuit si besoin)
-echo  2. Nom du depot : qalleb-el-karta   -  coche "Public"  -  "Create repository"
+echo  2. Nom du depot : el-karta-el-harra   -  coche "Public"  -  "Create repository"
 echo  3. Copie l'adresse du depot, par exemple :
-echo     https://github.com/ton-pseudo/qalleb-el-karta.git
+echo     https://github.com/ton-pseudo/el-karta-el-harra.git
 echo ==========================================================
 echo.
 set /p REPO=Colle l'adresse du depot ici puis appuie sur Entree :
@@ -65,7 +65,7 @@ if defined FIRST (
   echo  Source : "Deploy from a branch" - Branch : main / root - Save
   echo.
   echo  Le jeu sera en ligne dans 1 a 2 minutes sur :
-  echo  https://ton-pseudo.github.io/qalleb-el-karta/
+  echo  https://ton-pseudo.github.io/el-karta-el-harra/
 ) else (
   echo  Le site se met a jour tout seul dans 1 a 2 minutes.
 )

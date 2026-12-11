@@ -301,6 +301,13 @@ const Core = (() => {
     return dayKey(new Date(y, m - 1, d + delta));
   }
   const DAILY_EPOCH = Date.UTC(2026, 10, 22); // تحدّي #1
+  // Graine du tirage du défi du jour (nom du jeu). La nouvelle graine ne s'applique qu'aux cycles qui COMMENCENT
+  // après le 13/12/2026 : le cycle en cours garde l'ancienne → défis identiques pour tous (même sur une version pas
+  // encore à jour) et aucune question répétée dans le cycle. Quand ce cycle sera fini, l'ancienne graine pourra être retirée.
+  const SEED_SWITCH = '2026-12-13';
+  const dailySeed = (day, perCycle) => (Math.floor(day / perCycle) * perCycle >= dayNumber(SEED_SWITCH) - 1
+    ? 'karta-harra'
+    : 'qalleb'); // ancienne graine : temporaire
   function dayNumber(key) {
     const [y, m, d] = key.split('-').map(Number);
     return Math.max(1, Math.floor((Date.UTC(y, m - 1, d) - DAILY_EPOCH) / 86400000) + 1);
@@ -329,7 +336,8 @@ const Core = (() => {
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     const total = pools.reduce((sum, p) => sum + p.list.length, 0);
     const perCycle = Math.max(1, Math.floor(total / CARD_COUNT));
-    const cycleRng = seededRandom(hashString(`qalleb:cycle:${Math.floor(day / perCycle)}`));
+    const seed = dailySeed(day, perCycle);
+    const cycleRng = seededRandom(hashString(`${seed}:cycle:${Math.floor(day / perCycle)}`));
     const spread = [];
     shuffle(pools, cycleRng).forEach((p) => {
       const list = shuffle(p.list, cycleRng);
@@ -342,7 +350,7 @@ const Core = (() => {
       .map((x) => x.q)
       .filter((q) => !keys.has(seenKey(q)) && keys.add(seenKey(q)));
     const start = (day % perCycle) * CARD_COUNT;
-    const rng = seededRandom(hashString(`qalleb:${key}`));
+    const rng = seededRandom(hashString(`${seed}:${key}`));
     const questions = shuffle(sequence.slice(start, start + CARD_COUNT), rng).map((q) => shuffleAnswers(q, rng));
     return { questions, layout: randomLayout(questions.length, rng) };
   }

@@ -3,11 +3,10 @@
 Jeu de cartes-quiz **100 % tunisien**, entièrement en **derja (arabe tunisien)**, jouable sur smartphone :
 des cartes face cachée, on en touche une, elle se retourne et révèle une question.
 
-> 🏷️ **Nouveau nom (déc. 2026)** : l'ancien nom du jeu (« Qalleb el Karta ») est remplacé partout à l'écran.
-> Identifiant Android : `tn.kartaharra.app`. **Volontairement inchangés** : l'adresse du site / dépôt GitHub
-> (`qalleb-el-karta`, les liens de défi déjà partagés restent valables) et les clés internes `qalleb…`
-> (tirage du défi du jour, caches hors ligne). Dans Supabase, recolle `supabase/email-code.html` dans les modèles
-> d'e-mail (nouveau nom dans l'en-tête et le sujet).
+> 🏷️ **Nouveau nom (déc. 2026)** : dépôt GitHub `el-karta-el-harra`, site `https://zmar1.github.io/el-karta-el-harra/`,
+> identifiant Android `tn.kartaharra.app`, caches hors ligne `karta-harra-…`. Le défi du jour passe à la nouvelle graine
+> de tirage au début de son prochain cycle (le cycle en cours garde l'ancienne, dans `js/core.js`, pour ne répéter aucune question).
+> Dans Supabase, recolle `supabase/email-code.html` dans les modèles d'e-mail (nouveau nom).
 
 ## 🌟 Ce qui le rend unique
 
@@ -359,8 +358,8 @@ monte de niveau. Connexion **sans mot de passe** : un **code à 6 chiffres reçu
 ### Mise en place dans Supabase (une seule fois)
 1. **SQL Editor** : exécute `supabase/maj/02-comptes-classements.sql`.
 2. **Authentication → URL Configuration** :
-   - *Site URL* : `https://zmar1.github.io/qalleb-el-karta/`
-   - *Redirect URLs* : ajoute `https://zmar1.github.io/qalleb-el-karta/**` et `http://localhost:3000/**`
+   - *Site URL* : `https://zmar1.github.io/el-karta-el-harra/`
+   - *Redirect URLs* : ajoute `https://zmar1.github.io/el-karta-el-harra/**` et `http://localhost:3000/**`
 3. **Tester tout de suite (sans rien d'autre)** : avec le service d'e-mails par défaut de Supabase, l'e-mail contient
    un **lien** de connexion (le jeu le gère : il ramène au jeu, connecté). Limites de ce service : il n'écrit
    **qu'aux adresses des membres de ton projet Supabase** (donc à toi), **2 à 3 e-mails par heure**, et ses modèles
@@ -422,7 +421,7 @@ Après chaque modification du jeu : `npm run android`, puis ▶️ dans Android 
 1. **Compte développeur** : https://play.google.com/console (25 $, une fois). Compte **personnel** récent : Google
    impose un **test fermé avec au moins 12 testeurs pendant 14 jours** avant la mise en production.
 2. **Page de confidentialité** : déjà en ligne (contact : marwen1.zarrouki@gmail.com, modifiable dans
-   `confidentialite.html`) : l'adresse https://zmar1.github.io/qalleb-el-karta/confidentialite.html sera demandée.
+   `confidentialite.html`) : l'adresse https://zmar1.github.io/el-karta-el-harra/confidentialite.html sera demandée.
 3. **Fichier à envoyer (AAB signé)** : Android Studio → **Build → Generate Signed App Bundle or APK → Android App
    Bundle** → *Create new…* une clé de signature (`.jks`). ⚠️ **Garde cette clé et ses mots de passe en lieu sûr**
    (hors de GitHub) : sans elle, impossible de mettre l'application à jour. Choisis *release* → le fichier `.aab` est créé.
@@ -490,11 +489,11 @@ Pour tester sur ton téléphone sur le même Wi-Fi : ouvre `http://<IP-de-ton-PC
 ### Option 1 — GitHub Pages (recommandé) avec `publier.bat`
 
 1. Crée un compte gratuit sur https://github.com puis un dépôt **public** vide : https://github.com/new
-   (nom conseillé : `qalleb-el-karta`).
+   (nom conseillé : `el-karta-el-harra`).
 2. **Double-clique sur `publier.bat`** et colle l'adresse du dépôt quand elle est demandée
-   (ex. `https://github.com/ton-pseudo/qalleb-el-karta.git`). Une fenêtre de connexion GitHub s'ouvre la 1ʳᵉ fois.
+   (ex. `https://github.com/ton-pseudo/el-karta-el-harra.git`). Une fenêtre de connexion GitHub s'ouvre la 1ʳᵉ fois.
 3. Une seule fois : sur GitHub, **Settings → Pages → Source : Deploy from a branch → `main` / `(root)` → Save**.
-4. Après 1 à 2 minutes, le jeu est en ligne pour toujours sur `https://ton-pseudo.github.io/qalleb-el-karta/`.
+4. Après 1 à 2 minutes, le jeu est en ligne pour toujours sur `https://ton-pseudo.github.io/el-karta-el-harra/`.
 
 **Mises à jour** : après chaque modification, re-double-clique sur `publier.bat` → le site se met à jour tout seul.
 
