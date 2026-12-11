@@ -3,7 +3,7 @@
  * Fabrique les images de l'application Android à partir de icon.svg, puis les décline à toutes les tailles :
  *   assets/icon-only.png        icône complète 1024 px (anciens Android)
  *   assets/icon-foreground.png  dessin seul, centré dans la zone visible des icônes adaptatives (rondes, carrées…)
- *   assets/icon-background.png  fond blanc chaulé
+ *   assets/icon-background.png  fond bleu Sidi Bou Saïd
  *   assets/splash.png           écran de démarrage
  * puis lance « capacitor-assets generate --android » (dossiers mipmap-* et drawable-* du projet android/).
  *
@@ -18,7 +18,7 @@ const sharp = require('sharp');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'assets');
-const BG = '#FBF6EC';
+const BG = '#0E5AA7';
 const SPLASH_BG = '#F6EFE3';
 
 const svg = fs.readFileSync(path.join(ROOT, 'icon.svg'), 'utf8');

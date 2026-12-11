@@ -232,7 +232,7 @@ tools/check-catalog.js   → vérifie que la base donne exactement le même jeu 
 tools/check-live.js      → diagnostic en direct de la base configurée (lecture seule)
 sw.js                    → service worker (jeu jouable hors ligne, toujours à jour en ligne)
 manifest.webmanifest     → installation « Ajouter à l'écran d'accueil »
-icon.svg                 → icône (porte de Sidi Bou Saïd + croissant et étoile)
+icon.svg                 → icône (carte « حارّة » : felfel rouge, étoiles du drapeau, flammes, fond bleu)
 publier.bat              → publication sur GitHub Pages (branche main) ; sur une autre branche : simple sauvegarde
 confidentialite.html     → politique de confidentialité (obligatoire sur le Play Store)
 package.json             → outils de l'application Android (Capacitor) : npm install, npm run android…
