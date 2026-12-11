@@ -16,32 +16,23 @@ puis copie la ligne (sans la ligne « ↳ ») dans choufli.txt.
 >   Nader Guirat vainqueur de Star Academy, invités célèbres) : à vérifier un par un, risque élevé d'erreur.
 > - **Répliques « cultes »** : une réplique inventée paraît vraie ; ne garder que celles que tu as entendues dans la série.
 > - Questions dont la réponse contient « سبوعي » ou « سفيان » alors que le mot est dans l'énoncé : à reformuler.
+>
+> ## ✅ Relecture du 11/12/2026 (sources : articles Wikipédia ar « شوفلي حل (سلسلة) » et fr « Choufli Hal »)
+> 21 propositions retirées car **contredites par les sources** ou déjà couvertes (version vérifiée dans `choufli.txt`) :
+> - femme de Slimane = **Zeineb** (pas « Aziza »), femme de Sboui = **Azza** (pas « Zahra »), jumeaux = **Omrane et Sabra** ;
+> - pères : **Hattab** (Slimane) et **Omrane** (Sboui), pas « Chedly » ; mère de Zeineb = **Douja** (pas « Fawzia ») ;
+> - distribution (wiki ar) : Fadhila = Mouna Noureddine, Janet = Amel Bakkouche, Kalthoum = Naïma El Jeni,
+>   Dalenda = Asma Ben Othman, Wassim = Mohamed Ali Ben Jemaa, Jaghali = Chedly Arfaoui, Houssi = Slim Mahfoudh,
+>   Dr Ben Amor = Lotfi Dziri, Khawla = Leila Chebbi ; « Rim », « Si Kheireddine », « Selim » n'existent pas dans la série.
+> Restent ici, **non vérifiées** (aucune source) : répliques « cultes », invités célèbres, rôles hors série.
 
 ## 10/12/2026 12:37:49 — à valider AVANT import — aucune génération automatique
 
 شنوّة الكلمة الشهيرة اللي يقولها السبوعي كيف يتفجع من سليمان؟ | وسّع بالك يا سيدي | أهدى يا معلّم | سامحني يا خويا | عبارة «وسّع بالك يا سيدي» ولّات جملة شهيرة يكرّروها التوانسة في حياتهم اليومية بفضل شخصية السبوعي. | وسع بالك يا سيدي; وسّع بالك يا سيدي
    ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — مسلسل شوفلي حل - الوطنية 1
 
-كيفاش كان السبوعي ينادي لمرّة خوه سليمان، «عزيزة»؟ | لالة عزيزة | أختي عزيزة | خالتي عزيزة | السبوعي كان ديمة يحترم «لالة عزيزة» ويحسبها كيف أختو ويدافع عليها في المواقف الصعيبة. | لالة عزيزة; لاله عزيزه
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ⚠️ R5 pas jouable à l'écrit : ساهل et متوسّط seulement — مسلسل شوفلي حل - الوطنية 1
-
-شنوّة كان دور السبوعي والخدمة متاعو في عيادة سليمان؟ | كاتب استقبال | ممرّض | حارس العيادة | السبوعي كان يسجّل المواعيد ويستقبل المرضى بالطريقة الكوميدية الخاصة بيه اللي ديمة تعمل مشاكل لسليمان. | كاتب استقبال; سكريتار; كاتب
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — مسلسل شوفلي حل - الوطنية 1
-
-شكون الشخصية اللي حبهّا السبوعي وعرس بيها في المسلسل؟ | زهرة | جنيّة | وسيلة | قصّة الحبّ والزواج بين السبوعي وزهرة عملت برشا ضحك وتشويق للمشاهدين طول المواسم. | زهرة; زهره
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — مسلسل شوفلي حل - الوطنية 1
-
-شكون بابا السبوعي وسليمان اللي ديمة يترحّم عليه السبوعي؟ | الشاذلي | البشير | المنجي | السبوعي ديمة يتفكّر باباه الشاذلي ويقول «الله يرحمك يا بابا الشاذلي» في برشا مواقف كوميدية. | الشاذلي; شاذلي
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — مسلسل شوفلي حل - الوطنية 1
-
 كيفاش كان السبوعي ينادي لأمّو في المسلسل؟ | أمّي فضيلة | أمّي الدوشة | أمّي وسيلة | علاقة السبوعي بأمّو فضيلة كانت مليانة بالدلال والضحك ومميزة جدّاً في المسلسل. | امي فضيلة; أمي فضيلة; امي فضيله; أمي فضيله
    ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ⚠️ R5 pas jouable à l'écrit : ساهل et متوسّط seulement — مسلسل شوفلي حل - الوطنية 1
-
-شنوّة سمّى السبوعي التوأم متاعو من زهرة؟ | كنزة وسليمان | أمل وكمال | زينب وعزيزة | السبوعي سمّى ولدو سليمان على اسم خوه الكبير اعترافاً بفضلو وحبّاً ليه. | كنزة وسليمان; سليمان وكنزة
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — مسلسل شوفلي حل - الوطنية 1
-
-شنوّة اسم بنت سليمان الكبيرة اللي كان السبوعي ديمة يحكي معاها؟ | أماني | وسام | جميلة | أماني هي البنت الكبيرة لسليمان وعزيزة، وكانت ديمة قريبة من عمّها السبوعي وتسمعو. | أماني; اماني
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — مسلسل شوفلي حل - الوطنية 1
 
 شكون الحجّام اللي كان ديمة في مشاكل وملاوّة مع السبوعي في الحومة؟ | عزايز | الطيب | حسين | المواقف بين السبوعي وعزايز الحجّام كانت تعطي روح كوميدية كبيرة للحومة والمحلات. | عزايز; العزايز
    ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — مسلسل شوفلي حل - الوطنية 1
@@ -52,42 +43,12 @@ puis copie la ligne (sans la ligne « ↳ ») dans choufli.txt.
 شنوّة كانت حالة السبوعي قبل ما يجيبو سليمان يخدم معاه في العيادة؟ | بطّال | خضّار | دهّان | سليمان جاب خوه السبوعي للعيادة باش يلقى خدمة ويبعد على البطالة، وهكّة بدات حكايات العيادة. | بطال; بطّال
    ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — مسلسل شوفلي حل - الوطنية 1
 
-شكون الممثلة اللي لعبت دور «زهرة» مرّة السبوعي؟ | كوثر الباردي | منى نور الدين | أمل البقلوطي | كوثر الباردي وسفيان الشعري عملو ثنائي كوميدي ناجح برشا وحبّوه التوانسة الكل. | كوثر الباردي; كوثر باردي
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — مسلسل شوفلي حل - الوطنية 1
-
 ## 10/12/2026 12:38:59 — à valider AVANT import — aucune génération automatique
-
-شكون الممثلة اللي لعبت دور «جنيّت» الشوّافة جارة سليمان والسبوعي؟ | لطيفة القفصي | خديجة بن عرفة | أسماء بن عثمان | شخصية جنيّت الشوّافة كانت تمثّل الجارة الشعبية اللي تدخّل روحها في كل شيء في العمارة. | Latifa Gafsi; لطيفه القفصي
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — السينما.كوم - مسلسل شوفلي حل
-
-شكون الممثّل اللي لعب دور «سي خير الدين» صاحب العمارة في المسلسل؟ | لطفي الدزيري | علي الخميري | سليم محفوظ | لطفي الدزيري قدّم دور سي خير الدين العاقل والرزين اللي يكتري العيادة لسليمان والورشة للباجي. | Lotfi Dziri; لطفي الدزيري
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — السينما.كوم - مسلسل شوفلي حل
-
-شكون الممثّل اللي لعب دور «حسين» (حسين فاريكاتا) صاحب السبوعي وسليمان؟ | سليم محفوظ | توفيق البحري | علي بنور | سليم محفوظ ممثّل قدير شارك في العديد من الأعمال الكوميدية والدرامية التونسية الناجحة. | Slim Mahfoudh; Slim Mahfoud; سليم محفوظ
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — السينما.كوم - سليم محفوظ
-
-شكون الممثلة اللي لعبت دور «ريم» سكرتيرة سليمان الأبيض في العيادة؟ | يسرى كسباوي | أمل البقلوطي | ريم الزريبي | شخصية ريم السكرتيرة دخلت في المواسم الأخيرة من المسلسل وخدمت مع سليمان والسبوعي. | Yosra Kasbaoui; يسرا كسباوي
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — السينما.كوم - يسرى كسباوي
-
-شكون الممثلة اللي لعبت دور «فوزية» أم زينب وحمات سليمان الأبيض؟ | خديجة بن عرفة | منى نور الدين | دليلة المفتاحي |  | Khadija Ben Arfa; خديجه بن عرفه
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — السينما.كوم - خديجة بن عرفة
-
-شكون الممثلة اللي لعبت دور المعينة المنزلية «كلثوم» في المسلسل؟ | أسماء بن عثمان | يسرى كسباوي | أميمة المحرزي | أسماء بن عثمان برزت مليح للجمهور التونسي من خلال دور كلثوم في شوفلي حل. | Asma Ben Othman; أسماء بن عثمان
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — السينما.كوم - أسماء بن عثمان
-
-شنوّة اسم نكوة «الباجي» صديق السبوعي الانتيم في المسلسل؟ | ماتريكس | فاريكاتا | التاكسيست | لقب «ماتريكس» لصق بالممثّل الراحل توفيق البحري حتّى عند الجمهور في الشارع. | Matrix; الماتريكس
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — مسلسل شوفلي حل - التلفزة التونسية
-
-شكون الممثّل اللي لعب دور «وسيم» (وسيمو) نسيب زينب وسليمان؟ | الشاذلي العرفاوي | فيصل بالزين | نصر الدين السهيلي | الشاذلي العرفاوي ممثّل ومخرج مسرحي قدّم دور وسيمو الكوميدي بنجاح كبير. | Chedly Arfaoui; Chadli Arfaoui; شاذلي العرفاوي
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — السينما.كوم - الشاذلي العرفاوي
 
 شكون الممثّل اللي لعب دور «المظوري» المريض الحساس في عيادة سليمان؟ | جمال ساسي | جمال المداني | إكرام عزوز | جمال ساسي قدّم شخصية المظوري العاطفي بكوميديا مميّزة أثناء زياراته لعيادة سليمان. | Jamel Sassi; جمال ساسي
    ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ⚠️ R5 pas jouable à l'écrit : ساهل et متوسّط seulement — السينما.كوم - جمال ساسي
 
 ## 10/12/2026 12:38:59 — mises de côté par la vérification
-
-شنوّة اسم المعينة المنزلية اللي تخدم في دار سليمان الأبيض؟ | كلثوم | وسيلة | فتحية | شخصية كلثوم تميّزت بالمواقف المضحكة والنقارات اليومية مع السبوعي وزينب في الدار. | Kalthoum; Keltoum
-   ↳ ⚠️ douteux : Question beaucoup trop facile pour un public tunisien : le personnage de Kalthoum est omniprésent et ultra connu de tous. — Choufli Hal (El Wataniya)
 
 ## 10/12/2026 12:40:16 — à valider AVANT import — aucune génération automatique
 
@@ -103,19 +64,10 @@ puis copie la ligne (sans la ligne « ↳ ») dans choufli.txt.
 شكون الممثّل اللي لعب دور مريض في عيادة سليمان واشتهر بدور «الصلعة» في مسلسل صيد الريم؟ | عبد القادر الدخيل | فتحي المسلماني | توفيق العايب | عبد القادر الدخيل شارك كضيف في شوفلي حل في دور مريض يتعالج عند الدكتور سليمان. | Abdelkader Dkhil; عبد القادر الدخيل
    ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — Télévision Tunisienne - Choufli Hal
 
-شكون الممثّلة اللي لعبت دور مريضة تتردّد على عيادة الدكتور سليمان واشتهرت بدور «جميلة» في الدوار؟ | نعيمة الجاني | دليلة مفتاحي | ليلى الشابي | نعيمة الجاني حلّت ضيفة على شوفلي حل في دور مريضة زارت عيادة الدكتور سليمان الأبيض. | Naima El Jeni; نعيمة الجاني
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — Télévision Tunisienne - Choufli Hal
-
 شكون الممثّل اللي لعب دور مريض نفساني في عيادة سليمان واشتهر بدور «شكَرّك» في التلفزة؟ | الهادي ولد باب الله | المنجي العوني | نور الدين بن عياد | الهادي ولد باب الله شارك كضيف شرف في السيتكوم وجسّد دور مريض بالعيادة. | Hedi Ould Baballah; الهادي ولد باب الله
    ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — Télévision Tunisienne - Choufli Hal
 
 شكون الممثّل التونسي القدير اللي لعب دور المريض «سي المنصف» صديق الدكتور سليمان؟ | فتحي المسلماني | علي الخميري | لطفي الدزيري | فتحي المسلماني لعب دور سي المنصف اللي يزور سليمان في العيادة ويعاني من التوتر والضغط. | Fethi Mselmani; فتحي المسلماني
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — Télévision Tunisienne - Choufli Hal
-
-شكون الممثّلة التونسية اللي لعبت دور مريضة في عيادة سليمان واشتهرت في مسلسل «منامة عروسية»؟ | ليلى الشابي | خديجة بن عرفة | جودة الناجح | ليلى الشابي أدت دور مريضة تتردد على عيادة سليمان وتتسبب في مواقف كوميدية مع السبوعي. | Leila Chebbi; ليلى الشابي
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — Télévision Tunisienne - Choufli Hal
-
-شكون الممثّل اللي لعب دور المريض «سليم» اللي خطب أماني بنت سليمان الأبيض؟ | محمد علي بن جمعة | معز القديري | أحمد الأندلسي | محمد علي بن جمعة لعب دور مريض عند الدكتور سليمان وتقدم لخطبة بنتو أماني في أحداث المسلسل. | Mohamed Ali Ben Jemaa; محمد علي بن جمعة
    ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — Télévision Tunisienne - Choufli Hal
 
 ## 10/12/2026 12:41:25 — à valider AVANT import — aucune génération automatique
@@ -147,16 +99,10 @@ puis copie la ligne (sans la ligne « ↳ ») dans choufli.txt.
 شنوّة العبارة اللي كان سليمان يوجّهها للمريض في بداية كل حصّة علاج نفساني؟ | ارتاح على الشازلونغ | اقعد على الكرسي | اتكّى على التخت | الشازلونغ (chaise longue) رمز لعيادة الطب النفسي متاع سليمان الأبيض، وفيها تصرى أغرب الحكايات. | ارتاح على الشازلونغ; إرتاح على الشازلونغ; الشازلونغ
    ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ✍️ jouable à l'écrit (صعيب) — مسلسل شوفلي حل - الوطنية 1
 
-شنوّة العبارة اللي كانت أمّي فضيلة تكرّرها كيف يدخل سليمان والسبوعي في عراك بيناتهم؟ | يزيو من النڤار | يزيو من الخناق | يزيو من الصياح | أمّي فضيلة (منية الورتاني) كانت ديمة تحاول تهدّي النفوس بين أولادها زوز وتصلح بيناتهم. | يزيو من النڤار; يزيو من النغار; يزييو من النڤار
-   ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ⚠️ R5 pas jouable à l'écrit : ساهل et متوسّط seulement — مسلسل شوفلي حل - الوطنية 1
-
 شنوّة العبارة اللي كان يكرّرها الحجّام «عزايز» كيف يدخل في كلام مع السبوعي في الحومة؟ | يا سبوعي يا جاهل | يا سبوعي يا خايب | يا سبوعي يا غبي | عزايز الحجّام والسبوعي كانت بيناتهم مناوشات يومية ديمة توفى بضحك ومواقف طريفة في الحومة. | يا سبوعي يا جاهل
    ↳ proposée par l'IA : vérification humaine obligatoire avant copie dans le fichier .txt — ⚠️ R5 pas jouable à l'écrit : ساهل et متوسّط seulement — مسلسل شوفلي حل - الوطنية 1
 
 ## 10/12/2026 12:42:16 — mises de côté par la vérification
-
-شكون الممثلة اللي لعبت دور «أمّي فضيلة» وترأست فرقة مدينة تونس للمسرح لسنوات طويلة؟ | منى نور الدين | خديجة بن عرفة | دلندة عبدو | منى نور الدين تعتبر قامة من قامات المسرح والدراما التونسية، وشغلت منصب إدارة فرقة مدينة تونس للتمثيل لسنوات. | Mouna Noureddine; Mouna Nouredine; منى نورالدين
-   ↳ ⚠️ douteux : non vérifiée : fetch failed — المسرح الوطني التونسي / فرقة مدينة تونس للمسرح
 
 شنوّة اسم الشخصية الشهيرة اللي لعبها الممثّل كمال التواتي في مسلسل «الخطّاب على الباب»؟ | سطيش | عبودة | الشيخ تحيفة | دور سطيش في مسلسل الخطّاب على الباب من أشهر الأدوار الكوميدية اللي عرف بيها كمال التواتي قبل شوفلي حل. | Sattich; Satich
    ↳ ⚠️ douteux : non vérifiée : fetch failed — مؤسسة التلفزة التونسية - مسلسل الخطّاب على الباب

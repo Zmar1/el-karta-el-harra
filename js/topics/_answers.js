@@ -471,7 +471,7 @@ const ANSWERS = {
   'choufli-11': ['تحف', 'محل تحف'],
   'choufli-12': ['حلويات', 'pâtisserie'],
   'choufli-13': ['Azza'],
-  'choufli-14': ['بنتها', 'بنت بالتبني', 'fille adoptive'],
+  'choufli-14': ['بنتها', 'بنت بالتبني', 'بنتها بالتبنّي', 'ربّاتها', 'fille adoptive'],
   'choufli-15': ['Amani'],
   'choufli-16': ['Fatma'],
   'choufli-17': ['سكرتير', 'secrétaire'],

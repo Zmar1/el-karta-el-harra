@@ -21,6 +21,13 @@ Chaque dossier `lot-N/` contient les fichiers validés `.txt` et les proposition
   (`16-retrait-doublons-lot-7.sql` archive celles déjà en base) ; SQL `13-lot-7-questions.sql`
   (généré par `node tools/lot-to-sql.js lot-7`). Les thèmes `din`, `amthal` et `alghaz` demandent une relecture humaine
   avant d'exécuter ce SQL. Objectif de 100 questions par thème : pas encore atteint (alghaz et amthal sont courts).
+- Lot 16 : **50 questions 📺 شوفلي حل** rédigées et vérifiées une par une à partir des articles Wikipédia
+  « شوفلي حل (سلسلة) » (ar : intrigue + distribution) et « Choufli Hal » (fr : fil des saisons) : 23 sur l'histoire
+  et 27 sur la distribution ; SQL `36-lot-16-questions.sql`. Les propositions IA contredites par ces sources ont été
+  retirées de `choufli.a-revoir.md` (le reste y reste en quarantaine, non vérifié).
+  Les 50 questions intégrées au jeu ont été relues en derja tunisienne (21 corrigées : mots de fusha remplacés,
+  « ممرّض » retiré des propositions car le wiki ar le décrit ainsi) → `35-relecture-questions.sql`.
+  Ordre d'exécution dans Supabase : `34-theme-choufli.sql` (si pas encore fait) → `35` → `36`.
 
 
 Chaque dossier `lot-N/` contient **un fichier par thème** (le nom du fichier = identifiant du thème :

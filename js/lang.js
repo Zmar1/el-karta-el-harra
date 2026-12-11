@@ -386,8 +386,8 @@ const L = {
   levelsXp: [
     { xp: 0, icon: '🌱', name: 'مبتدئ' },
     { xp: 100, icon: '📘', name: 'تلميذ' },
-    { xp: 300, icon: '✏️', name: 'شاطر' },
-    { xp: 700, icon: '🧠', name: 'فهّام' },
+    { xp: 300, icon: '✏️', name: 'تلميذ شاطر' },
+    { xp: 700, icon: '🧠', name: 'فهيم' },
     { xp: 1500, icon: '🎓', name: 'خبير' },
     { xp: 3000, icon: '🏅', name: 'أستاذ' },
     { xp: 6000, icon: '🦅', name: 'بطل' },
