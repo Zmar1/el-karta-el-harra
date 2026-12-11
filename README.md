@@ -323,6 +323,9 @@ Ils sont sans risque et ré-exécutables. Sur une base toute neuve : 1-schema, 2
 | `maj/31-lot-13-questions.sql` | Lot 13 : 31 nouvelles questions relues (voir `contenu/lot-13/analyse-rapport.md`) |
 | `maj/32-lot-15-questions.sql` | Lot 15 : 6 nouvelles questions relues (voir `contenu/lot-15/analyse-rapport.md`) — lot 14 vide |
 | `maj/33-lot-12-questions.sql` | Lot 12 : 310 nouvelles questions relues (voir `contenu/lot-12/analyse-rapport.md`) |
+| `maj/37-relecture-questions.sql` | Relecture « derja tunisienne + orthographe » : 823 questions corrigées |
+| `maj/38-relecture-textes.sql` | Suite de la 37 : questions « للمحبّين » et sens de 4 proverbes intégrés au jeu |
+
 
 ### Outils
 ```cmd
@@ -332,6 +335,7 @@ node tools/export-seed.js     :: régénère supabase/2-seed.sql depuis js/topic
 node tools/check-catalog.js   :: vérifie : mêmes thèmes, mêmes défis du jour, mêmes identifiants, même correction
 node tools/lister-questions.js tunisie            :: relecture : toutes les questions d'un thème (jeu + lots)
 node tools/appliquer-relecture.js <dossier>       :: applique des corrections (JSON) partout + SQL de mise à jour
+node tools/verifier-derja.js  :: (npm run derja) textes de l'appli + questions : fautes courantes et mots non tunisiens
 ```
 Le détail des lots de questions (génération, tri, relecture) est dans `contenu/README.md`.
 

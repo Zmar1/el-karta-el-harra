@@ -7,7 +7,7 @@
  *
  * Thème « quiz » (3 choix, modes Solo, Groupe et Face à face) :
  *   {
- *     id: 'mon-theme', name: 'إسم الموضوع', emoji: '🎯', description: 'وصف قصير',
+ *     id: 'mon-theme', name: 'اسم الموضوع', emoji: '🎯', description: 'وصف قصير',
  *     colors: ['#couleur1', '#couleur2'], type: 'quiz',
  *     image: 'img/....svg',   // (optionnel) remplace l'emoji dans le médaillon
  *     featured: true,         // (optionnel) affiché en premier, en grand
