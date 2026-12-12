@@ -507,4 +507,13 @@ const ANSWERS = {
   'choufli-47': false,
   'choufli-48': ['الحمامات', 'Hammamet', 'Yasmine Hammamet'],
   'choufli-49': false,
+
+  /* ---------- للفهايمية (les nombres n'ont besoin de rien) ---------- */
+  'fhayma-2': false,
+  'fhayma-3': false,
+  'fhayma-4': false,
+  'fhayma-11': ['0.250 د', '250 millimes'],
+  'fhayma-14': ['2', 'ثاني', 'الثانية', 'deuxième', '2ème', 'second'],
+  'fhayma-21': ['5', 'خمسة', 'نفس العدد', 'نفس الشي'],
+  'fhayma-29': ['Meriem', 'Mariem', 'Maryam', 'Mariam'],
 };

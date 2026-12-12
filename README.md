@@ -47,6 +47,7 @@ des cartes face cachée, on en touche une, elle se retourne et révèle une ques
 | 🎬 سينما و مزيكة | 70 | Tunisie & monde arabe, films, dessins animés, musique | وحدي · جماعة · وجه لوجه |
 | ⚽ رياضة (nouveau) | 37 | Football, JO, champions tunisiens | وحدي · جماعة · وجه لوجه |
 | 🧩 ألغاز (nouveau) | 30 | Devinettes en derja | وحدي · جماعة · وجه لوجه |
+| 🦉 **للفهايمية** (nouveau) | 32 énigmes en image + solution expliquée | Logique, calcul malin, pièges d'attention (voir ci-dessous) | وحدي · جماعة · وجه لوجه |
 | 🎲 خلطة | toutes | Mélange qui **alterne les thèmes** | وحدي · جماعة · وجه لوجه |
 | 💕 للمحبّين | 148 | Souvenirs, fous rires, « تحبّ… ولا… ؟ », rêves, phrases à compléter, petits défis 🎯, « تعرفني مليح ؟ », touche tunisienne | À deux, écran normal |
 
@@ -129,6 +130,27 @@ Photos libres de Wikimedia Commons, redimensionnées (~45 Ko), disponibles hors 
 **Ajouter une photo** : place un JPEG (~720 px de large) dans `img/places/`, ajoute la question **à la fin** de
 `js/topics/tunisie.js` avec `img` et `credit`, ses variantes dans `_answers.js` et son nom dans `sw.js` (`PLACES`).
 
+## 🦉 Rubrique « للفهايمية » — énigmes en image
+
+Chaque carte montre un **dessin** avec une petite énigme qui demande de réfléchir (ni impossible, ni évidente),
+puis, après la réponse, **l'explication complète** de la solution (« 💡 »). Les mauvais choix sont les **pièges
+classiques** (ceux où tombe la majorité) : l'explication montre pourquoi on y tombe.
+
+| Famille | Énigmes |
+|---|---|
+| 👀 Observation | parking aux numéros à l'envers, fils emmêlés, compter les triangles / les carrés, verres et tuyaux |
+| ⚙️ Logique visuelle | engrenages (6 en ligne ; 3 en triangle → bloqués !), dés empilés, balances, bateau et marée |
+| 🔢 Suites & règles | fruits-équations (avec piège), triangles de nombres, pyramide, carré magique, roue, tableau, suite |
+| 🧠 Pièges de raisonnement | casse-croûte + gazouz (250 millimes), escargot dans le puits, âge de la sœur, 17 moutons, course, bûche, clôture, boulangers, algues, chaussettes, famille, +50 % / −50 %, mois de 28 jours, allumettes |
+
+- **+50 % de temps** sur ces cartes (même en défi du jour et en « خلطة ») et image **jamais rognée**
+  (`THINK_TOPICS` et `secondsFor` dans `js/core.js`, classe `.q-figure.puzzle`).
+- Images **SVG dessinées par code** (~4 Ko chacune, nettes, hors ligne) : `node tools/make-puzzles.js` régénère
+  `img/puzzles/*.svg`. Pour ajouter une énigme : son dessin dans `tools/make-puzzles.js`, son nom dans `PUZZLES`
+  de `sw.js`, la question **à la fin** de `js/topics/fhayma.js` (avec `img` et l'explication `f`), puis
+  `node tools/theme-to-sql.js fhayma` (n'ajoute dans la base que ce qui manque) — ou ajoute-la dans l'admin avec l'image.
+- Base en ligne : exécuter `supabase/maj/39-theme-fhayma.sql`.
+
 ## 🔁 Anti-répétition
 
 - **Mémoire d'une ouverture à l'autre** : chaque carte retournée est notée sur le téléphone (par le texte de la
@@ -208,6 +230,7 @@ admin.html               → page d'administration (questions, import en masse, 
 css/style.css            → design tunisien (portes, zellige, frises, animations 3D)
 css/admin.css            → style de la page admin
 img/flag-tn.svg          → médaillon du drapeau tunisien
+img/puzzles/*.svg        → dessins des énigmes « للفهايمية » (générés par tools/make-puzzles.js)
 js/lang.js               → TOUS les textes de l'interface en derja (à modifier ici)
 js/config.js             → connexion à Supabase (URL + clé publique) ; vide = questions intégrées uniquement
 js/data.js               → source des questions : base de données + copie sur le téléphone + signalements
@@ -325,6 +348,7 @@ Ils sont sans risque et ré-exécutables. Sur une base toute neuve : 1-schema, 2
 | `maj/33-lot-12-questions.sql` | Lot 12 : 310 nouvelles questions relues (voir `contenu/lot-12/analyse-rapport.md`) |
 | `maj/37-relecture-questions.sql` | Relecture « derja tunisienne + orthographe » : 823 questions corrigées |
 | `maj/38-relecture-textes.sql` | Suite de la 37 : questions « للمحبّين » et sens de 4 proverbes intégrés au jeu |
+| `maj/39-theme-fhayma.sql` | Nouveau thème « 🦉 للفهايمية » : 32 énigmes en image avec leur explication |
 
 
 ### Outils

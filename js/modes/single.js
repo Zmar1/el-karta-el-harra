@@ -204,6 +204,7 @@ const Single = (() => {
   function openCard(card) {
     const { q } = card;
     const player = state.players[state.current];
+    const seconds = Core.secondsFor(q, state.timeLimit); // énigme « للفهايمية » : temps de réflexion en plus
     state.phase = 'question';
 
     el.modal.dataset.mode = state.mode;
@@ -252,11 +253,11 @@ const Single = (() => {
           el.answers.appendChild(b);
         });
       }
-      const hasTimer = state.timeLimit > 0;
+      const hasTimer = seconds > 0;
       el.timerTrack.hidden = !hasTimer;
       el.timerBar.style.width = '100%';
       el.timerBar.classList.remove('low');
-      el.timerText.textContent = hasTimer ? L.timer(state.timeLimit) : '';
+      el.timerText.textContent = hasTimer ? L.timer(seconds) : '';
       el.timerText.classList.remove('low');
     }
 
@@ -284,11 +285,11 @@ const Single = (() => {
         el.input.disabled = false;
         el.submit.disabled = false;
         try { el.input.focus(); } catch (_) { /* ignoré */ }
-        timer.start(state.timeLimit);
+        timer.start(seconds);
       } else {
         el.answers.classList.remove('locked');
         [...el.answers.children].forEach((b) => { b.disabled = false; });
-        timer.start(state.timeLimit);
+        timer.start(seconds);
       }
     }, UNLOCK_DELAY);
   }

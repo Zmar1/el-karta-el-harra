@@ -6,11 +6,16 @@
  *    (pré-téléchargées par js/data.js dans le cache IMG_CACHE).
  *  Les questions elles-mêmes sont mémorisées par js/data.js (localStorage), pas ici.
  */
-const CACHE = 'karta-harra-v12';
+const CACHE = 'karta-harra-v13';
 const IMG_CACHE = 'karta-harra-img';
 const PLACES = ['bizerte', 'bulla-regia', 'carthage', 'chott-el-djerid', 'djerba', 'dougga', 'el-jem', 'ichkeul',
   'kairouan', 'kerkouane', 'matmata', 'monastir', 'sbeitla', 'sidi-bou-said', 'tabarka', 'tataouine', 'testour',
   'tozeur', 'tunis-avenue', 'zaghouan', 'zitouna'];
+// Images des énigmes « للفهايمية » (tools/make-puzzles.js)
+const PUZZLES = ['fruits', 'parking', 'matches', 'gears-3', 'gears-6', 'glasses', 'triangles', 'squares', 'clock',
+  'dice', 'ages', 'sandwich', 'snail', 'sheep', 'race', 'log', 'fence', 'bakers', 'algae', 'socks', 'family', 'boat',
+  'scales', 'number-triangles', 'pyramid', 'magic-square', 'sequence', 'wheel', 'number-grid', 'strings', 'price',
+  'months'];
 const ASSETS = [
   './',
   'index.html',
@@ -33,6 +38,7 @@ const ASSETS = [
   'js/topics/din.js',
   'js/topics/amoureux.js',
   'js/topics/choufli.js',
+  'js/topics/fhayma.js',
   'js/topics/_answers.js',
   'js/data.js',
   'js/account.js',
@@ -46,6 +52,7 @@ const ASSETS = [
   'js/social.js',
   'js/app.js',
   ...PLACES.map((p) => `img/places/${p}.jpg`),
+  ...PUZZLES.map((p) => `img/puzzles/${p}.svg`),
 ];
 
 self.addEventListener('install', (event) => {

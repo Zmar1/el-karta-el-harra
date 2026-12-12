@@ -123,6 +123,8 @@ const Core = (() => {
 
   // Identifiant stable (liens de défi, défi du jour, réponses acceptées) : celui de la base de données,
   // sinon « theme-position » pour les questions intégrées (ce sont les mêmes : voir tools/export-seed.js)
+  // Thèmes « à réfléchir » (énigmes en image) : +50 % de temps et image jamais rognée
+  const THINK_TOPICS = new Set(['fhayma']);
   function toQuestion(topic, raw, i) {
     const obj = raw !== null && typeof raw === 'object';
     const base = {
@@ -140,8 +142,9 @@ const Core = (() => {
         answers: raw.a,
         correct: raw.c,
         fact: raw.f || '',
-        img: raw.img || null,       // photo (questions « 📍 وين هاذي ؟ »)
+        img: raw.img || null,       // photo (questions « 📍 وين هاذي ؟ ») ou énigme dessinée
         credit: raw.credit || '',  // auteur & licence de la photo
+        think: THINK_TOPICS.has(topic.id),
       };
   }
 
@@ -237,9 +240,18 @@ const Core = (() => {
   function draw(topic, n, { typed = false } = {}) {
     const pool = (t) => questionsOf(t).filter((q) => !typed || Answer.typable(q));
     const chosen = topic.mix
-      ? interleave(shuffle(quizTopics()).map((t) => freshest(pool(t))), n)
+      ? interleave(mixQueues(pool), n)
       : freshest(pool(topic)).slice(0, n);
     return shuffle(chosen).map((q) => (q.answers ? shuffleAnswers(q) : q));
+  }
+
+  // « خلطة » : une file par thème, dans un ordre aléatoire… sauf les thèmes qui ont une nouveauté ✨ pas encore vue,
+  // placés en tête : elle sort même quand il y a plus de thèmes que de cartes (un thème est alors laissé de côté)
+  function mixQueues(pool) {
+    const { m } = seenData();
+    const since = newSince();
+    const hasNew = (list) => (list.length && !m[seenKey(list[0])] && isNew(list[0], since) ? 1 : 0);
+    return shuffle(quizTopics()).map((t) => freshest(pool(t))).sort((a, b) => hasNew(b) - hasNew(a));
   }
 
   const countQuestions = (topic) => questionsOf(topic).length;
@@ -255,6 +267,8 @@ const Core = (() => {
   const isLevel = (l) => LEVELS.includes(l);
   // Écrire prend du temps : +50 % au niveau صعيب (arrondi à 5 s)
   const timeFor = (level, seconds) => (level === 'hard' && seconds ? Math.round((seconds * 1.5) / 5) * 5 : seconds);
+  // Énigme à réfléchir (thème « للفهايمية ») : +50 % sur le temps de la partie (arrondi à 5 s)
+  const secondsFor = (q, seconds) => (q && q.think && seconds ? Math.round((seconds * 1.5) / 5) * 5 : seconds);
   // Indices des choix affichés : ساهل → la bonne réponse + 1 mauvaise
   function choicesFor(q, level) {
     const all = q.answers.map((_, i) => i);
@@ -511,6 +525,7 @@ const Core = (() => {
     const img = figure.querySelector('img');
     const caption = figure.querySelector('figcaption');
     figure.hidden = !q.img;
+    figure.classList.toggle('puzzle', !!q.think); // énigme : dessin entier, jamais rogné
     if (!q.img) {
       img.removeAttribute('src');
       caption.textContent = '';
@@ -597,7 +612,7 @@ const Core = (() => {
     later, clearLater, keepAwake, releaseWake,
     draw, countQuestions, seenCount, markSeen, createCards, renderBoard, markCard, makeOption, createTimer,
     isNew, questionById,
-    LEVELS, isLevel, timeFor, choicesFor, fillFigure,
+    LEVELS, isLevel, timeFor, secondsFor, choicesFor, fillFigure,
     randomLayout, layoutOf, pointsFor, praise, gridOf,
     dayKey, dayNumber, timeToMidnight, dailyDeck, deckFromIds, saveDaily, dailyStreak,
     encode, decode, link, share, isNative,

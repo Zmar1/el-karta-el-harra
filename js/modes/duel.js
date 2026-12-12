@@ -163,13 +163,13 @@ const Duel = (() => {
     });
   }
 
-  function resetTimerDisplay() {
-    const hasTimer = state.timeLimit > 0;
+  function resetTimerDisplay(seconds = state.timeLimit) {
+    const hasTimer = seconds > 0;
     el.timerTrack.classList.toggle('off', !hasTimer);
     el.timerBar.style.width = '100%';
     el.timerBar.classList.remove('low');
     zones.forEach((z) => z.timers.forEach((t) => {
-      t.textContent = hasTimer ? L.timer(state.timeLimit) : '';
+      t.textContent = hasTimer ? L.timer(seconds) : '';
       t.classList.remove('low');
     }));
   }
@@ -283,7 +283,8 @@ const Duel = (() => {
     setView(a, 'answer');
 
     setBanners();
-    resetTimerDisplay();
+    const seconds = Core.secondsFor(q, state.timeLimit); // énigme « للفهايمية » : temps de réflexion en plus
+    resetTimerDisplay(seconds);
 
     Core.later(() => {
       qz.qcard.classList.add('flipped');
@@ -301,7 +302,7 @@ const Duel = (() => {
       az.answers.classList.remove('locked');
       $$('.opt', az.answers).forEach((b) => { b.disabled = false; });
       [qz.judgeYes, qz.judgeNo].forEach((b) => { b.disabled = false; });
-      timer.start(state.timeLimit);
+      timer.start(seconds);
     }, ANSWER_UNLOCK);
   }
 
@@ -468,7 +469,8 @@ const Duel = (() => {
     state.tb.pending = null;
     clearResult();
     setBanners();
-    resetTimerDisplay();
+    const seconds = Core.secondsFor(q, state.timeLimit);
+    resetTimerDisplay(seconds);
     zones.forEach((z) => z.figures.forEach((f) => Core.fillFigure(f, q)));
 
     setView(turn, 'answer');
@@ -483,7 +485,7 @@ const Duel = (() => {
       b.addEventListener('click', () => tbSelect(i));
       az.answers.appendChild(b);
     });
-    timer.start(state.timeLimit);
+    timer.start(seconds);
     updateHeads();
   }
 

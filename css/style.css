@@ -1319,6 +1319,10 @@ h1 {
 .q-figure figcaption { padding: 3px 8px; font-size: 0.62rem; color: var(--muted); direction: ltr; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .q-figure figcaption:empty { display: none; }
 .zone .q-figure img { max-height: 11vh; }
+/* Énigme dessinée (thème « للفهايمية ») : image entière, jamais rognée, un peu plus grande en face à face */
+.q-figure.puzzle { background: #FFFDF6; }
+.q-figure.puzzle img { object-fit: contain; }
+.zone .q-figure.puzzle img { max-height: 17vh; }
 /* Écran partagé : le contenu défile au lieu de passer sous le bouton « كمّل » */
 .zone .view-answer, .zone .view-ask { overflow-y: auto; overscroll-behavior: contain; }
 .zone .view-answer .q-figure figcaption { display: none; } /* crédit affiché chez le questionneur */
