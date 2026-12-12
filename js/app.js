@@ -26,7 +26,7 @@ const App = (() => {
   const el = {
     home: $('#screen-home'),
     grid: $('#topic-grid'),
-    pinned: $('#pinned-grid'),
+    fhaymaBtn: $('#fhayma-btn'),
     dailyBtn: $('#daily-btn'),
     dailyTitle: $('#daily-title'),
     dailyStatus: $('#daily-status'),
@@ -79,25 +79,35 @@ const App = (() => {
   };
 
   /* ---------- Accueil ---------- */
-  // Thèmes épinglés hors de la grille, en grand juste sous « 🔐 كلمة السرّ »
-  const PINNED_TOPICS = ['fhayma'];
-  const isPinned = (t) => PINNED_TOPICS.includes(t.id);
+  // « 🦉 للفهايمية » : hors de la grille, en bandeau (comme le défi du jour et « كلمة السرّ ») juste en dessous
+  const ENTRY_TOPIC = 'fhayma';
+  const isPinned = (t) => t.id === ENTRY_TOPIC;
+
+  function renderEntry() {
+    const t = TOPICS.find((x) => x.id === ENTRY_TOPIC && x.type === 'quiz');
+    el.fhaymaBtn.hidden = !t;
+    if (!t) return;
+    const best = store.get(`best.${t.id}`, null);
+    $('#fhayma-entry-art').textContent = t.emoji;
+    $('#fhayma-entry-icon').textContent = t.emoji;
+    $('#fhayma-entry-title').textContent = t.name;
+    $('#fhayma-entry-sub').textContent = L.fhayma.entry;
+    $('#fhayma-entry-tag').textContent = best !== null ? L.tileBest(best) : (t.ribbon || L.fhayma.entryTag);
+    el.fhaymaBtn.setAttribute('aria-label', `${t.name} — ${t.description}`);
+  }
 
   function renderTopics() {
+    renderEntry();
     el.grid.innerHTML = '';
-    el.pinned.innerHTML = '';
     const quiz = TOPICS.filter((t) => t.type === 'quiz' && !t.mix && !isPinned(t));
-    const pinned = PINNED_TOPICS.map((id) => TOPICS.find((t) => t.id === id && t.type === 'quiz')).filter(Boolean);
-    el.pinned.hidden = !pinned.length;
     const ordered = [
-      ...pinned,
       ...quiz.filter((t) => t.featured),
       ...quiz.filter((t) => !t.featured),
       ...TOPICS.filter((t) => t.mix),
       ...TOPICS.filter((t) => t.type === 'love'),
     ];
 
-    const isWide = (t) => !!(t.featured || t.mix || t.type === 'love' || isPinned(t));
+    const isWide = (t) => !!(t.featured || t.mix || t.type === 'love');
     // Grille à 2 colonnes : si le nombre de petites tuiles est impair, la dernière prend toute la largeur
     const small = ordered.filter((t) => !isWide(t));
     const stretch = small.length % 2 === 1 ? small[small.length - 1] : null;
@@ -170,7 +180,7 @@ const App = (() => {
         tile.classList.add('picked'); // petite animation d'ouverture avant l'écran de réglages
         Core.later(() => openSetup(t), 260);
       });
-      (isPinned(t) ? el.pinned : el.grid).appendChild(tile);
+      el.grid.appendChild(tile);
     });
   }
 
@@ -441,6 +451,14 @@ const App = (() => {
     Sound.unlock();
     Sound.play('pick');
     openDaily();
+  });
+
+  el.fhaymaBtn.addEventListener('click', () => {
+    const t = TOPICS.find((x) => x.id === ENTRY_TOPIC && x.type === 'quiz');
+    if (!t) return;
+    Sound.unlock();
+    Sound.play('pick');
+    openSetup(t);
   });
 
   /* ---------- Partenaires : carte sponsor + lien « أعلن معانا » (js/config.js) ---------- */

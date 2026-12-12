@@ -36,8 +36,8 @@ des cartes face cachée, on en touche une, elle se retourne et révèle une ques
 
 ## 🗂️ Thèmes (المواضيع) — 738 questions
 
-Ordre sur l'accueil : 🔐 كلمة السرّ, puis 🦉 للفهايمية épinglé juste en dessous (`PINNED_TOPICS` dans `js/app.js`),
-puis la grille : ديني, تونس, رياضة (en grand), ثقافة, جغرافيا, علوم, سينما, كمّل المثل, شوفلي حل…
+Ordre sur l'accueil : 🗓️ تحدّي اليوم, 🔐 كلمة السرّ, puis le bandeau 🦉 للفهايمية (même design, en violet ;
+`ENTRY_TOPIC` dans `js/app.js`), puis la grille : ديني, تونس, رياضة (en grand), ثقافة, جغرافيا, علوم, سينما, كمّل المثل, شوفلي حل…
 
 | Thème | Questions | Type | Modes |
 |---|---|---|---|

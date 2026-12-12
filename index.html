@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
   <!-- Calligraphie du titre : uniquement les lettres de « الكارطة الحارّة » (quelques Ko au lieu de la police entière) -->
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&text=%D8%A7%D9%84%D9%83%D8%A7%D8%B1%D8%B7%D8%A9%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B1%D9%91%D8%A9&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=15">
+  <link rel="stylesheet" href="css/style.css?v=16">
 
 </head>
 <body>
@@ -98,8 +98,17 @@
         <span class="tile-go" aria-hidden="true">←</span>
       </button>
 
-      <!-- Rubrique « 🦉 للفهايمية » : épinglée juste sous « كلمة السرّ » (js/app.js → PINNED_TOPICS) -->
-      <div id="pinned-grid" class="topic-grid pinned-grid" hidden></div>
+      <!-- Rubrique « 🦉 للفهايمية » : même bandeau que le défi du jour et « كلمة السرّ », juste en dessous -->
+      <button type="button" id="fhayma-btn" class="daily fhayma-entry" hidden>
+        <span id="fhayma-entry-art" class="tile-art" aria-hidden="true">🦉</span>
+        <span id="fhayma-entry-icon" class="daily-icon" aria-hidden="true">🦉</span>
+        <span class="daily-text">
+          <span id="fhayma-entry-title" class="daily-title"></span>
+          <span id="fhayma-entry-sub" class="daily-status"></span>
+        </span>
+        <span id="fhayma-entry-tag" class="daily-streak"></span>
+        <span class="tile-go" aria-hidden="true">←</span>
+      </button>
 
       <!-- Classements & compte joueur (masqués sans base de données) -->
       <div id="social-row" class="social-row" hidden>
