@@ -2621,6 +2621,9 @@ body {
 .kf-word.deal { animation: deal 0.35s var(--ease-back); }
 .ke-scores { margin: 6px 0 8px; }
 
+/* Accueil : thème épinglé (« 🦉 للفهايمية ») juste sous « كلمة السرّ », même largeur que les bandeaux du dessus */
+.topic-grid.pinned-grid { padding: 0; }
+
 /* ================= Accessibilité ================= */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

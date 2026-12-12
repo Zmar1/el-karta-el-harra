@@ -48,7 +48,6 @@ TOPICS.push({
   id: 'amthal',
   name: 'كمّل المثل',
   emoji: '🗣️',
-  featured: true,
   description: 'أمثال تونسية: تعرف كيفاش يكمّلو؟',
   colors: ['#8AA63E', '#55702A'],
   type: 'quiz',

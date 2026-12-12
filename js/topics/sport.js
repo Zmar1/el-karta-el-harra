@@ -2,6 +2,7 @@ TOPICS.push({
   id: 'sport',
   name: 'رياضة',
   emoji: '⚽',
+  featured: true,
   description: 'كورة، أولمبياد و أبطال تونسيين',
   colors: ['#3BA55C', '#1F7A3C'],
   type: 'quiz',

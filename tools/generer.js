@@ -69,8 +69,8 @@ islamique, mosquées célèbres (dont la Zitouna et Okba à Kairouan). UNIQUEMEN
 aucun avis juridique (fatwa), aucune question qui oppose écoles ou courants ; JAMAIS de hadith inventé ou approximatif ;
 préciser sourate/verset quand c'est utile. Ton respectueux.`,
   amthal: `Proverbes tunisiens (أمثال تونسية) AUTHENTIQUES et connus : « كمّل المثل: … » (le début du proverbe dans la
-question, la fin dans les réponses) ou « شنوّة معنى المثل: … ». Ne JAMAIS inventer ni modifier un proverbe. L'anecdote
-commence par « معناه: » et explique le sens en derja.`,
+question, la fin dans les réponses) UNIQUEMENT. INTERDIT : les questions « شنوّة معنى المثل » (deviner le sens). Ne JAMAIS
+inventer ni modifier un proverbe. L'anecdote commence par « معناه: » et explique le sens en derja.`,
   choufli: `Sitcom tunisienne « Choufli Hal » (شوفلي حل) : UNIQUEMENT l'HISTOIRE de la série (déroulement, intrigues
 des saisons, personnages, liens de parenté, métiers des personnages, situations, lieux de l'histoire). INTERDIT : réalisateur,
 scénariste, acteurs, chaîne, dates de diffusion, nombre d'épisodes ou de saisons, coulisses. Repères sûrs (Wikipédia) :
@@ -119,7 +119,7 @@ const SOUS_SUJETS = {
     'savants musulmans et imams', 'récits coraniques'],
   amthal: ['proverbes sur le travail et l\'argent', 'proverbes sur la famille et les voisins', 'proverbes sur la parole',
     'proverbes sur la patience et le destin', 'proverbes sur l\'amitié', 'proverbes sur la nourriture', 'proverbes sur la ruse',
-    'sens des proverbes (« شنوّة معنى المثل »)'],
+    'proverbes sur les animaux'],
   choufli: ['saison 1 : le cabinet et la voyante', 'saison 2 : Sboui au chômage, Dalenda secrétaire',
     'saison 3 : fiançailles de Sboui et Azza, Fouchika', 'saison 4 : la maison d\'Ennasr, le bac d\'Amani',
     'saison 5 : le spa de Zeineb, les jumeaux', 'saison 6 : la pub de Sboui, le mariage de Dalenda',

@@ -43,6 +43,8 @@ function parse(file, topic, problems) {
     if (line.includes('\uFFFD')) problems.push(`${where} : caractère abîmé (U+FFFD)`);
     if (cells.length > 6) problems.push(`${where} : ${cells.length} colonnes (6 au maximum)`);
     if (question.length < 3 || question.length > 300) problems.push(`${where} : question vide ou de plus de 300 caractères`);
+    // « كمّل المثل » : seulement compléter le proverbe, jamais deviner son sens (réponses trop vagues à l'écrit)
+    if (topic.id === 'amthal' && /معنى/.test(question)) problems.push(`${where} : « معنى المثل » interdit (seulement « كمّل المثل »)`);
     if (topic.type === 'quiz') {
       if (answers.some((a) => !a)) problems.push(`${where} : il faut 3 réponses`);
       else if (new Set(answers.map(norm)).size < 3) problems.push(`${where} : réponses identiques`);

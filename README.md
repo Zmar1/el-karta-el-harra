@@ -36,18 +36,21 @@ des cartes face cachée, on en touche une, elle se retourne et révèle une ques
 
 ## 🗂️ Thèmes (المواضيع) — 738 questions
 
+Ordre sur l'accueil : 🔐 كلمة السرّ, puis 🦉 للفهايمية épinglé juste en dessous (`PINNED_TOPICS` dans `js/app.js`),
+puis la grille : ديني, تونس, رياضة (en grand), ثقافة, جغرافيا, علوم, سينما, كمّل المثل, شوفلي حل…
+
 | Thème | Questions | Type | Modes |
 |---|---|---|---|
+| 🦉 **للفهايمية** (nouveau, sous « كلمة السرّ ») | 32 énigmes en image + solution expliquée | Logique, calcul malin, pièges d'attention (voir ci-dessous) | وحدي · جماعة · وجه لوجه |
+| 🕌 **ديني** (en tête) | 123 + explications | Piliers, prière, ablutions, jeûne, zakat, hajj, Coran, prophètes, invocations du quotidien (sommeil, voyage, pluie, colère…), bonnes habitudes et comportement | وحدي · جماعة · وجه لوجه |
 | 🇹🇳 **تونس** (mis en avant) | 95 dont 21 photos + anecdotes | Histoire, lieux, cuisine, traditions, culture, derja | وحدي · جماعة · وجه لوجه |
-| 🕌 **ديني** (nouveau) | 123 + explications | Piliers, prière, ablutions, jeûne, zakat, hajj, Coran, prophètes, invocations du quotidien (sommeil, voyage, pluie, colère…), bonnes habitudes et comportement | وحدي · جماعة · وجه لوجه |
-| 🗣️ **كمّل المثل** | 38 + sens | Compléter un proverbe tunisien | وحدي · جماعة · وجه لوجه |
+| ⚽ **رياضة** (mis en avant) | 37 | Football, JO, champions tunisiens | وحدي · جماعة · وجه لوجه |
 | 🧠 ثقافة عامّة | 63 | Littérature, art, histoire, maths, monde moderne | وحدي · جماعة · وجه لوجه |
 | 🌍 جغرافيا | 70 | Capitales, records, fleuves, drapeaux, monuments | وحدي · جماعة · وجه لوجه |
 | 🔬 علوم و طبيعة | 64 | Espace, chimie, corps humain, animaux, plantes | وحدي · جماعة · وجه لوجه |
 | 🎬 سينما و مزيكة | 70 | Tunisie & monde arabe, films, dessins animés, musique | وحدي · جماعة · وجه لوجه |
-| ⚽ رياضة (nouveau) | 37 | Football, JO, champions tunisiens | وحدي · جماعة · وجه لوجه |
+| 🗣️ كمّل المثل | 38 + sens | **Uniquement** compléter un proverbe tunisien (plus de « شنوّة معنى المثل » : `maj/41`) | وحدي · جماعة · وجه لوجه |
 | 🧩 ألغاز — **masqué pour l'instant** | 30 | Devinettes en derja (`active: false` dans `js/topics/alghaz.js` + `maj/40`) | — |
-| 🦉 **للفهايمية** (nouveau) | 32 énigmes en image + solution expliquée | Logique, calcul malin, pièges d'attention (voir ci-dessous) | وحدي · جماعة · وجه لوجه |
 | 🎲 خلطة | toutes | Mélange qui **alterne les thèmes** | وحدي · جماعة · وجه لوجه |
 | 💕 للمحبّين | 148 | Souvenirs, fous rires, « تحبّ… ولا… ؟ », rêves, phrases à compléter, petits défis 🎯, « تعرفني مليح ؟ », touche tunisienne | À deux, écran normal |
 
@@ -371,6 +374,7 @@ Ils sont sans risque et ré-exécutables. Sur une base toute neuve : 1-schema, 2
 | `maj/38-relecture-textes.sql` | Suite de la 37 : questions « للمحبّين » et sens de 4 proverbes intégrés au jeu |
 | `maj/39-theme-fhayma.sql` | Nouveau thème « 🦉 للفهايمية » : 32 énigmes en image avec leur explication |
 | `maj/40-masquer-alghaz.sql` | Masque le thème « ألغاز » (questions conservées ; réactivable dans l'admin → Thèmes) |
+| `maj/41-amthal-ordre-themes.sql` | Archive les questions « شنوّة معنى المثل » (كمّل المثل seulement) + nouvel ordre des tuiles (دين en tête, رياضة en grand à la place de كمّل المثل) |
 
 
 ### Outils
@@ -520,7 +524,7 @@ Pour le thème للمحبّين, une simple chaîne : `'السؤال متاعك�
 dans la liste `ASSETS` de `sw.js` (pour le mode hors ligne).
 Il apparaît automatiquement sur l'accueil, dans « خلطة » et dans le défi du jour.
 Options : `image` (remplace l'emoji du médaillon), `featured: true` (tuile en grand, en tête) et
-`ribbon: 'جديد ✨'` (ruban sur la tuile).
+`ribbon: 'جديد ✨'` (ruban sur la tuile). L'ordre des balises `<script>` = ordre des tuiles (colonne `sort` dans la base).
 
 ## ▶️ Tester en local
 
