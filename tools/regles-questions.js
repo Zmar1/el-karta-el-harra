@@ -194,11 +194,12 @@ function distractorProblem(it) {
 // ---------------------------------------------------------------- R5 niveau صعيب (vraies règles du jeu, js/answer.js)
 let game = null;
 let tmpId = 0;
-function typable(it) {
+function typable(it, topic = '') {
   if (!game) game = require('./check-catalog').sandbox({ configured: false });
   tmpId += 1;
-  const id = `__regle-${tmpId}`;
-  const q = { id, answers: [it.good, ...it.bad], correct: 0 };
+  // Préfixe du thème : les proverbes (amthal-…) sont corrigés par le sens, comme dans le jeu
+  const id = `${topic ? `${topic}-` : ''}__regle-${tmpId}`;
+  const q = { id, question: it.question, answers: [it.good, ...it.bad], correct: 0 };
   return game.run(`(() => { ANSWERS[${JSON.stringify(id)}] = ${JSON.stringify(it.variants || [])};
     return Answer.typable(${JSON.stringify(q)}); })()`);
 }
@@ -228,7 +229,7 @@ function checkItem(it, topic, pool) {
   if (l) errors.push(`R3 ${l}`);
   const p = distractorProblem(it);
   if (p) errors.push(`R4 ${p}`);
-  const t = !f && typable(it);
+  const t = !f && typable(it, topic);
   const warnings = t ? [] : ['R5 pas jouable au niveau صعيب (réponse longue ou mauvaise réponse trop proche)'];
   return { errors, warnings, typable: !!t };
 }

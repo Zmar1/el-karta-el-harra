@@ -177,7 +177,7 @@ const Duel = (() => {
   /* ---------- Déroulement ---------- */
   function start({ topic, names, timeLimit, level = 'medium' }) {
     state.topic = topic;
-    state.level = Core.isLevel(level) ? level : 'medium';
+    state.level = Core.levelFor(topic, Core.isLevel(level) ? level : 'medium'); // « كمّل المثل » : toujours صعيب
     state.timeLimit = Core.timeFor(state.level, timeLimit);
     state.players = names.map((name) => ({ name, score: 0, streak: 0 }));
     newGame();
@@ -191,7 +191,7 @@ const Duel = (() => {
     state.tb = null;
     state.tbIds = [];
     zones.forEach((z) => { z.scoreMe.textContent = '0'; });
-    const questions = Core.draw(state.topic, CARD_COUNT);
+    const questions = Core.draw(state.topic, CARD_COUNT, { level: state.level });
     state.cards = Core.createCards(questions, Core.randomLayout(questions.length));
     state.current = Math.random() < 0.5 ? 0 : 1;
 
@@ -450,7 +450,7 @@ const Duel = (() => {
   // la réponse de l'autre. Une seule bonne réponse = victoire ; sinon (deux justes ou deux faux) : autre question.
   function startTiebreak() {
     const used = new Set([...state.cards.map((c) => c.q.id), ...state.tbIds]);
-    const pool = Core.draw(state.topic, CARD_COUNT);
+    const pool = Core.draw(state.topic, CARD_COUNT, { level: state.level });
     const q = pool.find((x) => !used.has(x.id)) || pool[0];
     if (!q) return false;
     state.tbIds.push(q.id);

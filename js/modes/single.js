@@ -145,7 +145,7 @@ const Single = (() => {
     state.mode = mode;
     state.topic = topic;
     state.context = context;
-    state.level = Core.isLevel(level) ? level : 'medium';
+    state.level = Core.levelFor(topic, Core.isLevel(level) ? level : 'medium'); // « كمّل المثل » : toujours صعيب
     state.baseTime = mode === 'love' ? 0 : timeLimit;
     state.timeLimit = Core.timeFor(state.level, state.baseTime);
     state.players = names.map((name) => ({ name, score: 0, correct: 0, streak: 0 }));
@@ -164,7 +164,7 @@ const Single = (() => {
       state.cards = Core.createCards(deck.questions, deck.layout);
     } else {
       const count = isGroup() ? GROUP_CARDS[state.players.length] || 10 : 10;
-      const questions = Core.draw(state.topic, count, { typed: isTyped() });
+      const questions = Core.draw(state.topic, count, { typed: isTyped(), level: state.level });
       state.cards = Core.createCards(questions, isLove() ? null : Core.randomLayout(questions.length));
     }
     state.current = isSolo() ? 0 : Math.floor(Math.random() * state.players.length);

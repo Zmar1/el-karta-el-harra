@@ -229,7 +229,7 @@ const App = (() => {
       name: String(data.n || '').trim().slice(0, 14) || L.defaultNames.p(1),
       score: Math.max(0, parseInt(data.s, 10) || 0),
     };
-    const lvl = Core.isLevel(data.d) ? data.d : 'medium';
+    const lvl = Core.levelFor(real, Core.isLevel(data.d) ? data.d : 'medium');
     const lvlText = `${L.levels[lvl].emoji} ${L.levels[lvl].label}`;
     openSetup(real, {
       kind: 'challenge',
@@ -294,7 +294,7 @@ const App = (() => {
     const love = t.type === 'love';
     el.modeSwitch.hidden = love || !!sp;
     el.timerField.hidden = love || !!sp || Core.isThinkTopic(t); // « للفهايمية » : jamais de minuteur
-    el.levelSwitch.hidden = love || !!sp;
+    el.levelSwitch.hidden = love || !!sp || Core.isHardOnly(t); // « كمّل المثل » : toujours صعيب
     el.levelDesc.hidden = love;
     el.panel.classList.toggle('theme-love', love);
 
@@ -316,12 +316,15 @@ const App = (() => {
     renderFields();
   }
 
-  // Niveau : imposé par le défi du jour / le lien, sinon choisi (et mémorisé)
+  // Niveau : imposé par le défi du jour / le lien / le thème (« كمّل المثل » : صعيب), sinon choisi (et mémorisé)
   function applyLevel() {
-    const lvl = special ? special.level : level;
+    const lvl = special ? special.level : Core.levelFor(topic, level);
     const info = L.levels[lvl];
+    const duel = lvl === 'hard' && currentMode() === 'duel';
     el.levelBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === lvl)));
-    el.levelDesc.textContent = lvl === 'hard' && currentMode() === 'duel' ? info.duel : info.desc;
+    el.levelDesc.textContent = !special && Core.isHardOnly(topic)
+      ? (duel ? L.levels.hardOnly.duel : L.levels.hardOnly.desc)
+      : duel ? info.duel : info.desc;
   }
 
   function renderFields() {
@@ -417,10 +420,11 @@ const App = (() => {
     }
     const timeLimit = parseInt(el.timerSelect.value, 10) || 0;
     store.set('timer', timeLimit);
+    const lvl = Core.levelFor(topic, level); // le niveau mémorisé n'est pas modifié
 
     if (m === 'love') Single.start({ mode: 'love', topic, names });
-    else if (m === 'duel') Duel.start({ topic, names, timeLimit, level });
-    else Single.start({ mode: m, topic, names, timeLimit, level });
+    else if (m === 'duel') Duel.start({ topic, names, timeLimit, level: lvl });
+    else Single.start({ mode: m, topic, names, timeLimit, level: lvl });
   });
 
   /* ---------- Raccourcis de l'accueil ---------- */

@@ -62,6 +62,26 @@ des cartes face cachée, on en touche une, elle se retourne et révèle une ques
 Le **défi du jour** est toujours en 🟡 (résultats comparables pour tous). Un lien « تحدّى صاحبك » garde le niveau :
 l'ami joue au même niveau que toi.
 
+**🗣️ كمّل المثل : toujours 🔴 صعيب** (avec des choix, c'est trop facile) — le choix du niveau est masqué pour ce
+thème ; dans « خلطة » ses proverbes ne sortent qu'au niveau صعيب (le défi du jour, identique pour tous, ne change pas).
+
+### 🗣️ Correction des proverbes : par le SENS
+Pour « كمّل المثل », `js/answer.js` ne compare pas des lettres mais les **mots porteurs de sens** :
+- chaque mot important de la fin du proverbe doit se retrouver, sous **n'importe quelle forme** : fautes de frappe,
+  lettres confondues (ظ/ض, ذ/د, ث/ت), lettres répétées, mots collés (« يطيحفيها »), « و / ب / ل / ال » collés,
+  pronom tunisien ou classique (« يدّو » = « يده »), conjugaison (« طاح » = « يطيح » = « تطيح »), **synonymes**
+  (« خير » = « أحسن », « سخون » = « حامي », « الدار » = « البيت »… liste `SYNONYMS`) ; à partir de 4 mots
+  importants, un mot peut manquer ; les mots vides (اللي, هو, على, من…) sont facultatifs ;
+- **le sens ne doit pas être inversé** : « ما يبكيش » ≠ « يبكي » (négations ما…ش, موش, ماهوش, لا…) ;
+- **aucun mot d'un mauvais choix** (« و هو بارد » refusé même noyé dans une phrase), pas de « X ولا Y », pas de
+  remplissage (au plus 1 mot en trop pour 2 mots de la réponse) ;
+- le joueur peut **recopier le début** du proverbe (« اللي فات مات ») ; le début seul est refusé.
+
+Variantes régionales d'un proverbe : à ajouter dans la page admin (réponses acceptées) — ou via « 📮 بلّغ الأدمين ».
+`node tools/test-amthal.js` vérifie tout (cas écrits à la main + tous les proverbes du jeu et de la base :
+bonne réponse, faute de frappe, proverbe recopié en entier acceptés ; mauvais choix, sens inversé, début seul,
+fin d'un autre proverbe refusés). Mesuré : 99/99 proverbes posables à l'écrit, 0 erreur.
+
 ### ✍️ Correction de la réponse écrite (fiable)
 `js/answer.js` compare la saisie à la bonne réponse et à ses variantes (`js/topics/_answers.js`) :
 - **normalisation** : hamza (أ إ آ), ة/ه, ى/ي, voyelles et chadda, article « ال », lettres ڨ/ڤ, accents et articles
@@ -252,6 +272,7 @@ supabase/maj/*.sql       → mises à jour de la base (à exécuter une fois cha
 supabase/email-code.html → modèle d'e-mail avec le code de connexion (à coller dans Supabase)
 tools/export-seed.js     → régénère supabase/2-seed.sql depuis js/topics/*.js
 tools/check-catalog.js   → vérifie que la base donne exactement le même jeu que les fichiers
+tools/test-amthal.js     → banc d'essai de la correction des proverbes « كمّل المثل » (par le sens)
 tools/check-live.js      → diagnostic en direct de la base configurée (lecture seule)
 sw.js                    → service worker (jeu jouable hors ligne, toujours à jour en ligne)
 manifest.webmanifest     → installation « Ajouter à l'écran d'accueil »
@@ -358,6 +379,7 @@ node tools/check-live.js      :: diagnostic de TA base (lecture seule) : le jeu 
                               :: + liste de ce qui a été ajouté / modifié / retiré depuis l'admin
 node tools/export-seed.js     :: régénère supabase/2-seed.sql depuis js/topics/*.js
 node tools/check-catalog.js   :: vérifie : mêmes thèmes, mêmes défis du jour, mêmes identifiants, même correction
+node tools/test-amthal.js     :: correction des proverbes (-v : détail des proverbes non posables à l'écrit)
 node tools/lister-questions.js tunisie            :: relecture : toutes les questions d'un thème (jeu + lots)
 node tools/appliquer-relecture.js <dossier>       :: applique des corrections (JSON) partout + SQL de mise à jour
 node tools/verifier-derja.js  :: (npm run derja) textes de l'appli + questions : fautes courantes et mots non tunisiens

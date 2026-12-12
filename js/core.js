@@ -237,8 +237,11 @@ const Core = (() => {
   }
 
   // typed : niveau صعيب → uniquement les questions qu'on peut corriger de façon fiable à l'écrit
-  function draw(topic, n, { typed = false } = {}) {
-    const pool = (t) => questionsOf(t).filter((q) => !typed || Answer.typable(q));
+  // level : niveau de la partie ; dans « خلطة », les thèmes « صعيب برك » ne sortent qu'au niveau صعيب
+  function draw(topic, n, { typed = false, level = null } = {}) {
+    const hard = typed || level === 'hard';
+    const pool = (t) => (topic.mix && !hard && isHardOnly(t) ? [] : questionsOf(t))
+      .filter((q) => !typed || Answer.typable(q));
     const chosen = topic.mix
       ? interleave(mixQueues(pool), n)
       : freshest(pool(topic)).slice(0, n);
@@ -270,6 +273,10 @@ const Core = (() => {
   // Énigme à réfléchir (thème « للفهايمية ») : pas de minuteur, on prend son temps
   const secondsFor = (q, seconds) => (q && q.think ? 0 : seconds);
   const isThinkTopic = (topic) => !!topic && THINK_TOPICS.has(topic.id);
+  // Thèmes joués UNIQUEMENT au niveau صعيب (trop faciles avec des choix) : « كمّل المثل »
+  const HARD_ONLY_TOPICS = new Set(['amthal']);
+  const isHardOnly = (topic) => !!topic && HARD_ONLY_TOPICS.has(topic.id);
+  const levelFor = (topic, level) => (isHardOnly(topic) ? 'hard' : level);
   // Indices des choix affichés : ساهل → la bonne réponse + 1 mauvaise
   function choicesFor(q, level) {
     const all = q.answers.map((_, i) => i);
@@ -613,7 +620,7 @@ const Core = (() => {
     later, clearLater, keepAwake, releaseWake,
     draw, countQuestions, seenCount, markSeen, createCards, renderBoard, markCard, makeOption, createTimer,
     isNew, questionById,
-    LEVELS, isLevel, timeFor, secondsFor, isThinkTopic, choicesFor, fillFigure,
+    LEVELS, isLevel, timeFor, secondsFor, isThinkTopic, isHardOnly, levelFor, choicesFor, fillFigure,
     randomLayout, layoutOf, pointsFor, praise, gridOf,
     dayKey, dayNumber, timeToMidnight, dailyDeck, deckFromIds, saveDaily, dailyStreak,
     encode, decode, link, share, isNative,

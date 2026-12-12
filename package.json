@@ -8,6 +8,7 @@
     "android": "node tools/build-www.js && npx cap sync android",
     "android:open": "npx cap open android",
     "check": "node tools/check-catalog.js",
+    "test:amthal": "node tools/test-amthal.js",
     "check:live": "node tools/check-live.js",
     "generer": "node tools/generer.js",
     "generer:tous": "node tools/generer-tous.js",
