@@ -293,7 +293,7 @@ const App = (() => {
 
     const love = t.type === 'love';
     el.modeSwitch.hidden = love || !!sp;
-    el.timerField.hidden = love || !!sp;
+    el.timerField.hidden = love || !!sp || Core.isThinkTopic(t); // « للفهايمية » : jamais de minuteur
     el.levelSwitch.hidden = love || !!sp;
     el.levelDesc.hidden = love;
     el.panel.classList.toggle('theme-love', love);

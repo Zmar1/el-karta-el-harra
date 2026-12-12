@@ -1,7 +1,7 @@
 /**
  * Thème « للفهايمية » : une image (img/puzzles/*.svg, dessinées par tools/make-puzzles.js) avec une petite énigme
  * qui demande de réfléchir — pas un piège impossible —, puis l'explication claire de la solution (champ f).
- * Ce thème a +50 % de temps (js/core.js → THINK_TOPICS) et ses images ne sont jamais rognées.
+ * Ce thème n'a pas de minuteur (js/core.js → THINK_TOPICS) et ses images ne sont jamais rognées.
  * ⚠️ Ajoute toujours les nouvelles énigmes À LA FIN (identifiants « fhayma-N »), avec leur image.
  */
 (() => {
@@ -142,4 +142,5 @@
     ],
   });
 })();
+
 

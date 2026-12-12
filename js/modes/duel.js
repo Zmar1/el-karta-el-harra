@@ -283,7 +283,7 @@ const Duel = (() => {
     setView(a, 'answer');
 
     setBanners();
-    const seconds = Core.secondsFor(q, state.timeLimit); // énigme « للفهايمية » : temps de réflexion en plus
+    const seconds = Core.secondsFor(q, state.timeLimit); // énigme « للفهايمية » : sans minuteur
     resetTimerDisplay(seconds);
 
     Core.later(() => {

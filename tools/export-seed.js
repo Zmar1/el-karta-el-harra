@@ -61,6 +61,7 @@ function build() {
       image: t.image || null,
       featured: !!t.featured,
       ribbon: t.ribbon || null,
+      active: t.active !== false,
       sort: (i + 1) * 10,
       next_pos: t.questions.length,
     };
@@ -113,14 +114,14 @@ function sql(topicRows, questionRows) {
 -- =====================================================================
 begin;
 
-insert into public.topics (id, name, emoji, description, color1, color2, type, image, featured, ribbon,
+insert into public.topics (id, name, emoji, description, color1, color2, type, image, featured, ribbon, active,
                            sort, next_pos, created_at)
-select x.id, x.name, x.emoji, x.description, x.color1, x.color2, x.type, x.image, x.featured, x.ribbon,
+select x.id, x.name, x.emoji, x.description, x.color1, x.color2, x.type, x.image, x.featured, x.ribbon, x.active,
        x.sort, x.next_pos, timestamptz '${SEED_DATE}'
 from jsonb_to_recordset(${TAG}
 ${rows(topicRows)}
 ${TAG}::jsonb) as x(id text, name text, emoji text, description text, color1 text, color2 text, type text,
-                    image text, featured boolean, ribbon text, sort integer, next_pos integer)
+                    image text, featured boolean, ribbon text, active boolean, sort integer, next_pos integer)
 on conflict (id) do nothing;
 
 insert into public.questions (id, topic_id, pos, question, answers, correct, fact, img, credit, accepted, typable,

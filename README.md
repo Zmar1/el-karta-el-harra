@@ -46,7 +46,7 @@ des cartes face cachée, on en touche une, elle se retourne et révèle une ques
 | 🔬 علوم و طبيعة | 64 | Espace, chimie, corps humain, animaux, plantes | وحدي · جماعة · وجه لوجه |
 | 🎬 سينما و مزيكة | 70 | Tunisie & monde arabe, films, dessins animés, musique | وحدي · جماعة · وجه لوجه |
 | ⚽ رياضة (nouveau) | 37 | Football, JO, champions tunisiens | وحدي · جماعة · وجه لوجه |
-| 🧩 ألغاز (nouveau) | 30 | Devinettes en derja | وحدي · جماعة · وجه لوجه |
+| 🧩 ألغاز — **masqué pour l'instant** | 30 | Devinettes en derja (`active: false` dans `js/topics/alghaz.js` + `maj/40`) | — |
 | 🦉 **للفهايمية** (nouveau) | 32 énigmes en image + solution expliquée | Logique, calcul malin, pièges d'attention (voir ci-dessous) | وحدي · جماعة · وجه لوجه |
 | 🎲 خلطة | toutes | Mélange qui **alterne les thèmes** | وحدي · جماعة · وجه لوجه |
 | 💕 للمحبّين | 148 | Souvenirs, fous rires, « تحبّ… ولا… ؟ », rêves, phrases à compléter, petits défis 🎯, « تعرفني مليح ؟ », touche tunisienne | À deux, écran normal |
@@ -143,8 +143,8 @@ classiques** (ceux où tombe la majorité) : l'explication montre pourquoi on y 
 | 🔢 Suites & règles | fruits-équations (avec piège), triangles de nombres, pyramide, carré magique, roue, tableau, suite |
 | 🧠 Pièges de raisonnement | casse-croûte + gazouz (250 millimes), escargot dans le puits, âge de la sœur, 17 moutons, course, bûche, clôture, boulangers, algues, chaussettes, famille, +50 % / −50 %, mois de 28 jours, allumettes |
 
-- **+50 % de temps** sur ces cartes (même en défi du jour et en « خلطة ») et image **jamais rognée**
-  (`THINK_TOPICS` et `secondsFor` dans `js/core.js`, classe `.q-figure.puzzle`).
+- **Pas de minuteur** sur ces cartes (même en défi du jour et en « خلطة » ; le choix du temps est masqué pour ce
+  thème) et image **jamais rognée** (`THINK_TOPICS` et `secondsFor` dans `js/core.js`, classe `.q-figure.puzzle`).
 - Images **SVG dessinées par code** (~4 Ko chacune, nettes, hors ligne) : `node tools/make-puzzles.js` régénère
   `img/puzzles/*.svg`. Pour ajouter une énigme : son dessin dans `tools/make-puzzles.js`, son nom dans `PUZZLES`
   de `sw.js`, la question **à la fin** de `js/topics/fhayma.js` (avec `img` et l'explication `f`), puis
@@ -349,6 +349,7 @@ Ils sont sans risque et ré-exécutables. Sur une base toute neuve : 1-schema, 2
 | `maj/37-relecture-questions.sql` | Relecture « derja tunisienne + orthographe » : 823 questions corrigées |
 | `maj/38-relecture-textes.sql` | Suite de la 37 : questions « للمحبّين » et sens de 4 proverbes intégrés au jeu |
 | `maj/39-theme-fhayma.sql` | Nouveau thème « 🦉 للفهايمية » : 32 énigmes en image avec leur explication |
+| `maj/40-masquer-alghaz.sql` | Masque le thème « ألغاز » (questions conservées ; réactivable dans l'admin → Thèmes) |
 
 
 ### Outils

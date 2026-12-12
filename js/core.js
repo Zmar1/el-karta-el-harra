@@ -123,7 +123,7 @@ const Core = (() => {
 
   // Identifiant stable (liens de défi, défi du jour, réponses acceptées) : celui de la base de données,
   // sinon « theme-position » pour les questions intégrées (ce sont les mêmes : voir tools/export-seed.js)
-  // Thèmes « à réfléchir » (énigmes en image) : +50 % de temps et image jamais rognée
+  // Thèmes « à réfléchir » (énigmes en image) : sans minuteur et image jamais rognée
   const THINK_TOPICS = new Set(['fhayma']);
   function toQuestion(topic, raw, i) {
     const obj = raw !== null && typeof raw === 'object';
@@ -267,8 +267,9 @@ const Core = (() => {
   const isLevel = (l) => LEVELS.includes(l);
   // Écrire prend du temps : +50 % au niveau صعيب (arrondi à 5 s)
   const timeFor = (level, seconds) => (level === 'hard' && seconds ? Math.round((seconds * 1.5) / 5) * 5 : seconds);
-  // Énigme à réfléchir (thème « للفهايمية ») : +50 % sur le temps de la partie (arrondi à 5 s)
-  const secondsFor = (q, seconds) => (q && q.think && seconds ? Math.round((seconds * 1.5) / 5) * 5 : seconds);
+  // Énigme à réfléchir (thème « للفهايمية ») : pas de minuteur, on prend son temps
+  const secondsFor = (q, seconds) => (q && q.think ? 0 : seconds);
+  const isThinkTopic = (topic) => !!topic && THINK_TOPICS.has(topic.id);
   // Indices des choix affichés : ساهل → la bonne réponse + 1 mauvaise
   function choicesFor(q, level) {
     const all = q.answers.map((_, i) => i);
@@ -612,7 +613,7 @@ const Core = (() => {
     later, clearLater, keepAwake, releaseWake,
     draw, countQuestions, seenCount, markSeen, createCards, renderBoard, markCard, makeOption, createTimer,
     isNew, questionById,
-    LEVELS, isLevel, timeFor, secondsFor, choicesFor, fillFigure,
+    LEVELS, isLevel, timeFor, secondsFor, isThinkTopic, choicesFor, fillFigure,
     randomLayout, layoutOf, pointsFor, praise, gridOf,
     dayKey, dayNumber, timeToMidnight, dailyDeck, deckFromIds, saveDaily, dailyStreak,
     encode, decode, link, share, isNative,

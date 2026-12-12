@@ -204,7 +204,7 @@ const Single = (() => {
   function openCard(card) {
     const { q } = card;
     const player = state.players[state.current];
-    const seconds = Core.secondsFor(q, state.timeLimit); // énigme « للفهايمية » : temps de réflexion en plus
+    const seconds = Core.secondsFor(q, state.timeLimit); // énigme « للفهايمية » : sans minuteur
     state.phase = 'question';
 
     el.modal.dataset.mode = state.mode;

@@ -161,6 +161,8 @@ const Data = (() => {
   }
 
   /* ---------- Démarrage : dernier catalogue mémorisé ---------- */
+  // Thème intégré masqué (« active: false », comme la case « actif » de la page admin)
+  for (let i = TOPICS.length - 1; i >= 0; i -= 1) if (TOPICS[i].active === false) TOPICS.splice(i, 1);
   current.count = countOf(TOPICS);
   if (enabled) {
     const saved = read(CACHE_KEY, null);

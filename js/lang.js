@@ -31,7 +31,7 @@ const L = {
   // Petite phrase affichée sous la description du thème (écran de réglages)
   tributes: {
     choufli: '🤲 ربّي يرحم الممثّلين متاع «شوفلي حل» اللي فارقونا، و يجعل الضحكة اللي خلّاوها فينا في ميزان حسناتهم',
-    fhayma: '⏳ عندك وقت زايد باش تخمّم في كل لغز، و بعد ما تجاوب تلقى الحلّ مفسّر بالتفصيل',
+    fhayma: '⏳ ما فمّاش وقت: خمّم على راحتك في كل لغز، و بعد ما تجاوب تلقى الحلّ مفسّر بالتفصيل',
   },
   // Rubrique « 🔐 كلمة السرّ » (à la manière de « Mot de passe »)
   kelma: {

@@ -137,10 +137,11 @@ async function main() {
   assert.strictEqual(db.run('Data.source'), 'cache', 'le catalogue mémorisé doit être utilisé au démarrage');
   assert.strictEqual(topicsSignature(db), topicsSignature(bundled), 'thèmes différents');
   assert.strictEqual(questionsSignature(db), questionsSignature(bundled), 'questions / correction différentes');
-  console.log(`✅ Mêmes thèmes, mêmes ${questionRows.length} questions et identifiants, même correction à l'écrit`);
+  const shown = catalog.questions.length; // thèmes masqués (active: false) exclus
+  console.log(`✅ Mêmes thèmes, mêmes ${shown} questions et identifiants, même correction à l'écrit`);
 
   /* ---------- 2. Défi du jour : identique, valide, sans répétition dans un cycle ---------- */
-  const quizCount = questionRows.filter((q) => q.answers).length;
+  const quizCount = catalog.questions.filter((q) => q.a).length;
   const tunisieCount = questionRows.filter((q) => q.topic_id === 'tunisie').length + 1; // + la question ajoutée en test
   const perCycle = Math.floor(quizCount / 10);
   const seen = new Set();

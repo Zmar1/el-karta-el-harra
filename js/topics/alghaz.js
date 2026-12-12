@@ -5,6 +5,7 @@ TOPICS.push({
   description: 'حزّر و فكّر: ألغاز بالتونسي',
   colors: ['#8E5BD8', '#5B33A3'],
   type: 'quiz',
+  active: false, // masqué pour l'instant (remettre true, ou supprimer la ligne, pour le réafficher)
   questions: [
     { q: 'عندو سنان و ما يعضّش. شنوّة هو؟', a: ['المشط', 'الفكرون', 'الكرسي'], c: 0 },
     { q: 'يمشي بلا ساقين و يبكي بلا عينين. شنوّة هو؟', a: ['السحاب', 'الوادي', 'الشمعة'], c: 0 },
