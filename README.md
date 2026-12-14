@@ -153,6 +153,20 @@ Photos libres de Wikimedia Commons, redimensionnées (~45 Ko), disponibles hors 
 **Ajouter une photo** : place un JPEG (~720 px de large) dans `img/places/`, ajoute la question **à la fin** de
 `js/topics/tunisie.js` avec `img` et `credit`, ses variantes dans `_answers.js` et son nom dans `sw.js` (`PLACES`).
 
+## 🔐 Rubrique « كلمة السرّ » — contre la montre, en 3 manches
+
+- 2 équipes ; dans chaque équipe un **ملمّح** tient le téléphone (caché aux autres) et fait deviner ses coéquipiers
+  (paroles seulement, jamais le mot ni un morceau du mot).
+- Chaque équipe joue **seule** pendant son tour (**1 minute** par défaut, 45 s ou 1 min 30 au choix) :
+  ✅ لقاها = +1 et le mot suivant s'affiche aussitôt ; ⏭️ فوّت = mot suivant, sans point.
+- **3 manches**, l'équipe qui commence alterne : M1 A → B, M2 B → A, M3 A → B. Avant le 2ᵉ tour d'une manche,
+  l'objectif à battre est affiché (« لازمكم 8 باش تربحوها »).
+- Après chaque tour : bilan des mots trouvés / passés ; **un tap sur un mot corrige** une erreur de bouton.
+- Fin : tableau des manches + total. L'équipe qui a **le plus de points sur les 3 manches** gagne.
+  Égalité : ⚡ **manche en or** (30 s par équipe, rejouable) ou égalité acceptée.
+- Mots : `js/words.js` (récemment joués évités d'une partie à l'autre ; un mot trouvé ne revient pas dans la partie).
+  Logique : `js/modes/kelma.js`.
+
 ## 🦉 Rubrique « للفهايمية » — énigmes en image
 
 Chaque carte montre un **dessin** avec une petite énigme qui demande de réfléchir (ni impossible, ni évidente),

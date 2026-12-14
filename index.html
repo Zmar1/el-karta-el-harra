@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
   <!-- Calligraphie du titre : uniquement les lettres de « الكارطة الحارّة » (quelques Ko au lieu de la police entière) -->
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&text=%D8%A7%D9%84%D9%83%D8%A7%D8%B1%D8%B7%D8%A9%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B1%D9%91%D8%A9&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=16">
+  <link rel="stylesheet" href="css/style.css?v=17">
 
 </head>
 <body>
@@ -348,70 +348,66 @@
         </form>
       </div>
 
-      <!-- Partie -->
-      <div id="kelma-play" class="kelma-view">
+      <!-- Avant chaque tour : quelle équipe joue, objectif à battre, bouton « ابدا » -->
+      <div id="kelma-ready" class="kelma-view panel kelma-panel">
+        <p class="kr-round"></p>
+        <div class="hero-emoji kr-emoji" aria-hidden="true">⏱️</div>
+        <h1 class="kr-team"></h1>
+        <p class="subtitle kr-lead"></p>
+        <p class="kr-goal" hidden></p>
         <div class="kelma-score">
           <div class="kscore t1"><span class="kname"></span><b class="kpts">0</b></div>
           <div class="kscore t2"><span class="kname"></span><b class="kpts">0</b></div>
         </div>
-        <p id="kelma-turn" class="kelma-turn" aria-live="polite"></p>
-        <button type="button" id="kelma-card" class="kelma-card">
+        <button type="button" class="btn primary kr-go"></button>
+      </div>
+
+      <!-- Tour chronométré : une équipe, le plus de mots possible -->
+      <div id="kelma-play" class="kelma-view">
+        <div class="timer-track kp-track"><i class="kp-bar"></i></div>
+        <div class="kp-head">
+          <p id="kelma-turn" class="kelma-turn" aria-live="polite"></p>
+          <p class="kp-time" aria-live="off"></p>
+          <p class="kp-count" aria-live="polite"></p>
+        </div>
+        <div id="kelma-card" class="kelma-card peek">
           <span class="kc-cat"></span>
-          <span class="kc-hot" hidden></span>
-          <span class="kc-cover"><b class="kc-hold"></b><small class="kc-hold-sub"></small></span>
           <span class="kc-word"></span>
-        </button>
-        <div id="kelma-pot" class="kelma-pot" aria-live="polite"></div>
+        </div>
         <div class="kelma-actions">
           <button type="button" id="kelma-ok" class="btn kbtn-ok"></button>
-          <button type="button" id="kelma-no" class="btn kbtn-no"></button>
+          <button type="button" id="kelma-skip" class="btn kbtn-no"></button>
         </div>
-        <button type="button" id="kelma-skip" class="link-btn kelma-skip"></button>
-
-        <div id="kelma-result" class="kelma-result" hidden>
-          <p class="kr-title"></p>
-          <p class="kr-was"></p>
-          <p class="kr-word"></p>
-          <button type="button" class="btn primary kr-next"></button>
-        </div>
+        <p class="kp-rule"></p>
       </div>
 
-      <!-- Finale : 🔥 الريمونتادا (l'équipe menée vole des points) ou ⚡ الكلمة الذهبية (égalité) -->
-      <div id="kelma-final" class="kelma-view">
-        <div class="kfinal-intro panel kelma-panel">
-          <div class="hero-emoji kf-emoji" aria-hidden="true">🔥</div>
-          <h1 class="kf-title"></h1>
-          <p class="subtitle kf-lead"></p>
-          <p class="kf-bonus"></p>
-          <button type="button" class="btn primary kf-go"></button>
-          <button type="button" class="btn ghost kf-skip"></button>
+      <!-- Bilan d'un tour (mots trouvés / passés, corrigeables) et résultat de la manche -->
+      <div id="kelma-recap" class="kelma-view panel kelma-panel">
+        <div class="hero-emoji kq-emoji" aria-hidden="true">⏰</div>
+        <h1 class="kq-title"></h1>
+        <p class="kq-score"></p>
+        <div class="kq-words"></div>
+        <p class="kq-fix"></p>
+        <p class="kq-round" hidden></p>
+        <div class="kelma-score">
+          <div class="kscore t1"><span class="kname"></span><b class="kpts">0</b></div>
+          <div class="kscore t2"><span class="kname"></span><b class="kpts">0</b></div>
         </div>
-        <div class="kfinal-play">
-          <div class="timer-track kf-track"><i class="kf-bar"></i></div>
-          <p class="kf-time"></p>
-          <div class="kelma-score kf-scores">
-            <div class="kscore t1"><span class="kname"></span><b class="kpts">0</b></div>
-            <div class="kscore t2"><span class="kname"></span><b class="kpts">0</b></div>
-          </div>
-          <div class="kf-tug" aria-hidden="true"><i class="kf-tug-t1"></i></div>
-          <p class="kf-goal" aria-live="polite"></p>
-          <div class="kf-word"></div>
-          <div class="kelma-actions">
-            <button type="button" class="btn kbtn-ok kf-ok"></button>
-            <button type="button" class="btn kbtn-no kf-pass"></button>
-          </div>
-        </div>
+        <button type="button" class="btn primary kq-next"></button>
       </div>
 
-      <!-- Fin -->
+      <!-- Fin : tableau des 3 manches + total (⚡ manche en or si égalité) -->
       <div id="kelma-end" class="kelma-view panel kelma-panel">
         <div class="hero-emoji bounce" aria-hidden="true">🏆</div>
         <h1 class="ke-title"></h1>
         <p class="subtitle ke-sub"></p>
-        <div class="kelma-score ke-scores">
-          <div class="kscore t1"><span class="kname"></span><b class="kpts">0</b></div>
-          <div class="kscore t2"><span class="kname"></span><b class="kpts">0</b></div>
-        </div>
+        <table class="ke-table">
+          <thead><tr><th class="ke-h-round"></th><th class="ke-h t1"></th><th class="ke-h t2"></th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr><th class="ke-h-total"></th><td class="ke-total t1"></td><td class="ke-total t2"></td></tr></tfoot>
+        </table>
+        <button type="button" class="btn primary ke-golden" hidden></button>
+        <button type="button" class="btn ghost ke-accept" hidden></button>
         <button type="button" class="btn primary ke-replay"></button>
         <button type="button" class="btn ghost ke-menu"></button>
       </div>
