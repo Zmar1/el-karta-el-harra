@@ -348,7 +348,10 @@ const Social = (() => {
     closeAccount();
   });
   el.del.addEventListener('click', async () => {
-    if (!confirm(L.account.confirmDelete)) return;
+    const sure = await Core.ask({
+      icon: '🗑️', title: L.account.delete, text: L.account.confirmDelete, ok: L.account.deleteOk, cancel: L.account.deleteCancel,
+    });
+    if (!sure) return;
     el.error.textContent = '';
     busy(el.del, true);
     try {

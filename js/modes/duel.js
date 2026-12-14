@@ -581,8 +581,8 @@ const Duel = (() => {
     z.menu.addEventListener('click', () => App.home());
   });
 
-  el.quitBtn.addEventListener('click', () => {
-    if (state.phase === 'end' || confirm(L.confirmQuit)) App.home();
+  el.quitBtn.addEventListener('click', async () => {
+    if (state.phase === 'end' || await Core.ask(L.quit)) App.home();
   });
 
   return { start, stop };

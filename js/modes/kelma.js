@@ -495,12 +495,28 @@ const Kelma = (() => {
     state = null;
   }
 
-  function quit() {
+  async function quit() {
     const playing = state && ['ready', 'play', 'recap'].includes(state.phase);
-    if (playing && !confirm(L.confirmQuit)) return;
+    if (playing && !(await Core.ask(L.quit))) return;
     stop();
     App.home();
   }
+
+  // Fenêtre « تحبّ تخرج؟ » ouverte pendant un tour : le chrono s'arrête, puis repart d'où il était
+  Core.pausable({
+    pause() {
+      if (!state || state.phase !== 'play' || !tick) return;
+      state.pausedLeft = Math.max(0, state.endAt - Date.now());
+      clearInterval(tick);
+      tick = null;
+    },
+    resume() {
+      if (!state || state.phase !== 'play' || state.pausedLeft == null) return;
+      state.endAt = Date.now() + state.pausedLeft;
+      state.pausedLeft = null;
+      tick = setInterval(updateClock, 200);
+    },
+  });
 
   /* ---------- Branchements ---------- */
   $('#kelma-entry-title').textContent = `${T.title}`;

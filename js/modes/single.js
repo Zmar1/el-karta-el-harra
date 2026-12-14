@@ -743,9 +743,9 @@ const Single = (() => {
     newGame();
   });
   el.end.menu.addEventListener('click', () => App.home());
-  el.quit.addEventListener('click', () => {
+  el.quit.addEventListener('click', async () => {
     const started = state.cards.some((c) => c.played);
-    if (!started || confirm(L.confirmQuit)) App.home();
+    if (!started || await Core.ask(L.quit)) App.home();
   });
 
   return { start, stop, showDaily };

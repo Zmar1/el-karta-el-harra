@@ -554,29 +554,59 @@ const App = (() => {
     });
   }
 
-  /* ---------- Application Android : bouton « retour » du téléphone ---------- */
-  // Ferme d'abord la fenêtre ouverte, puis revient à l'écran précédent ; quitte seulement depuis l'accueil
+  /* ---------- Bouton « retour » du téléphone (application Android ET navigateur) ---------- */
+  // Ferme d'abord la fenêtre ouverte, puis revient à l'écran précédent de l'appli (avec la fenêtre
+  // « تحبّ تخرج؟ » de l'appli pendant une partie) ; on ne quitte que depuis l'accueil.
+  const BACK = {
+    'screen-setup': '#setup-back',
+    'screen-single': '#single-quit',
+    'screen-duel': '#duel-quit',
+    'screen-end': '#end-menu',
+    'screen-ranking': '#ranking-back',
+    'screen-kelma': '#kelma-quit',
+  };
+  const accountSheet = $('#account');
+  const isShown = (node) => !!node && !node.hidden;
+
+  // true = le retour a servi dans l'appli ; false = accueil sans fenêtre ouverte (on peut quitter)
+  function goBack() {
+    if (Core.askOpen()) { Core.closeAsk(); return true; }
+    if (isShown(el.help)) { closeHelp(); return true; }
+    if (isShown(accountSheet)) { $('#acc-close').click(); return true; }
+    const active = $('.screen.active');
+    const target = active && BACK[active.id] && $(BACK[active.id]);
+    if (target) { target.click(); return true; }
+    return false;
+  }
+
   const NativeApp = Core.isNative() && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   if (NativeApp) {
-    const BACK = {
-      'screen-setup': '#setup-back',
-      'screen-single': '#single-quit',
-      'screen-duel': '#duel-quit',
-      'screen-end': '#end-menu',
-      'screen-ranking': '#ranking-back',
-      'screen-kelma': '#kelma-quit',
-    };
-    NativeApp.addListener('backButton', () => {
-      const account = $('#account');
-      if (!el.help.hidden) closeHelp();
-      else if (account && !account.hidden) $('#acc-close').click();
-      else {
-        const active = $('.screen.active');
-        const target = active && BACK[active.id] && $(BACK[active.id]);
-        if (target) target.click();
-        else NativeApp.exitApp();
+    NativeApp.addListener('backButton', () => { if (!goBack()) NativeApp.exitApp(); });
+  } else if (window.history && history.pushState) {
+    // Navigateur : une entrée d'historique « garde » tant qu'on n'est pas sur l'accueil (ou qu'une fenêtre est
+    // ouverte). Le retour du téléphone la consomme → popstate → retour DANS l'appli au lieu de quitter le site.
+    const KEY = 'kartaBack';
+    let skipPop = false;
+    const guarded = () => !!(history.state && history.state[KEY]);
+    const idle = () => el.home.classList.contains('active')
+      && !Core.askOpen() && !isShown(el.help) && !isShown(accountSheet) && !isShown($('#ask'));
+    function syncBack() {
+      if (!idle()) {
+        if (!guarded()) history.pushState({ [KEY]: true }, '');
+      } else if (guarded()) {
+        skipPop = true; // revenu à l'accueil par un bouton de l'appli : on retire la garde, sans effet
+        history.back();
       }
+    }
+    window.addEventListener('popstate', () => {
+      if (skipPop) { skipPop = false; return; }
+      goBack();
+      setTimeout(syncBack, 0); // toujours dans l'appli (ex. fenêtre « تحبّ تخرج؟ ») → nouvelle garde
     });
+    let syncId = null;
+    const watch = new MutationObserver(() => { clearTimeout(syncId); syncId = setTimeout(syncBack, 0); });
+    $$('.screen').forEach((s) => watch.observe(s, { attributes: true, attributeFilter: ['class'] }));
+    [el.help, accountSheet, $('#ask')].forEach((n) => n && watch.observe(n, { attributes: true, attributeFilter: ['hidden'] }));
   }
 
   /* ---------- Liens partagés ---------- */

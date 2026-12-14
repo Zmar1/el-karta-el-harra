@@ -543,15 +543,22 @@ const Core = (() => {
     img.alt = '';
     caption.textContent = q.credit ? `📷 ${q.credit}` : '';
   }
+  // Tout ce qui compte le temps s'enregistre ici : une fenêtre « تحبّ تخرج؟ » met le jeu en pause
+  // (comme le faisait confirm() du navigateur, qui bloquait tout).
+  const pausables = new Set();
+  function pausable(p) { pausables.add(p); return p; }
+
   function createTimer({ onTick, onEnd }) {
     let id = null;
     let deadline = 0;
     let total = 0;
     let lastSec = null;
+    let pausedLeft = null;
 
     function stop() {
       clearInterval(id);
       id = null;
+      pausedLeft = null;
     }
     function tick() {
       const left = Math.max(0, deadline - Date.now());
@@ -575,7 +582,61 @@ const Core = (() => {
       tick();
       id = setInterval(tick, 100);
     }
+    pausable({
+      pause() {
+        if (!id) return;
+        pausedLeft = Math.max(0, deadline - Date.now());
+        clearInterval(id);
+        id = null;
+      },
+      resume() {
+        if (pausedLeft === null) return;
+        deadline = Date.now() + pausedLeft;
+        pausedLeft = null;
+        id = setInterval(tick, 100);
+      },
+    });
     return { start, stop };
+  }
+
+  /* ---------- Fenêtre de confirmation de l'appli (remplace confirm() du navigateur) ---------- */
+  // Core.ask({ icon, title, text, ok, cancel }) → Promise<boolean> ; « retour », fond ou Échap = non
+  const askEl = {
+    box: $('#ask'), icon: $('#ask-icon'), title: $('#ask-title'), text: $('#ask-text'), ok: $('#ask-ok'), cancel: $('#ask-cancel'),
+  };
+  let asking = null;
+  function ask({ icon = '🤔', title = '', text = '', ok = '✓', cancel = '✕' } = {}) {
+    if (!askEl.box) return Promise.resolve(window.confirm(title)); // sécurité : page sans la fenêtre
+    if (asking) asking(false);
+    askEl.icon.textContent = icon;
+    askEl.title.textContent = title;
+    askEl.text.textContent = text;
+    askEl.ok.textContent = ok;
+    askEl.cancel.textContent = cancel;
+    askEl.box.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => askEl.box.classList.add('open')));
+    pausables.forEach((p) => p.pause());
+    Sound.play('pick');
+    return new Promise((resolve) => {
+      const done = (answer) => {
+        if (asking !== done) return;
+        asking = null;
+        askEl.box.classList.remove('open');
+        setTimeout(() => { if (!asking) askEl.box.hidden = true; }, 250);
+        pausables.forEach((p) => p.resume());
+        resolve(answer);
+      };
+      asking = done;
+      setTimeout(() => askEl.cancel.focus(), 50);
+    });
+  }
+  const askOpen = () => !!asking;
+  const closeAsk = () => { if (asking) asking(false); };
+  if (askEl.box && askEl.box.addEventListener && askEl.ok && askEl.cancel) {
+    askEl.ok.addEventListener('click', () => { if (asking) asking(true); });
+    askEl.cancel.addEventListener('click', closeAsk);
+    askEl.box.addEventListener('click', (e) => { if (e.target === askEl.box) closeAsk(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAsk(); });
   }
 
   /* ---------- Confettis / cœurs ---------- */
@@ -618,7 +679,8 @@ const Core = (() => {
   return {
     $, $$, shuffle, pickRandom, vibrate, restartAnim, showScreen, fillMedal, toast, store,
     later, clearLater, keepAwake, releaseWake,
-    draw, countQuestions, seenCount, markSeen, createCards, renderBoard, markCard, makeOption, createTimer,
+    draw, countQuestions, seenCount, markSeen, createCards, renderBoard, markCard, makeOption, createTimer, pausable,
+    ask, askOpen, closeAsk,
     isNew, questionById,
     LEVELS, isLevel, timeFor, secondsFor, isThinkTopic, isHardOnly, levelFor, choicesFor, fillFigure,
     randomLayout, layoutOf, pointsFor, praise, gridOf,

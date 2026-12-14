@@ -470,7 +470,9 @@ monte de niveau. Connexion **sans mot de passe** : un **code à 6 chiffres reçu
 
 Le même jeu, emballé par **Capacitor** dans une vraie application (`tn.kartaharra.app`, « الكارطة الحارّة ») :
 tout est embarqué (jouable hors ligne dès l'installation), questions et comptes via la même base Supabase,
-**bouton retour** du téléphone géré (ferme la fenêtre / revient à l'écran précédent / quitte depuis l'accueil),
+**bouton retour** du téléphone géré (ferme la fenêtre / revient à l'écran précédent / quitte depuis l'accueil) —
+aussi dans le **navigateur** (entrée d'historique « garde » : le retour reste dans l'appli au lieu de quitter le site) ;
+plus aucune fenêtre du navigateur : « تحبّ تخرج؟ » est une fenêtre de l'appli (`Core.ask`, chrono en pause pendant la question),
 **partage natif** (WhatsApp, Messenger…) et liens de défi qui pointent vers le site public.
 
 ### Essayer sur ton téléphone
