@@ -279,6 +279,7 @@ js/topics/*.js           → questions intégrées (1er lancement, hors ligne, o
 js/topics/amthal.js      → thème « كمّل المثل » + liste des proverbes (aussi utilisés en fin de partie)
 js/sound.js              → effets sonores (Web Audio API)
 js/core.js               → outils partagés (tirage, cartes spéciales, défi du jour, liens, partage…)
+js/reminder.js           → 🔔 rappel du défi du jour à 19 h (application seulement, proposé après le 1ᵉʳ défi, désactivable)
 js/modes/duel.js         → mode face à face (écran partagé)
 js/modes/single.js       → modes Solo, Groupe et Amoureux (écran normal) + défis
 js/app.js                → navigation : accueil → thème → mode → partie, liens #daily / #c=
@@ -346,7 +347,10 @@ tools/make-icons.js      → fabrique toutes les icônes Android à partir de ic
   d'identifiant. Ajouter des questions ou réordonner les tuiles ne change donc jamais le défi en cours de journée :
   tout le monde a les mêmes 10 questions.
 - **Sécurité** : la clé publique ne permet que de lire les questions publiées et d'envoyer un signalement ; toute
-  modification exige un compte présent dans la table `admins` (règles RLS de `1-schema.sql`).
+  modification exige un compte présent dans la table `admins` (règles RLS de `1-schema.sql`). Côté jeu, une
+  *Content-Security-Policy* (`index.html`) n'autorise que les scripts du jeu et les appels vers Supabase et Google Fonts :
+  une nouvelle adresse externe (ex. image de partenaire hors `https:`) doit y être ajoutée. Les pseudos grossiers sont
+  refusés par la base (`maj/42`).
 - **Sans configuration** (`js/config.js` vide), le jeu fonctionne exactement comme avant.
 
 ### Mises à jour de la base
@@ -389,6 +393,8 @@ Ils sont sans risque et ré-exécutables. Sur une base toute neuve : 1-schema, 2
 | `maj/39-theme-fhayma.sql` | Nouveau thème « 🦉 للفهايمية » : 32 énigmes en image avec leur explication |
 | `maj/40-masquer-alghaz.sql` | Masque le thème « ألغاز » (questions conservées ; réactivable dans l'admin → Thèmes) |
 | `maj/41-amthal-ordre-themes.sql` | Archive les questions « شنوّة معنى المثل » (كمّل المثل seulement) + nouvel ordre des tuiles (دين en tête, رياضة en grand à la place de كمّل المثل) |
+| `maj/42-moderation-pseudos.sql` | Filtre des pseudos grossiers (classements publics, exigé par Apple/Google) : liste `banned_words` modifiable |
+| `maj/43-questions-trop-faciles.sql` | 5 questions dont la réponse se devinait (mot de la réponse dans l'énoncé, forme différente) reformulées |
 
 
 ### Outils
@@ -489,6 +495,9 @@ plus aucune fenêtre du navigateur : « تحبّ تخرج؟ » est une fenêtre 
 Après chaque modification du jeu : `npm run android`, puis ▶️ dans Android Studio. Icône changée : `node tools/make-icons.js`.
 
 ### Publier sur le Play Store
+👉 **Guide complet pas à pas (Play Store puis App Store, textes de la fiche prêts à copier) : [PUBLIER-STORES.md](PUBLIER-STORES.md)**
+— images des stores : `npm run store:assets` (dossier `store/`) ; iOS sur Mac : `npm run ios:add`, `npm run ios`, `npm run ios:open`.
+
 1. **Compte développeur** : https://play.google.com/console (25 $, une fois). Compte **personnel** récent : Google
    impose un **test fermé avec au moins 12 testeurs pendant 14 jours** avant la mise en production.
 2. **Page de confidentialité** : déjà en ligne (contact : marwen1.zarrouki@gmail.com, modifiable dans

@@ -7,6 +7,12 @@
   },
   "android": {
     "backgroundColor": "#F6EFE3"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_karta",
+      "iconColor": "#E70013"
+    }
   }
 }
 

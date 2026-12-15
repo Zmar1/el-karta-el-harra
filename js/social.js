@@ -129,7 +129,9 @@ const Social = (() => {
     el.title.textContent = {
       signin: L.account.titleSignin, code: L.account.titleCode, profile: L.account.titleProfile, me: L.account.titleMe,
     }[name];
-    if (name === 'signin') el.googleBox.hidden = !Account.state().google;
+    // Application (Android/iOS) : Google refuse la connexion dans une WebView et le retour irait sur le site →
+    // seulement le code par e-mail (Apple exige aussi « Sign in with Apple » dès qu'un login tiers est proposé)
+    if (name === 'signin') el.googleBox.hidden = !Account.state().google || Core.isNative();
     if (name === 'code') {
       el.codeLead.textContent = L.account.leadCode(pendingEmail);
       el.code.value = '';

@@ -7,6 +7,10 @@
     "www": "node tools/build-www.js",
     "android": "node tools/build-www.js && npx cap sync android",
     "android:open": "npx cap open android",
+    "ios:add": "npm install @capacitor/ios@8.6.3 && node tools/build-www.js && npx cap add ios && node tools/make-icons.js",
+    "ios": "node tools/build-www.js && npx cap sync ios",
+    "ios:open": "npx cap open ios",
+    "store:assets": "node tools/make-store-assets.js",
     "check": "node tools/check-catalog.js",
     "test:amthal": "node tools/test-amthal.js",
     "check:live": "node tools/check-live.js",
@@ -20,6 +24,7 @@
     "@capacitor/android": "8.6.3",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.3",
+    "@capacitor/local-notifications": "8.3.1",
     "@capacitor/share": "8.0.3"
   },
   "devDependencies": {

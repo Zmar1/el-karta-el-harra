@@ -40,7 +40,9 @@ async function main() {
       .composite([{ input: logo, gravity: 'center' }]).png().toFile(path.join(OUT, name));
   }
   console.log('✅ assets/ : icon-only, icon-foreground, icon-background, splash, splash-dark');
-  execSync(`npx capacitor-assets generate --android --iconBackgroundColor "${BG}" --splashBackgroundColor "${SPLASH_BG}"`
+  // Plateformes présentes : android/ (toujours) et ios/ (créé sur un Mac par « npx cap add ios »)
+  const platforms = ['android', 'ios'].filter((p) => fs.existsSync(path.join(ROOT, p))).map((p) => `--${p}`).join(' ');
+  execSync(`npx capacitor-assets generate ${platforms} --iconBackgroundColor "${BG}" --splashBackgroundColor "${SPLASH_BG}"`
     + ` --splashBackgroundColorDark "${SPLASH_BG}"`, { cwd: ROOT, stdio: 'inherit' });
 }
 

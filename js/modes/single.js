@@ -668,6 +668,8 @@ const Single = (() => {
       level: 'medium', grid: result.grid,
     });
     if (p.correct >= 8) Core.launchConfetti();
+    // 🔔 Le joueur vient de comprendre le défi du jour : moment idéal pour proposer le rappel (appli seulement)
+    Core.later(() => Reminder.offer(), 2400);
   }
 
   // Défi du jour déjà joué : on réaffiche le résultat (et le bouton de partage)

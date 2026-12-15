@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Sécurité : seuls les scripts du jeu s'exécutent (aucun script injecté ni en ligne) ; réseau limité à la base
+       Supabase du jeu et aux polices Google. Nouvelle adresse externe ? l'ajouter ici, sinon elle sera bloquée. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#0E5AA7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -565,6 +569,8 @@
   <script src="js/sound.js"></script>
   <script src="js/answer.js"></script>
   <script src="js/core.js"></script>
+  <!-- 🔔 Rappel du défi du jour (application seulement, avec accord) -->
+  <script src="js/reminder.js"></script>
   <script src="js/modes/duel.js"></script>
   <script src="js/modes/single.js"></script>
   <!-- Rubrique « 🔐 كلمة السرّ » (mots + jeu) -->

@@ -84,6 +84,7 @@ const Account = (() => {
     if (e.offline) return 'offline';
     const m = `${e.code || ''} ${e.message || ''}`.toLowerCase();
     if (m.includes('pseudo_taken')) return 'pseudoTaken';
+    if (m.includes('pseudo_rude')) return 'pseudoRude';
     if (m.includes('pseudo_invalid')) return 'pseudoInvalid';
     if (m.includes('banned')) return 'banned';
     if (e.status === 429 || /rate.?limit/.test(m)) return 'rate';

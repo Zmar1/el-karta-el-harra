@@ -285,7 +285,7 @@ const ANSWERS = {
   'cinema-musique-23': ['Andalousie', 'al-Andalus', 'Andalus'],
   'cinema-musique-24': ['Rachidia', 'La Rachidia', 'Rashidiya'],
   'cinema-musique-25': ['القربة', 'cornemuse', 'آلة نفخ'],
-  'cinema-musique-26': ['أيام قرطاج', 'JCC', 'Journées cinématographiques de Carthage'],
+  'cinema-musique-26': ['JCC', 'Journées cinématographiques de Carthage', 'السينمائية'],
   'cinema-musique-27': ['التلاتلي', 'Moufida Tlatli', 'Tlatli'],
   'cinema-musique-28': ['بن هنية', 'Kaouther Ben Hania', 'Ben Hania'],
   'cinema-musique-29': ['Star Wars', 'La Guerre des étoiles', 'حرب النجوم'],

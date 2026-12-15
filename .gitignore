@@ -16,6 +16,15 @@ android/.idea/
 *.apk
 *.aab
 
+# iOS (après « npx cap add ios » sur un Mac) : fichiers générés
+ios/App/Pods/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+ios/DerivedData/
+xcuserdata/
+*.ipa
+
 # Clé de signature de l'application : à garder PRÉCIEUSEMENT, mais jamais sur GitHub
 *.jks
 *.keystore

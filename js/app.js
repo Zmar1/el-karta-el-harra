@@ -655,11 +655,17 @@ const App = (() => {
   });
   Data.refresh({ force: true });
 
+  // 🔔 Rappels du défi du jour (appli) : reprogrammés à chaque ouverture ; la notification ouvre le défi
+  // (seulement depuis l'accueil : une partie en cours n'est jamais interrompue)
+  Reminder.onOpenDaily(() => { if (el.home.classList.contains('active')) openDaily(); });
+  Reminder.refresh();
+
   // La tuile du jour se met à jour quand on revient dans l'appli (ex. après minuit) ; nouvelles questions ?
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     if (el.home.classList.contains('active')) renderDaily();
     Data.refresh();
+    Reminder.refresh();
   });
 
   return { home };
