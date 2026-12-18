@@ -12,6 +12,8 @@
  *
  * Format d'une question reçue (voir game_catalog dans supabase/1-schema.sql) :
  *   { id, topic, q, a: [3 choix], c, f, img, credit, alt: [réponses acceptées], typable: false, since: 'AAAA-MM-JJ' }
+ * Mots de « 🔐 كلمة السرّ » (champ kelma, gérés dans l'admin → « 🔐 Mots ») : ils remplacent ceux de js/words.js
+ *   [{ id, name, emoji, words: ['…', …] }]  — absent = on garde la liste intégrée.
  */
 const Data = (() => {
   'use strict';
@@ -20,6 +22,8 @@ const Data = (() => {
   const QUEUE_KEY = 'quizcards.reports';
   const IMG_CACHE = 'karta-harra-img';             // photos hébergées dans Supabase (servies hors ligne par sw.js)
   const MIN_QUESTIONS = 10;                   // un thème avec moins de questions publiées reste caché
+  const MIN_KELMA = 5;                        // une catégorie « كلمة السرّ » avec moins de mots reste cachée
+  const MIN_KELMA_TOTAL = 30;                 // moins de mots au total : liste reçue ignorée (base abîmée ?)
   const CHECK_EVERY = 10 * 60 * 1000;         // nouvelle vérification au plus toutes les 10 min
   const TIMEOUT = 10000;
   const FALLBACK_COLORS = ['#0E5AA7', '#083D77'];
@@ -145,18 +149,42 @@ const Data = (() => {
 
     const topics = [...byId.values()].filter((t) => t.questions.length >= MIN_QUESTIONS);
     if (!topics.some((t) => t.type === 'quiz')) return null; // catalogue vide ou abîmé : on garde l'actuel
-    return { topics, answers, count: countOf(topics) };
+    return { topics, answers, count: countOf(topics), kelma: buildKelma(cat.kelma) };
+  }
+
+  // Mots « كلمة السرّ » : catégories valides, sans mot vide ni doublon ; null = garder la liste actuelle
+  function buildKelma(list) {
+    if (!Array.isArray(list)) return null;
+    const seen = new Set();
+    const cats = [];
+    list.forEach((c) => {
+      if (!c || !str(c.id) || !str(c.name) || !Array.isArray(c.words)) return;
+      const words = [];
+      c.words.forEach((w) => {
+        const word = str(w);
+        if (word && !seen.has(word)) {
+          seen.add(word);
+          words.push(word);
+        }
+      });
+      if (words.length >= MIN_KELMA) cats.push({ id: str(c.id), name: str(c.name), emoji: str(c.emoji) || '🔐', words });
+    });
+    return seen.size >= MIN_KELMA_TOTAL && cats.length ? cats : null;
   }
 
   const countOf = (topics) => topics.reduce((n, t) => n + (t.mix ? 0 : (t.questions || []).length), 0);
 
   // Remplace le contenu de TOPICS et ANSWERS (les thèmes virtuels comme « خلطة » sont conservés)
+  // et, si la base en fournit, les mots de « كلمة السرّ » (KELMA_WORDS, js/words.js)
   function apply(built) {
     const virtual = TOPICS.filter((t) => t.mix);
     TOPICS.splice(0, TOPICS.length, ...built.topics, ...virtual);
     if (typeof ANSWERS === 'object' && ANSWERS) {
       Object.keys(ANSWERS).forEach((k) => { delete ANSWERS[k]; });
       Object.assign(ANSWERS, built.answers);
+    }
+    if (built.kelma && typeof KELMA_WORDS !== 'undefined' && Array.isArray(KELMA_WORDS)) {
+      KELMA_WORDS.splice(0, KELMA_WORDS.length, ...built.kelma);
     }
   }
 

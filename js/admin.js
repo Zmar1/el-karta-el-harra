@@ -5,6 +5,7 @@
  *  📥 Import        : coller des lignes (ou un fichier CSV, Excel, Google Sheets) → vérification → import
  *  📮 Signalements  : réponses écrites refusées par le jeu et signalées par les joueurs → accepter / refuser
  *  🎨 Thèmes        : créer, renommer, couleurs, ordre, mise en avant, activer / masquer
+ *  🔐 Mots          : mots de « كلمة السرّ » par catégorie → ajouter, supprimer, catégories (sans redéployer)
  *
  * La sécurité est dans la base (règles RLS de supabase/1-schema.sql) : sans compte admin, rien n'est modifiable.
  * Les textes venant de la base sont toujours affichés en texte brut (jamais interprétés comme du HTML).
@@ -16,7 +17,7 @@
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
   const conf = typeof CONFIG === 'object' && CONFIG ? CONFIG : {};
-  const TABS = ['questions', 'import', 'reports', 'topics', 'players'];
+  const TABS = ['questions', 'import', 'reports', 'topics', 'kelma', 'players'];
   const STATUS = { published: '🟢 Publiée', draft: '📝 Brouillon', archived: '📦 Archivée' };
   const REASONS = { doublon: 'Doublon', 'reponse-douteuse': 'Réponse douteuse', 'trop-facile': 'Trop facile', 'reponse-dans-question': 'Réponse dans la question', autre: 'Autre' };
 
@@ -36,6 +37,7 @@
   let editingTopic = null; // thème en cours de modification (null = nouveau)
   let importRows = [];
   let players = null;      // chargés à la première ouverture de l'onglet 👥 Joueurs
+  let kelma = null;        // { cats, words } : chargés à la première ouverture de l'onglet 🔐 Mots
 
   /* =====================================================================
      Outils
@@ -113,6 +115,7 @@
     show(name);
     history.replaceState(null, '', `#${name}`);
     if (name === 'players' && !players) loadPlayers();
+    if (name === 'kelma' && !kelma) loadKelma();
   }
 
   // Questions par thème : { all, published }
@@ -1017,6 +1020,232 @@
   }
 
   /* =====================================================================
+     🔐 Mots « كلمة السرّ » (tables kelma_categories / kelma_words — supabase/maj/44-kelma-mots.sql)
+     ===================================================================== */
+  const KELMA_MIN = 5;   // en dessous, la catégorie est cachée dans le jeu (voir js/data.js)
+  const KELMA_PART = /^[\u0621-\u063A\u0641-\u064A\u0651\u0670]+$/;
+  // Même comparaison que tools/kelma-to-sql.js : voyelles, chadda, hamza, ة/ه, ى/ي, « ال » et espaces ignorés
+  const normWord = (s) => clean(s).normalize('NFC')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .split(' ').map((w) => w.replace(/^ال(?=..)/, '')).join('');
+  const kelmaCat = (id) => (kelma && kelma.cats.find((c) => c.id === id)) || null;
+  const sortCats = (list) => list.sort((a, b) => a.sort - b.sort || (a.id < b.id ? -1 : 1));
+
+  async function loadKelma() {
+    $('#k-summary').textContent = '⏳ Chargement…';
+    try {
+      const [cats, words] = await Promise.all([
+        fetchAll('kelma_categories', ['sort', 'id']),
+        fetchAll('kelma_words', ['category_id', 'id']),
+      ]);
+      kelma = { cats, words };
+    } catch (e) {
+      kelma = null;
+      $('#k-summary').textContent = /kelma_/.test((e && e.message) || '')
+        ? '⚠️ Les mots ne sont pas encore dans la base : exécute supabase/maj/44-kelma-mots.sql dans Supabase → SQL Editor.'
+        : errorText(e);
+      $('#k-list').replaceChildren();
+      return;
+    }
+    renderKelma();
+  }
+
+  function renderKelma() {
+    if (!kelma) return;
+    const q = normWord($('#k-search').value);
+    const byCat = new Map(kelma.cats.map((c) => [c.id, []]));
+    kelma.words.forEach((w) => { if (byCat.has(w.category_id)) byCat.get(w.category_id).push(w); });
+    const match = (w) => !q || normWord(w.word).includes(q);
+    const found = kelma.words.filter(match).length;
+    const playable = kelma.cats.filter((c) => c.active && byCat.get(c.id).length >= KELMA_MIN).length;
+    $('#k-summary').textContent = `${plural(kelma.words.length, 'mot')} · ${plural(kelma.cats.length, 'catégorie')} `
+      + `(${playable} dans le jeu)${q ? ` · ${found} trouvé(s)` : ''}`;
+    const cards = kelma.cats
+      .filter((c) => !q || byCat.get(c.id).some(match))
+      .map((c) => kelmaCard(c, byCat.get(c.id), byCat.get(c.id).filter(match)));
+    $('#k-list').replaceChildren(...(cards.length ? cards : [h('p', { class: 'empty' }, kelma.cats.length
+      ? 'Aucun mot ne correspond.'
+      : 'Aucune catégorie : exécute supabase/maj/44-kelma-mots.sql ou crée une catégorie ci-dessus.')]));
+  }
+
+  function kelmaCard(c, all, shown) {
+    const n = all.length;
+    const input = h('textarea', {
+      rows: 2, dir: 'auto', spellcheck: 'false', 'aria-label': `Ajouter des mots dans ${c.name}`,
+      placeholder: 'Ajouter des mots : un par ligne, ou séparés par des virgules — Ctrl + Entrée pour valider',
+    });
+    const add = h('button', { type: 'button', class: 'btn primary', onclick: () => addWords(c, input, add) }, '➕ Ajouter');
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        addWords(c, input, add);
+      }
+    });
+    return h('div', { class: `kcard${c.active ? '' : ' off'}` },
+      h('div', { class: 'kcard-head' },
+        h('span', { class: 'kcard-emoji', 'aria-hidden': 'true' }, c.emoji),
+        h('b', { dir: 'auto' }, c.name),
+        h('span', { class: 'chip' }, c.id),
+        h('span', { class: `chip ${n >= KELMA_MIN ? 'ok' : 'warn'}` }, plural(n, 'mot')),
+        c.active ? null : h('span', { class: 'chip archived' }, '🙈 masquée dans le jeu'),
+        c.active && n < KELMA_MIN ? h('span', { class: 'chip warn' }, `cachée dans le jeu : moins de ${KELMA_MIN} mots`) : null,
+        h('span', { class: 'kspacer' }),
+        h('button', { type: 'button', class: 'btn small ghost', onclick: () => editCategory(c) }, '✏️ Modifier'),
+        h('button', { type: 'button', class: 'btn small ghost', onclick: () => toggleCategory(c) }, c.active ? '🙈 Masquer' : '👀 Afficher'),
+        h('button', { type: 'button', class: 'btn small ghost', title: 'Supprimer la catégorie', onclick: () => deleteCategory(c, n) }, '🗑️')),
+      h('div', { class: 'kwords', dir: 'rtl' }, shown.length ? shown.map(wordChip) : h('span', { class: 'muted small' }, 'Aucun mot pour le moment.')),
+      h('div', { class: 'kadd' }, input, add));
+  }
+
+  const wordChip = (w) => h('span', { class: 'kword' },
+    h('span', { dir: 'auto' }, w.word),
+    h('button', {
+      type: 'button', class: 'kword-x', title: `Supprimer « ${w.word} »`, 'aria-label': `Supprimer ${w.word}`,
+      onclick: () => deleteWord(w),
+    }, '✕'));
+
+  async function addWords(c, input, btn) {
+    const typed = input.value.split(/[\n,،;؛]+/).map(clean).filter(Boolean);
+    if (!typed.length) {
+      toast('Écris au moins un mot.', 'error');
+      return;
+    }
+    const known = new Map(kelma.words.map((w) => [normWord(w.word), w]));
+    const rows = [];
+    const dups = [];
+    const invalid = [];
+    typed.forEach((word) => {
+      const parts = word.split(' ');
+      if (parts.length > 3 || word.length < 2 || word.length > 30 || !parts.every((p) => KELMA_PART.test(p))) {
+        invalid.push(word);
+        return;
+      }
+      const same = known.get(normWord(word));
+      if (same) {
+        const where = kelmaCat(same.category_id);
+        dups.push(`« ${word} »${same.id ? ` (déjà dans ${where ? where.name : same.category_id})` : ' (en double)'}`);
+        return;
+      }
+      known.set(normWord(word), { word, category_id: c.id });
+      rows.push({ category_id: c.id, word });
+    });
+
+    if (rows.length) {
+      btn.disabled = true;
+      const { data, error } = await sb.from('kelma_words').insert(rows).select();
+      btn.disabled = false;
+      if (error) {
+        toast(/word_key|duplicate key/i.test(error.message || '')
+          ? 'Un de ces mots existe déjà dans la base : clique sur 🔄 Actualiser puis réessaie.'
+          : errorText(error), 'error');
+        return;
+      }
+      kelma.words.push(...data);
+    }
+    renderKelma();
+    // Les mots refusés restent dans la zone de saisie de la catégorie, pour être corrigés
+    const box = $$('#k-list .kcard').find((card) => card.querySelector('.kcard-head .chip').textContent === c.id);
+    if (box && invalid.length) box.querySelector('textarea').value = invalid.join('\n');
+    const msg = [];
+    if (rows.length) msg.push(`✅ ${rows.length} mot${rows.length > 1 ? 's' : ''} ajouté${rows.length > 1 ? 's' : ''} dans « ${c.name} »`);
+    if (dups.length) msg.push(`🔁 déjà présents : ${dups.join(', ')}`);
+    if (invalid.length) msg.push(`⛔ refusés (lettres arabes seulement, 1 à 3 mots) : ${invalid.join(', ')}`);
+    toast(msg.join(' · '), rows.length ? '' : 'error');
+  }
+
+  async function deleteWord(w) {
+    if (!confirm(`Supprimer le mot « ${w.word} » ?`)) return;
+    const { error } = await sb.from('kelma_words').delete().eq('id', w.id);
+    if (error) {
+      toast(errorText(error), 'error');
+      return;
+    }
+    kelma.words = kelma.words.filter((x) => x.id !== w.id);
+    renderKelma();
+    toast(`🗑️ « ${w.word} » supprimé`);
+  }
+
+  async function createCategory(e) {
+    e.preventDefault();
+    if (!kelma) {
+      toast('Exécute d\'abord supabase/maj/44-kelma-mots.sql dans Supabase.', 'error');
+      return;
+    }
+    const row = {
+      id: clean($('#k-cat-id').value).toLowerCase(),
+      name: clean($('#k-cat-name').value),
+      emoji: clean($('#k-cat-emoji').value) || '🔐',
+      sort: Math.max(0, ...kelma.cats.map((c) => c.sort)) + 10,
+    };
+    const errors = [];
+    if (!row.name) errors.push('Donne un nom à la catégorie.');
+    if (!TOPIC_ID.test(row.id)) errors.push('Identifiant : lettres minuscules sans accent, chiffres et tirets (ex. makla).');
+    else if (kelmaCat(row.id)) errors.push('Cet identifiant existe déjà.');
+    if (errors.length) {
+      toast(errors.join(' '), 'error');
+      return;
+    }
+    setBusy('#k-cat-add', true);
+    const { data, error } = await sb.from('kelma_categories').insert(row).select().single();
+    setBusy('#k-cat-add', false);
+    if (error) {
+      toast(errorText(error), 'error');
+      return;
+    }
+    kelma.cats = sortCats([...kelma.cats, data]);
+    $('#k-cat-form').reset();
+    renderKelma();
+    toast(`✅ Catégorie « ${data.name} » créée : ajoute-lui au moins ${KELMA_MIN} mots pour qu'elle apparaisse dans le jeu`);
+  }
+
+  async function updateCategory(c, patch, message) {
+    const { data, error } = await sb.from('kelma_categories').update(patch).eq('id', c.id).select().single();
+    if (error) {
+      toast(errorText(error), 'error');
+      return;
+    }
+    kelma.cats = sortCats(kelma.cats.map((x) => (x.id === data.id ? data : x)));
+    renderKelma();
+    toast(message(data));
+  }
+
+  function editCategory(c) {
+    const name = prompt(`Nom de la catégorie « ${c.id} » (30 caractères max.) :`, c.name);
+    if (name === null) return;
+    const emoji = prompt('Emoji :', c.emoji);
+    if (emoji === null) return;
+    const sort = prompt('Ordre d\'affichage dans le jeu (plus petit = plus haut) :', String(c.sort));
+    if (sort === null) return;
+    const patch = { name: clean(name), emoji: clean(emoji) || '🔐', sort: Number.isFinite(parseInt(sort, 10)) ? parseInt(sort, 10) : c.sort };
+    if (!patch.name || patch.name.length > 30) {
+      toast('Le nom doit faire entre 1 et 30 caractères.', 'error');
+      return;
+    }
+    updateCategory(c, patch, (d) => `✅ Catégorie « ${d.name} » enregistrée`);
+  }
+
+  function toggleCategory(c) {
+    updateCategory(c, { active: !c.active }, (d) => (d.active ? `👀 « ${d.name} » visible dans le jeu` : `🙈 « ${d.name} » masquée dans le jeu`));
+  }
+
+  async function deleteCategory(c, n) {
+    const question = n
+      ? `Supprimer la catégorie « ${c.name} » ET ses ${plural(n, 'mot')} ? Action irréversible (tu peux plutôt la masquer).`
+      : `Supprimer la catégorie « ${c.name} » ?`;
+    if (!confirm(question)) return;
+    const { error } = await sb.from('kelma_categories').delete().eq('id', c.id);
+    if (error) {
+      toast(errorText(error), 'error');
+      return;
+    }
+    kelma.cats = kelma.cats.filter((x) => x.id !== c.id);
+    kelma.words = kelma.words.filter((w) => w.category_id !== c.id);
+    renderKelma();
+    toast(`🗑️ Catégorie « ${c.name} » supprimée`);
+  }
+
+  /* =====================================================================
      👥 Joueurs (modération des pseudos — phase 2)
      ===================================================================== */
   async function loadPlayers() {
@@ -1140,6 +1369,10 @@
   $('#p-search').addEventListener('input', debounce(renderPlayers, 150));
   $('#p-filter').addEventListener('change', renderPlayers);
   $('#p-reload').addEventListener('click', loadPlayers);
+
+  $('#k-search').addEventListener('input', debounce(renderKelma, 150));
+  $('#k-reload').addEventListener('click', loadKelma);
+  $('#k-cat-form').addEventListener('submit', createCategory);
 
   $$('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
 

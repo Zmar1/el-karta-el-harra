@@ -6,7 +6,7 @@
  *    (pré-téléchargées par js/data.js dans le cache IMG_CACHE).
  *  Les questions elles-mêmes sont mémorisées par js/data.js (localStorage), pas ici.
  */
-const CACHE = 'karta-harra-v19';
+const CACHE = 'karta-harra-v20';
 const IMG_CACHE = 'karta-harra-img';
 const PLACES = ['bizerte', 'bulla-regia', 'carthage', 'chott-el-djerid', 'djerba', 'dougga', 'el-jem', 'ichkeul',
   'kairouan', 'kerkouane', 'matmata', 'monastir', 'sbeitla', 'sidi-bou-said', 'tabarka', 'tataouine', 'testour',
@@ -15,7 +15,8 @@ const PLACES = ['bizerte', 'bulla-regia', 'carthage', 'chott-el-djerid', 'djerba
 const PUZZLES = ['fruits', 'parking', 'matches', 'gears-3', 'gears-6', 'glasses', 'triangles', 'squares', 'clock',
   'dice', 'ages', 'sandwich', 'snail', 'sheep', 'race', 'log', 'fence', 'bakers', 'algae', 'socks', 'family', 'boat',
   'scales', 'number-triangles', 'pyramid', 'magic-square', 'sequence', 'wheel', 'number-grid', 'strings', 'price',
-  'months'];
+  'months', 'fibonacci', 'handshakes', 'bell', 'mother', 'tunnel', 'stairs', 'weekday', 'alternate', 'coins',
+  'shape-sum', 'cake', 'speed', 'nines', 'brick'];
 const ASSETS = [
   './',
   'index.html',

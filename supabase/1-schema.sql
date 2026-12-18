@@ -208,9 +208,55 @@ create trigger topics_bump
 
 
 -- ---------------------------------------------------------------------
+-- Rubrique « 🔐 كلمة السرّ » : catégories et mots (gérés dans la page admin → « 🔐 Mots »)
+--   word_key : forme simplifiée (sans voyelles ni chadda, hamza → ا, ة → ه, ى → ي, sans espaces) → pas de doublon
+--   Mots de départ : supabase/maj/44-kelma-mots.sql (généré par tools/kelma-to-sql.js depuis js/words.js)
+-- ---------------------------------------------------------------------
+create table if not exists public.kelma_categories (
+  id         text primary key check (id ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  name       text not null check (char_length(name) between 1 and 30),
+  emoji      text not null default '🔐',
+  sort       integer not null default 100,
+  active     boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.kelma_words (
+  id          bigint generated always as identity primary key,
+  category_id text not null references public.kelma_categories (id) on update cascade on delete cascade,
+  word        text not null check (char_length(btrim(word)) between 1 and 30),
+  word_key    text generated always as (
+                regexp_replace(translate(btrim(word), 'أإآٱةىؤئ', 'ااااهيوي'), '[\u064B-\u0652\u0670\u0640[:space:]]', '', 'g')
+              ) stored,
+  active      boolean not null default true,
+  created_by  uuid default auth.uid(),
+  created_at  timestamptz not null default now()
+);
+create unique index if not exists kelma_words_word_key on public.kelma_words (word_key);
+create index if not exists kelma_words_category_idx on public.kelma_words (category_id);
+
+drop trigger if exists kelma_categories_touch on public.kelma_categories;
+create trigger kelma_categories_touch
+  before update on public.kelma_categories
+  for each row execute function public.touch_updated_at();
+
+-- Toute modification des mots change la version du catalogue → les téléphones les retéléchargent
+drop trigger if exists kelma_categories_bump on public.kelma_categories;
+create trigger kelma_categories_bump
+  after insert or update or delete on public.kelma_categories
+  for each statement execute function public.bump_catalog_version();
+
+drop trigger if exists kelma_words_bump on public.kelma_words;
+create trigger kelma_words_bump
+  after insert or update or delete on public.kelma_words
+  for each statement execute function public.bump_catalog_version();
+
+
+-- ---------------------------------------------------------------------
 -- Catalogue du jeu : UN seul appel au démarrage (POST /rest/v1/rpc/game_catalog).
 --   known = version déjà présente sur le téléphone → réponse minuscule { unchanged: true } si rien n'a changé.
---   Format des questions : voir js/data.js.
+--   Format des questions et des mots « كلمة السرّ » (kelma) : voir js/data.js.
 -- ---------------------------------------------------------------------
 create or replace function public.game_catalog(known bigint default null)
 returns jsonb
@@ -261,7 +307,20 @@ begin
       from public.questions q
       join public.topics t on t.id = q.topic_id
       where q.status = 'published' and t.active
-    ), '[]'::jsonb)
+    ), '[]'::jsonb),
+    -- Mots « كلمة السرّ » : absent (null) tant qu'il n'y a aucun mot → le jeu garde sa liste intégrée
+    'kelma', (
+      select jsonb_agg(jsonb_build_object(
+        'id', c.id,
+        'name', c.name,
+        'emoji', c.emoji,
+        'words', (select jsonb_agg(w.word order by w.id)
+                  from public.kelma_words w where w.category_id = c.id and w.active)
+      ) order by c.sort, c.id)
+      from public.kelma_categories c
+      where c.active
+        and exists (select 1 from public.kelma_words w where w.category_id = c.id and w.active)
+    )
   ));
 end $$;
 
@@ -340,6 +399,31 @@ create policy app_meta_select on public.app_meta
 grant usage on schema public to anon, authenticated;
 grant select on public.topics, public.questions, public.app_meta to anon, authenticated;
 grant insert, update, delete on public.topics, public.questions to authenticated;
+
+-- Mots « كلمة السرّ » : lecture des mots actifs pour tous ; modification par les admins
+alter table public.kelma_categories enable row level security;
+alter table public.kelma_words      enable row level security;
+
+drop policy if exists kelma_categories_select on public.kelma_categories;
+create policy kelma_categories_select on public.kelma_categories
+  for select using (active or (select public.is_admin()));
+drop policy if exists kelma_categories_write on public.kelma_categories;
+create policy kelma_categories_write on public.kelma_categories
+  for all to authenticated
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+
+drop policy if exists kelma_words_select on public.kelma_words;
+create policy kelma_words_select on public.kelma_words
+  for select using (active or (select public.is_admin()));
+drop policy if exists kelma_words_write on public.kelma_words;
+create policy kelma_words_write on public.kelma_words
+  for all to authenticated
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+
+grant select on public.kelma_categories, public.kelma_words to anon, authenticated;
+grant insert, update, delete on public.kelma_categories, public.kelma_words to authenticated;
 grant select, insert, update, delete on public.reports to authenticated;
 grant select on public.admins to authenticated;
 grant execute on function public.game_catalog(bigint) to anon, authenticated;

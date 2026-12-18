@@ -863,6 +863,308 @@ PUZZLES.months = () => {
   }));
 };
 
+/* ---------- Énigmes 32 à 45 ---------- */
+// Cartes alignées (suites de nombres)
+function cards(values, { color = C.blue, w = 70, gap = 12, y = 130, h = 96, size = 38 } = {}) {
+  const x0 = (W - (values.length * w + (values.length - 1) * gap)) / 2;
+  return values.map((v, i) => {
+    const x = x0 + (w + gap) * i;
+    const q = v === '?';
+    return [
+      rect(x + 3, y + 5, w, h, { rx: 12, fill: '#E1D5F0' }),
+      rect(x, y, w, h, { rx: 12, fill: q ? '#FFE3E3' : '#FFFFFF', stroke: q ? C.red : color, 'stroke-width': 3 }),
+      text(x + w / 2, y + h / 2, v, { size: v.length > 2 ? size * 0.8 : size, fill: q ? C.red : C.ink }),
+    ];
+  });
+}
+
+// Petite cloche dorée
+const bellIcon = (x, y, s = 1) => g([
+  pth('M-14,8 Q-14,-16 0,-16 Q14,-16 14,8 L18,12 L-18,12 Z', { fill: C.gold, stroke: '#B5803A', 'stroke-width': 2 }),
+  circle(0, -18, 3, { fill: '#B5803A' }),
+  circle(0, 16, 4, { fill: '#B5803A' }),
+], { transform: `translate(${x} ${y}) scale(${s})` });
+
+// Balance à deux plateaux (fléau horizontal) : plateaux à cx ± half
+function twoPans(cx, half, { top = 100, pan = 196, width = 62 } = {}) {
+  const p = (px) => [
+    line(px, top, px - width / 2 + 4, pan, { stroke: '#90A4AE', 'stroke-width': 2 }),
+    line(px, top, px + width / 2 - 4, pan, { stroke: '#90A4AE', 'stroke-width': 2 }),
+    pth(`M${px - width / 2},${pan} Q${px},${pan + 26} ${px + width / 2},${pan} Z`, { fill: '#B0BEC5', stroke: '#607D8B', 'stroke-width': 2 }),
+  ];
+  return [
+    poly([[cx - 40, 330], [cx + 40, 330], [cx + 14, 306], [cx - 14, 306]], { fill: C.wood }),
+    line(cx, 306, cx, top, { stroke: C.woodDark, 'stroke-width': 7 }),
+    line(cx - half, top, cx + half, top, { stroke: C.woodDark, 'stroke-width': 7 }),
+    circle(cx, top, 8, { fill: C.gold, stroke: C.woodDark, 'stroke-width': 2 }),
+    p(cx - half), p(cx + half),
+  ];
+}
+
+// 32 — Suite de Fibonacci : 1, 1, 2, 3, 5, 8 → 13
+PUZZLES.fibonacci = () => svg(cards(['1', '1', '2', '3', '5', '8', '?'], { color: '#6A1B9A' }));
+
+// 33 — Poignées de main : 5 amis → 10
+PUZZLES.handshakes = () => {
+  const cx = 300;
+  const cy = 182;
+  const shirts = ['#1E88E5', '#EC407A', '#43A047', '#FFA726', '#AB47BC'];
+  const pos = shirts.map((_, k) => {
+    const a = ((-90 + 72 * k) * Math.PI) / 180;
+    return [cx + 175 * Math.cos(a), cy + 118 * Math.sin(a)];
+  });
+  const out = [];
+  // Le 1er ami (en haut) serre la main des 4 autres
+  pos.slice(1).forEach(([x, y]) => out.push(line(pos[0][0], pos[0][1], x, y, { stroke: C.green, 'stroke-width': 4, 'stroke-dasharray': '10 8' })));
+  pos.forEach(([x, y], k) => out.push(person(x, y + 32, { s: 0.55, shirt: shirts[k], girl: k % 2 === 1 })));
+  out.push(text(cx, cy + 6, '?', { size: 64, fill: C.red }));
+  return svg(out);
+};
+
+// 34 — Horloge qui sonne : 6 coups en 5 s → 12 coups en 11 s
+PUZZLES.bell = () => {
+  const ticks = [];
+  for (let k = 0; k < 12; k += 1) {
+    const a = (k * 30 * Math.PI) / 180;
+    ticks.push(line(110 + 62 * Math.sin(a), 180 - 62 * Math.cos(a), 110 + 72 * Math.sin(a), 180 - 72 * Math.cos(a), { stroke: C.ink, 'stroke-width': k % 3 ? 3 : 6 }));
+  }
+  return svg([
+    circle(110, 180, 86, { fill: '#FFFFFF', stroke: C.woodDark, 'stroke-width': 10 }),
+    ticks,
+    line(110, 180, 110, 124, { stroke: C.ink, 'stroke-width': 5 }),
+    line(110, 180, 110, 226, { stroke: C.ink, 'stroke-width': 7 }),
+    circle(110, 180, 7, { fill: C.red }),
+    bellIcon(260, 105), text(330, 105, '× 6', { size: 34 }), text(400, 105, '=', { size: 34 }), stopwatch(500, 110, '5s'),
+    bellIcon(260, 262), text(338, 262, '× 12', { size: 34 }), text(400, 262, '=', { size: 34 }), stopwatch(500, 268, '?', C.red),
+  ]);
+};
+
+// 35 — Âges : la mère 40, la fille 10 → dans 20 ans (60 = 2 × 30)
+PUZZLES.mother = () => svg([
+  person(190, 330, { s: 1.15, shirt: '#EC407A', girl: true }),
+  bubble(190, 150, '40', { w: 76, size: 32 }),
+  person(330, 330, { s: 0.72, shirt: '#FFA726', girl: true, hair: '#6D4C41' }),
+  bubble(330, 206, '10', { w: 70, size: 30 }),
+  text(480, 140, '×2', { size: 54, fill: C.green }),
+  text(480, 240, '?', { size: 90, fill: C.red }),
+]);
+
+// 36 — Train et tunnel : 100 m + 200 m à 10 m/s → 30 s
+PUZZLES.tunnel = () => {
+  const ground = 268;
+  // Échelle : 200 m de tunnel = 220 px → le train de 100 m fait 110 px (2 wagons + l'avant)
+  const car = (x) => [
+    rect(x, ground - 52, 42, 40, { rx: 6, fill: C.red, stroke: '#9B0010', 'stroke-width': 2 }),
+    rect(x + 6, ground - 44, 12, 14, { rx: 3, fill: '#9FD3FF' }), rect(x + 24, ground - 44, 12, 14, { rx: 3, fill: '#9FD3FF' }),
+    circle(x + 10, ground - 8, 7, { fill: '#263238' }), circle(x + 32, ground - 8, 7, { fill: '#263238' }),
+  ];
+  const dim = (x1, x2, y, label, color) => [
+    line(x1, y, x2, y, { stroke: color, 'stroke-width': 3 }),
+    line(x1, y - 9, x1, y + 9, { stroke: color, 'stroke-width': 3 }), line(x2, y - 9, x2, y + 9, { stroke: color, 'stroke-width': 3 }),
+    rect((x1 + x2) / 2 - 38, y - 15, 76, 30, { rx: 8, fill: '#FFFFFF', stroke: color, 'stroke-width': 2 }),
+    text((x1 + x2) / 2, y, label, { size: 18, fill: C.ink }),
+  ];
+  return svg([
+    rect(0, 0, W, ground, { fill: '#D6ECFF' }),
+    poly([[250, ground], [330, 120], [400, 70], [470, 110], [560, ground]], { fill: '#A1887F', stroke: '#6D4C41', 'stroke-width': 3 }),
+    rect(300, ground - 66, 220, 66, { fill: '#3E2723' }),
+    pth(`M300,${ground} L300,${ground - 50} Q300,${ground - 72} 322,${ground - 72} L322,${ground}Z`, { fill: '#5D4037' }),
+    pth(`M520,${ground} L520,${ground - 50} Q520,${ground - 72} 498,${ground - 72} L498,${ground}Z`, { fill: '#5D4037' }),
+    rect(0, ground, W, H - ground, { fill: '#8D6E63' }),
+    line(0, ground + 2, W, ground + 2, { stroke: '#455A64', 'stroke-width': 4 }),
+    car(130), car(174),
+    poly([[216, ground - 52], [240, ground - 40], [240, ground - 12], [216, ground - 12]], { fill: C.red, stroke: '#9B0010', 'stroke-width': 2 }),
+    dim(130, 240, 150, '100 m', C.ink),
+    arrow(140, 95, 230, 95, 'at', C.green, 6), text(185, 66, '10 m/s', { size: 22, fill: C.green }),
+    dim(300, 520, 312, '200 m', '#FFFFFF'),
+  ], { defs: marker('at', C.green) });
+};
+
+// 37 — Escaliers : 1 → 3 = 40 marches (2 volées) ; 1 → 6 = 5 volées = 100
+PUZZLES.stairs = () => {
+  const lvl = (k) => 318 - (k - 1) * 54; // niveau du palier k (1 en bas, 6 en haut)
+  const out = [rect(150, 30, 300, 296, { rx: 6, fill: '#ECEFF1', stroke: '#90A4AE', 'stroke-width': 3 })];
+  for (let k = 1; k <= 6; k += 1) {
+    out.push(line(150, lvl(k), 450, lvl(k), { stroke: '#B0BEC5', 'stroke-width': 3 }));
+    out.push(circle(124, lvl(k), 16, { fill: k <= 3 ? '#E8F5E9' : '#FFF3E0', stroke: k <= 3 ? C.green : C.gold, 'stroke-width': 2 }));
+    out.push(text(124, lvl(k), String(k), { size: 18 }));
+  }
+  // une volée = 6 petites marches, en zigzag
+  for (let k = 1; k <= 5; k += 1) {
+    const up = k % 2 === 1;
+    const xa = up ? 190 : 410;
+    const xb = up ? 410 : 190;
+    const pts = [[xa, lvl(k)]];
+    for (let i = 1; i <= 6; i += 1) {
+      const x = xa + ((xb - xa) * i) / 6;
+      const y = lvl(k) - (54 * i) / 6;
+      pts.push([pts[pts.length - 1][0], y], [x, y]);
+    }
+    out.push(polyline(pts, { stroke: k <= 2 ? C.green : '#90A4AE', 'stroke-width': k <= 2 ? 5 : 4 }));
+  }
+  // accolades : 1 → 3 = 40 ; 1 → 6 = ?
+  out.push(line(478, lvl(1), 478, lvl(3), { stroke: C.green, 'stroke-width': 5 }));
+  out.push(line(470, lvl(1), 486, lvl(1), { stroke: C.green, 'stroke-width': 5 }), line(470, lvl(3), 486, lvl(3), { stroke: C.green, 'stroke-width': 5 }));
+  out.push(text(512, (lvl(1) + lvl(3)) / 2, '40', { size: 28, fill: C.green }));
+  out.push(line(548, lvl(1), 548, lvl(6), { stroke: C.red, 'stroke-width': 5 }));
+  out.push(line(540, lvl(1), 556, lvl(1), { stroke: C.red, 'stroke-width': 5 }), line(540, lvl(6), 556, lvl(6), { stroke: C.red, 'stroke-width': 5 }));
+  out.push(text(576, (lvl(1) + lvl(6)) / 2, '?', { size: 36, fill: C.red }));
+  return svg(out);
+};
+
+// 38 — Jour de la semaine : dimanche + 100 jours → mardi
+PUZZLES.weekday = () => {
+  const sheet = (x, head, body, color) => [
+    rect(x + 4, 88, 170, 200, { rx: 14, fill: '#D6E2F0' }),
+    rect(x, 84, 170, 200, { rx: 14, fill: '#FFFFFF', stroke: '#CFD8DC', 'stroke-width': 2 }),
+    rect(x, 84, 170, 50, { rx: 14, fill: color }), rect(x, 114, 170, 20, { fill: color }),
+    circle(x + 45, 84, 8, { fill: '#90A4AE' }), circle(x + 125, 84, 8, { fill: '#90A4AE' }),
+    text(x + 85, 109, head, { size: 24, fill: '#FFFFFF', ar: true }),
+    text(x + 85, 210, body, { size: body === '?' ? 80 : 40, fill: body === '?' ? C.red : C.ink, ar: body !== '?' }),
+  ];
+  return svg([
+    sheet(40, 'اليوم', 'الأحد', C.blue),
+    arrow(236, 184, 356, 184, 'aw', C.green, 7),
+    text(296, 140, '+100', { size: 32, fill: C.green }),
+    text(296, 226, 'نهار', { size: 22, fill: C.muted, ar: true }),
+    sheet(390, '?', '?', C.red),
+  ], { defs: marker('aw', C.green) });
+};
+
+// 39 — 6 verres : pleins, pleins, pleins, vides… → on ne touche qu'un verre
+PUZZLES.alternate = () => {
+  const glass = (cx, full, n) => {
+    const top = 120;
+    const bottom = 262;
+    const out = [];
+    if (full) out.push(poly([[cx - 27, 150], [cx + 27, 150], [cx + 21, bottom - 4], [cx - 21, bottom - 4]], { fill: '#4FA3D9' }));
+    out.push(poly([[cx - 32, top], [cx + 32, top], [cx + 24, bottom], [cx - 24, bottom]], {
+      fill: full ? 'none' : '#FFFFFF', 'fill-opacity': 0.5, stroke: '#78909C', 'stroke-width': 4,
+    }));
+    out.push(text(cx, 296, String(n), { size: 24, fill: C.muted }));
+    return out;
+  };
+  const target = [0, 1, 2, 3, 4, 5].map((i) => rect(262 + 30 * i, 38, 22, 30, {
+    rx: 4, fill: i % 2 ? '#FFFFFF' : '#4FA3D9', stroke: '#78909C', 'stroke-width': 2,
+  }));
+  return svg([
+    rect(150, 26, 300, 54, { rx: 14, fill: '#F1F8E9', stroke: C.green, 'stroke-width': 2 }),
+    text(205, 53, 'الهدف', { size: 22, fill: C.green, ar: true }),
+    target,
+    [0, 1, 2, 3, 4, 5].map((i) => glass(75 + 90 * i, i < 3, i + 1)),
+  ]);
+};
+
+// 40 — 9 pièces dont une plus légère : 2 pesées
+PUZZLES.coins = () => {
+  const coin = (x, y) => [
+    circle(x, y, 27, { fill: C.gold, stroke: '#B5803A', 'stroke-width': 3 }),
+    circle(x, y, 19, { fill: 'none', stroke: '#B5803A', 'stroke-width': 2 }),
+    text(x, y, '1', { size: 22, fill: '#8D5B1A' }),
+  ];
+  const out = [];
+  for (let r = 0; r < 3; r += 1) for (let c = 0; c < 3; c += 1) out.push(coin(80 + 72 * c, 104 + 72 * r));
+  out.push(twoPans(440, 90, { top: 120, pan: 214 }));
+  out.push(text(440, 62, '?', { size: 56, fill: C.red }));
+  return svg(out);
+};
+
+// 41 — Formes : ▲ + ■ × ⬟ = 3 + 4 × 5 = 23
+PUZZLES['shape-sum'] = () => {
+  const y = 180;
+  const pent = [0, 1, 2, 3, 4].map((k) => {
+    const a = ((-90 + 72 * k) * Math.PI) / 180;
+    return [410 + 44 * Math.cos(a), y + 4 + 44 * Math.sin(a)];
+  });
+  return svg([
+    poly([[70, y + 38], [150, y + 38], [110, y - 40]], { fill: '#90CAF9', stroke: C.blue, 'stroke-width': 4 }),
+    text(185, y, '+', { size: 44 }),
+    rect(222, y - 36, 72, 72, { fill: '#FFE082', stroke: '#B5803A', 'stroke-width': 4 }),
+    text(328, y, '×', { size: 44 }),
+    poly(pent, { fill: '#A5D6A7', stroke: C.green, 'stroke-width': 4 }),
+    text(486, y, '=', { size: 44 }),
+    text(548, y, '?', { size: 60, fill: C.red }),
+  ]);
+};
+
+// 42 — Gâteau : 3 coupes par le centre = 6 parts ; au mieux 7
+PUZZLES.cake = () => {
+  const cake = (cx, cy) => [
+    circle(cx, cy, 108, { fill: '#F8BBD0', stroke: '#AD1457', 'stroke-width': 5 }),
+    circle(cx, cy, 86, { fill: '#FCE4EC', stroke: '#F48FB1', 'stroke-width': 3 }),
+    [0, 1, 2, 3, 4, 5, 6, 7].map((k) => {
+      const a = ((k * 45 + 22) * Math.PI) / 180;
+      return circle(cx + 97 * Math.cos(a), cy + 97 * Math.sin(a), 6, { fill: C.red });
+    }),
+  ];
+  const cuts = [0, 60, 120].map((d) => {
+    const a = (d * Math.PI) / 180;
+    return line(150 - 108 * Math.cos(a), 160 - 108 * Math.sin(a), 150 + 108 * Math.cos(a), 160 + 108 * Math.sin(a), {
+      stroke: '#5D4037', 'stroke-width': 4, 'stroke-dasharray': '12 7',
+    });
+  });
+  const knife = (x, y) => g([
+    pth('M0,-6 L46,-6 Q58,-6 62,0 L0,6 Z', { fill: '#CFD8DC', stroke: '#78909C', 'stroke-width': 2 }),
+    rect(-34, -7, 34, 14, { rx: 5, fill: C.woodDark }),
+  ], { transform: `translate(${x} ${y})` });
+  return svg([
+    cake(150, 160), cuts,
+    knife(70, 322), text(196, 322, '×3 = 6', { size: 30 }),
+    cake(450, 160),
+    text(450, 160, '?', { size: 70, fill: C.red }),
+    knife(370, 322), text(496, 322, '×3 = ?', { size: 30, fill: C.red }),
+  ]);
+};
+
+// 43 — Vitesse moyenne : 40 km/h à l'aller, 60 au retour → 48
+PUZZLES.speed = () => {
+  const city = (x, name) => [
+    circle(x, 180, 30, { fill: '#FFFFFF', stroke: C.blue, 'stroke-width': 4 }),
+    circle(x, 180, 10, { fill: C.blue }),
+    text(x, 236, name, { size: 24, ar: true }),
+  ];
+  const car = (x, y, flip) => g([
+    rect(-26, -12, 52, 20, { rx: 6, fill: flip ? C.blue : C.red }),
+    pth('M-14,-12 L-8,-24 L10,-24 L16,-12 Z', { fill: flip ? C.blue : C.red }),
+    rect(-6, -22, 14, 9, { fill: '#9FD3FF' }),
+    circle(-14, 10, 6, { fill: '#263238' }), circle(14, 10, 6, { fill: '#263238' }),
+  ], { transform: `translate(${x} ${y})${flip ? ' scale(-1 1)' : ''}` });
+  return svg([
+    city(70, 'تونس'), city(530, 'سوسة'),
+    arrow(120, 140, 474, 140, 'ag', C.red, 6), car(300, 112, false), text(300, 72, '40 km/h', { size: 26, fill: C.red }),
+    arrow(480, 220, 126, 220, 'ab', C.blue, 6), car(300, 250, true), text(300, 296, '60 km/h', { size: 26, fill: C.blue }),
+    rect(224, 316, 152, 38, { rx: 12, fill: '#FFE3E3', stroke: C.red, 'stroke-width': 2 }),
+    text(300, 335, 'المعدّل ؟', { size: 22, fill: C.red, ar: true }),
+  ], { defs: marker('ag', C.red) + marker('ab', C.blue) });
+};
+
+// 44 — De 1 à 100, combien de nombres contiennent un 9 ? → 19
+PUZZLES.nines = () => svg([
+  cards(['1', '2', '3', '…', '98', '99', '100'], { y: 40, h: 80, size: 32 }),
+  circle(300, 238, 70, { fill: '#FFF8E1', stroke: C.ink, 'stroke-width': 9 }),
+  line(352, 290, 410, 344, { stroke: C.ink, 'stroke-width': 16 }),
+  text(300, 238, '9', { size: 84, fill: C.red }),
+]);
+
+// 45 — Brique = 1 kg + ½ brique → 2 kg
+PUZZLES.brick = () => {
+  const brick = (x, y, w) => [
+    rect(x, y, w, 38, { rx: 3, fill: '#C0583A', stroke: '#7B2E1C', 'stroke-width': 2 }),
+    line(x + 4, y + 19, x + w - 4, y + 19, { stroke: '#7B2E1C', 'stroke-width': 1.5, opacity: 0.6 }),
+  ];
+  return svg([
+    twoPans(300, 150, { top: 100, pan: 210, width: 120 }),
+    brick(106, 172, 88),
+    text(150, 140, '?', { size: 40, fill: C.red }),
+    // poids de 1 kg + une demi-brique
+    poly([[386, 210], [430, 210], [422, 170], [394, 170]], { fill: '#455A64' }),
+    rect(401, 160, 14, 12, { rx: 4, fill: '#455A64' }),
+    text(408, 192, '1 kg', { size: 14, fill: '#FFFFFF' }),
+    brick(434, 172, 44),
+    text(456, 140, '½', { size: 30, fill: C.ink }),
+  ]);
+};
+
 /* ---------- Écriture ---------- */
 function main() {
   fs.mkdirSync(OUT, { recursive: true });

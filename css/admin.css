@@ -311,6 +311,49 @@ details[open] summary { margin-bottom: 10px; }
 }
 .tile-preview { border-radius: var(--radius); overflow: hidden; max-width: 320px; margin-bottom: 8px; }
 
+/* Mots « 🔐 كلمة السرّ » */
+.kcat-new input { width: auto; flex: 1 1 180px; }
+.kcat-new .k-emoji { flex: 0 0 70px; text-align: center; font-size: 1.2rem; padding: 6px; }
+.kcard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.kcard.off { opacity: 0.65; border-style: dashed; }
+.kcard-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.kcard-head b { font-size: 1.1rem; }
+.kcard-emoji { font-size: 1.5rem; line-height: 1; }
+.kspacer { flex: 1; }
+.kwords { display: flex; flex-wrap: wrap; gap: 6px; }
+.kword {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 10px 2px 4px;
+  border-radius: 99px;
+  background: #EEF5FF;
+  border: 1px solid #CFE0F5;
+  font-weight: 700;
+}
+.kword-x {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+.kword-x:hover { color: var(--ko); background: #FEE2E2; }
+.kadd { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.kadd textarea { flex: 1 1 260px; width: auto; }
+
 /* ---------- Fenêtres (éditeurs) ---------- */
 .dialog {
   width: min(760px, calc(100vw - 16px));

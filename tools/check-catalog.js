@@ -79,7 +79,7 @@ function sandbox({ configured, storage = {}, fetch = null, url = BASE, key = KEY
   };
   context.window = context;
   vm.createContext(context);
-  ['js/lang.js', 'js/config.js', ...topicFiles(), 'js/data.js', 'js/answer.js', 'js/core.js'].forEach((file) => {
+  ['js/lang.js', 'js/config.js', ...topicFiles(), 'js/words.js', 'js/data.js', 'js/answer.js', 'js/core.js'].forEach((file) => {
     let src = fs.readFileSync(path.join(ROOT, file), 'utf8');
     if (file === 'js/config.js' && configured !== 'real') {
       // Valeurs imposées, quel que soit le contenu actuel de js/config.js
@@ -250,6 +250,31 @@ async function main() {
   assert.strictEqual(live.run('Data.version'), 2);
   assert.strictEqual(live.run("TOPICS.find((t) => t.id === 'tunisie').questions.length"), tunisieCount);
   console.log('✅ Catalogue vide ou abîmé ignoré : le jeu garde ses questions');
+
+  /* ---------- 5 bis. Mots « 🔐 كلمة السرّ » venus de la base ---------- */
+  const kelmaSig = (s) => s.run("JSON.stringify(KELMA_WORDS.map((c) => [c.id, c.name, c.emoji, c.words.length]))");
+  const bundledKelma = kelmaSig(bundled);
+  assert.ok(JSON.parse(bundledKelma).length >= 10, 'liste intégrée de js/words.js chargée');
+  assert.strictEqual(kelmaSig(live), bundledKelma, 'catalogue sans mots : la liste intégrée est gardée');
+  const many = Array.from({ length: 40 }, (_, i) => `كلمة ${i}`);
+  reply = {
+    ...v2,
+    version: 4,
+    kelma: [
+      { id: 'test', name: 'تجربة', emoji: '🧪', words: [...many, 'كلمة 1', '  ', null] },
+      { id: 'mini', name: 'صغيرة', emoji: '🔹', words: ['أ', 'ب', 'ج'] },
+      { id: 'bad', words: ['x'] },
+    ],
+  };
+  assert.strictEqual(await live.run('Data.refresh({ force: true })'), true);
+  assert.strictEqual(kelmaSig(live), JSON.stringify([['test', 'تجربة', '🧪', 40]]),
+    'mots de la base : doublons et vides retirés, catégorie de moins de 5 mots cachée');
+  assert.strictEqual(kelmaSig(sandbox({ configured: true, storage: Object.fromEntries(live.store) })), kelmaSig(live),
+    'les mots reçus sont mémorisés et utilisés au lancement suivant (hors ligne)');
+  reply = { ...v2, version: 5, kelma: [{ id: 'peu', name: 'قليل', emoji: '🔹', words: ['أ', 'ب', 'ج', 'د', 'ه', 'و'] }] };
+  await live.run('Data.refresh({ force: true })');
+  assert.strictEqual(kelmaSig(live), JSON.stringify([['test', 'تجربة', '🧪', 40]]), 'liste de mots trop petite ignorée');
+  console.log('✅ Mots « كلمة السرّ » : reçus de la base, nettoyés, mémorisés ; liste intégrée gardée sinon');
 
   /* ---------- 6. Clés : secrète refusée, publishable sans en-tête Authorization ---------- */
   const jwt = (role) => `eyJhbGciOiJIUzI1NiJ9.${Buffer.from(JSON.stringify({ iss: 'supabase', role })).toString('base64url')}.signature`;

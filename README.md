@@ -41,7 +41,7 @@ Ordre sur l'accueil : 🗓️ تحدّي اليوم, 🔐 كلمة السرّ, p
 
 | Thème | Questions | Type | Modes |
 |---|---|---|---|
-| 🦉 **للفهايمية** (nouveau, sous « كلمة السرّ ») | 32 énigmes en image + solution expliquée | Logique, calcul malin, pièges d'attention (voir ci-dessous) | وحدي · جماعة · وجه لوجه |
+| 🦉 **للفهايمية** (nouveau, sous « كلمة السرّ ») | 46 énigmes en image + solution expliquée | Logique, calcul malin, pièges d'attention (voir ci-dessous) | وحدي · جماعة · وجه لوجه |
 | 🕌 **ديني** (en tête) | 123 + explications | Piliers, prière, ablutions, jeûne, zakat, hajj, Coran, prophètes, invocations du quotidien (sommeil, voyage, pluie, colère…), bonnes habitudes et comportement | وحدي · جماعة · وجه لوجه |
 | 🇹🇳 **تونس** (mis en avant) | 95 dont 21 photos + anecdotes | Histoire, lieux, cuisine, traditions, culture, derja | وحدي · جماعة · وجه لوجه |
 | ⚽ **رياضة** (mis en avant) | 37 | Football, JO, champions tunisiens | وحدي · جماعة · وجه لوجه |
@@ -164,8 +164,14 @@ Photos libres de Wikimedia Commons, redimensionnées (~45 Ko), disponibles hors 
 - Après chaque tour : bilan des mots trouvés / passés ; **un tap sur un mot corrige** une erreur de bouton.
 - Fin : tableau des manches + total. L'équipe qui a **le plus de points sur les 3 manches** gagne.
   Égalité : ⚡ **manche en or** (30 s par équipe, rejouable) ou égalité acceptée.
-- Mots : `js/words.js` (récemment joués évités d'une partie à l'autre ; un mot trouvé ne revient pas dans la partie).
-  Logique : `js/modes/kelma.js`.
+- Mots : **dans la base de données** (tables `kelma_categories` / `kelma_words`), gérés dans la page admin →
+  **🔐 Mots** : ajouter (un par ligne ou séparés par des virgules), supprimer, créer / renommer / masquer une
+  catégorie — **sans redéployer** (le jeu les reçoit avec le catalogue, `js/data.js`). Un mot n'existe qu'une fois,
+  toutes catégories confondues (contrôle tolérant : chadda, hamza, « ال »…). Une catégorie apparaît si elle est active
+  et a au moins 5 mots.
+- `js/words.js` : liste intégrée (**1000 mots, 17 catégories**) utilisée au 1er lancement / hors ligne, et point de
+  départ de la base : `node tools/kelma-to-sql.js` la vérifie (doublons, format) et génère `supabase/maj/44-kelma-mots.sql`.
+- Récemment joués évités d'une partie à l'autre ; un mot trouvé ne revient pas dans la partie. Logique : `js/modes/kelma.js`.
 
 ## 🦉 Rubrique « للفهايمية » — énigmes en image
 
@@ -175,18 +181,19 @@ classiques** (ceux où tombe la majorité) : l'explication montre pourquoi on y 
 
 | Famille | Énigmes |
 |---|---|
-| 👀 Observation | parking aux numéros à l'envers, fils emmêlés, compter les triangles / les carrés, verres et tuyaux |
-| ⚙️ Logique visuelle | engrenages (6 en ligne ; 3 en triangle → bloqués !), dés empilés, balances, bateau et marée |
-| 🔢 Suites & règles | fruits-équations (avec piège), triangles de nombres, pyramide, carré magique, roue, tableau, suite |
-| 🧠 Pièges de raisonnement | casse-croûte + gazouz (250 millimes), escargot dans le puits, âge de la sœur, 17 moutons, course, bûche, clôture, boulangers, algues, chaussettes, famille, +50 % / −50 %, mois de 28 jours, allumettes |
+| 👀 Observation | parking aux numéros à l'envers, fils emmêlés, compter les triangles / les carrés, verres et tuyaux, 6 verres à alterner |
+| ⚙️ Logique visuelle | engrenages (6 en ligne ; 3 en triangle → bloqués !), dés empilés, balances, bateau et marée, brique « 1 kg + ½ brique » |
+| 🔢 Suites & règles | fruits-équations (avec piège), triangles de nombres, pyramide, carré magique, roue, tableau, suite, Fibonacci, formes (priorité du ×) |
+| 🧠 Pièges de raisonnement | casse-croûte + gazouz (250 millimes), escargot dans le puits, âge de la sœur, 17 moutons, course, bûche, clôture, boulangers, algues, chaussettes, famille, +50 % / −50 %, mois de 28 jours, allumettes, poignées de main, horloge qui sonne, âge mère / fille, train et tunnel, escaliers, jour de la semaine, fausse pièce, gâteau en 3 coupes, vitesse moyenne, les « 9 » de 1 à 100 |
 
 - **Pas de minuteur** sur ces cartes (même en défi du jour et en « خلطة » ; le choix du temps est masqué pour ce
   thème) et image **jamais rognée** (`THINK_TOPICS` et `secondsFor` dans `js/core.js`, classe `.q-figure.puzzle`).
 - Images **SVG dessinées par code** (~4 Ko chacune, nettes, hors ligne) : `node tools/make-puzzles.js` régénère
   `img/puzzles/*.svg`. Pour ajouter une énigme : son dessin dans `tools/make-puzzles.js`, son nom dans `PUZZLES`
   de `sw.js`, la question **à la fin** de `js/topics/fhayma.js` (avec `img` et l'explication `f`), puis
-  `node tools/theme-to-sql.js fhayma` (n'ajoute dans la base que ce qui manque) — ou ajoute-la dans l'admin avec l'image.
-- Base en ligne : exécuter `supabase/maj/39-theme-fhayma.sql`.
+  `node tools/theme-to-sql.js fhayma --depuis N` (seulement les nouvelles, à partir de `fhayma-N`) — ou ajoute-la dans l'admin avec l'image.
+- Base en ligne : exécuter `supabase/maj/39-theme-fhayma.sql` (32 énigmes), puis `supabase/maj/46-fhayma-32-45.sql`
+  (14 nouvelles) **après** la mise en ligne du jeu qui contient leurs images.
 
 ## 🔁 Anti-répétition
 
@@ -395,6 +402,9 @@ Ils sont sans risque et ré-exécutables. Sur une base toute neuve : 1-schema, 2
 | `maj/41-amthal-ordre-themes.sql` | Archive les questions « شنوّة معنى المثل » (كمّل المثل seulement) + nouvel ordre des tuiles (دين en tête, رياضة en grand à la place de كمّل المثل) |
 | `maj/42-moderation-pseudos.sql` | Filtre des pseudos grossiers (classements publics, exigé par Apple/Google) : liste `banned_words` modifiable |
 | `maj/43-questions-trop-faciles.sql` | 5 questions dont la réponse se devinait (mot de la réponse dans l'énoncé, forme différente) reformulées |
+| `maj/44-kelma-mots.sql` | « 🔐 كلمة السرّ » : tables des mots + `game_catalog` qui les envoie au jeu + 1000 mots de départ (17 catégories). Ensuite : admin → 🔐 Mots |
+| `maj/45-lot-17-questions.sql` | Lot 17 : 7 nouvelles questions « شوفلي حل » (identifiants donnés par la base, après `choufli-99`) |
+| `maj/46-fhayma-32-45.sql` | « 🦉 للفهايمية » : 14 nouvelles énigmes en image (`fhayma-32` à `fhayma-45`) — à exécuter une fois le jeu (avec les images) en ligne |
 
 
 ### Outils
@@ -407,6 +417,7 @@ node tools/test-amthal.js     :: correction des proverbes (-v : détail des prov
 node tools/lister-questions.js tunisie            :: relecture : toutes les questions d'un thème (jeu + lots)
 node tools/appliquer-relecture.js <dossier>       :: applique des corrections (JSON) partout + SQL de mise à jour
 node tools/verifier-derja.js  :: (npm run derja) textes de l'appli + questions : fautes courantes et mots non tunisiens
+node tools/kelma-to-sql.js    :: mots « كلمة السرّ » de js/words.js : vérification (--check) + SQL de départ (maj/44)
 ```
 Le détail des lots de questions (génération, tri, relecture) est dans `contenu/README.md`.
 

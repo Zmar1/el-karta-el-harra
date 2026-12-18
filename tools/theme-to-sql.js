@@ -4,10 +4,13 @@
  * avec ses questions et leurs réponses acceptées (_answers.js).
  *
  *   node tools/theme-to-sql.js choufli
+ *   node tools/theme-to-sql.js fhayma --depuis 32   → seulement les questions ajoutées à partir de fhayma-32
  *
- * → supabase/maj/NN-theme-<id>.sql (NN = numéro suivant), à coller dans Supabase → SQL Editor → Run.
+ * → supabase/maj/NN-theme-<id>.sql (ou NN-<id>-<de>-<à>.sql avec --depuis), à coller dans Supabase → SQL Editor → Run.
  * Ré-exécutable : un thème ou une question déjà présents ne sont jamais modifiés.
  * Les questions sont publiées « maintenant » : elles sortent en premier chez les joueurs (✨ جديد).
+ * ⚠️ --depuis : vérifie d'abord que ces identifiants sont libres dans la base (node tools/check-live.js), sinon
+ *    « on conflict do nothing » les ignorerait (cas d'un thème complété par des lots ou par l'admin).
  */
 'use strict';
 
@@ -20,8 +23,14 @@ const MAJ = path.join(ROOT, 'supabase', 'maj');
 const TAG = '$theme$';
 
 const id = process.argv[2];
-if (!id) {
-  console.error('Usage : node tools/theme-to-sql.js <id-du-thème>');
+if (!id || id.startsWith('-')) {
+  console.error('Usage : node tools/theme-to-sql.js <id-du-thème> [--depuis N]');
+  process.exit(1);
+}
+const at = process.argv.indexOf('--depuis');
+const from = at > 0 ? parseInt(process.argv[at + 1], 10) : 0;
+if (at > 0 && !(from >= 0)) {
+  console.error('--depuis : donne la position de la première nouvelle question (ex. --depuis 32)');
   process.exit(1);
 }
 
@@ -36,22 +45,32 @@ if (!topic) {
   console.error(`❌ Thème « ${id} » introuvable (fichier js/topics/${id}.js chargé dans index.html ?)`);
   process.exit(1);
 }
-const questions = questionRows.filter((q) => q.topic_id === id);
+const questions = questionRows.filter((q) => q.topic_id === id && q.pos >= from);
+if (!questions.length) {
+  console.error(`❌ Aucune question à partir de la position ${from}`);
+  process.exit(1);
+}
+const last = questions[questions.length - 1].pos;
+const suffix = from ? `-${id}-${from}-${last}.sql` : `-theme-${id}.sql`;
 
 const existing = fs.existsSync(MAJ) ? fs.readdirSync(MAJ) : [];
-const already = existing.find((f) => f.endsWith(`-theme-${id}.sql`));
+const already = existing.find((f) => f.endsWith(suffix));
 const num = already ? already.slice(0, 2)
   : String(Math.max(0, ...existing.map((f) => parseInt(f, 10)).filter(Number.isFinite)) + 1).padStart(2, '0');
-const out = path.join(MAJ, `${num}-theme-${id}.sql`);
+const out = path.join(MAJ, `${num}${suffix}`);
 
 const rows = (list) => `[\n${list.map((r) => JSON.stringify(r)).join(',\n')}\n]`;
 // Après les thèmes déjà en ligne (les « love » restent en dernier à l'affichage de toute façon)
 const topicRow = { ...topic, sort: 110 };
+const title = from
+  ? `Thème « ${topic.name} » (${id}) : ${questions.length} nouvelles questions (${id}-${from} à ${id}-${last})`
+  : `Nouveau thème « ${topic.name} » (${id}) : ${questions.length} questions`;
+const cmd = `node tools/theme-to-sql.js ${id}${from ? ` --depuis ${from}` : ''}`;
 
 const sql = `-- =====================================================================
---  Mise à jour n°${num} — Nouveau thème « ${topic.name} » (${id}) : ${questions.length} questions
+--  Mise à jour n°${num} — ${title}
 --
---  ⚠️ Fichier GÉNÉRÉ par « node tools/theme-to-sql.js ${id} » depuis js/topics/${id}.js : ne pas modifier à la main.
+--  ⚠️ Fichier GÉNÉRÉ par « ${cmd} » depuis js/topics/${id}.js : ne pas modifier à la main.
 --  SQL Editor → New query → coller tout le fichier → Run.
 --  Ré-exécutable : le thème et les questions déjà présents dans la base ne sont pas modifiés.
 -- =====================================================================

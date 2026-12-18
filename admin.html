@@ -22,6 +22,7 @@
       <button type="button" data-tab="import">📥 Import en masse</button>
       <button type="button" data-tab="reports">📮 Signalements <span id="reports-badge" class="badge" hidden></span></button>
       <button type="button" data-tab="topics">🎨 Thèmes</button>
+      <button type="button" data-tab="kelma">🔐 Mots</button>
       <button type="button" data-tab="players">👥 Joueurs</button>
     </nav>
     <div id="me" class="me" hidden>
@@ -161,6 +162,26 @@
         <button type="button" id="t-new" class="btn primary">➕ Nouveau thème</button>
       </div>
       <div id="t-list" class="tiles"></div>
+    </section>
+
+    <!-- ================= Mots « 🔐 كلمة السرّ » ================= -->
+    <section id="view-kelma" class="view" hidden>
+      <p class="muted">Mots de la rubrique <b>🔐 كلمة السرّ</b>. Un ajout ou une suppression arrive dans le jeu au prochain
+        lancement (avec Internet), <b>sans redéployer</b>. Un mot = 1 à 3 mots, connu de tous les Tunisiens, sans ambiguïté ;
+        il ne peut exister qu'une fois (toutes catégories). Une catégorie apparaît dans le jeu si elle est <b>active</b> et a
+        au moins <b>5 mots</b>.</p>
+      <div class="toolbar">
+        <input id="k-search" type="search" dir="auto" aria-label="Rechercher un mot" placeholder="🔎 Rechercher un mot…">
+        <button type="button" id="k-reload" class="btn">🔄 Actualiser</button>
+      </div>
+      <form id="k-cat-form" class="toolbar kcat-new">
+        <input id="k-cat-emoji" class="k-emoji" maxlength="8" aria-label="Emoji" placeholder="🎯">
+        <input id="k-cat-name" dir="auto" maxlength="30" aria-label="Nom de la catégorie" placeholder="Nom (ex. ماكلة)">
+        <input id="k-cat-id" dir="ltr" maxlength="30" aria-label="Identifiant" placeholder="identifiant (ex. makla)">
+        <button type="submit" id="k-cat-add" class="btn primary">➕ Nouvelle catégorie</button>
+      </form>
+      <p id="k-summary" class="summary"></p>
+      <div id="k-list" class="list"></div>
     </section>
 
     <!-- ================= Joueurs (modération) ================= -->
