@@ -6,7 +6,7 @@
     "androidScheme": "https"
   },
   "android": {
-    "backgroundColor": "#F6EFE3"
+    "backgroundColor": "#FFFFFF"
   },
   "plugins": {
     "LocalNotifications": {
@@ -15,4 +15,3 @@
     }
   }
 }
-

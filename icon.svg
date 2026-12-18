@@ -1,25 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0E5AA7"/>
+  <rect width="512" height="512" rx="112" fill="#FFFFFF"/>
   <g transform="translate(0 28)">
     <!-- flammes : la carte est « حارّة » -->
     <path fill="#FF7A1A" d="M150 230C136 170 172 130 180 78C204 108 214 132 212 156C226 118 262 80 262 28C300 74 316 116 304 156C318 136 330 104 338 70C360 112 372 170 360 230Z"/>
     <path fill="#FFC93C" transform="translate(256 230) scale(0.7) translate(-256 -230)" d="M150 230C136 170 172 130 180 78C204 108 214 132 212 156C226 118 262 80 262 28C300 74 316 116 304 156C318 136 330 104 338 70C360 112 372 170 360 230Z"/>
-    <g transform="rotate(8 256 255)">
-      <!-- ombre + carte -->
-      <rect x="164" y="122" width="200" height="290" rx="28" fill="#0B2540" opacity="0.35"/>
-      <rect x="156" y="110" width="200" height="290" rx="28" fill="#FBF6EC"/>
-      <rect x="170" y="124" width="172" height="262" rx="18" fill="none" stroke="#E70013" stroke-width="3" opacity="0.25"/>
+    <g transform="translate(256 255) rotate(8) scale(1.12) translate(-256 -255)">
+      <!-- ombre + carte bleue agrandie -->
+      <rect x="164" y="122" width="200" height="290" rx="28" fill="#083D77" opacity="0.28"/>
+      <rect x="156" y="110" width="200" height="290" rx="28" fill="#0E5AA7"/>
+      <rect x="170" y="124" width="172" height="262" rx="18" fill="none" stroke="#FBF6EC" stroke-width="3" opacity="0.85"/>
       <!-- étoiles du drapeau dans les coins -->
       <polygon fill="#E70013" transform="translate(190 150)" points="0,-16 3.82,-5.26 15.22,-4.94 6.18,2.01 9.4,12.94 0,6.5 -9.4,12.94 -6.18,2.01 -15.22,-4.94 -3.82,-5.26"/>
       <polygon fill="#E70013" transform="translate(322 360) rotate(180)" points="0,-16 3.82,-5.26 15.22,-4.94 6.18,2.01 9.4,12.94 0,6.5 -9.4,12.94 -6.18,2.01 -15.22,-4.94 -3.82,-5.26"/>
-      <!-- felfel (piment) -->
+      <!-- piment rouge sur fond bleu -->
       <g transform="translate(-8 14)">
         <path fill="#E70013" d="M290 172C312 160 340 168 342 196C344 260 290 330 196 352C186 354 184 344 192 340C254 306 282 250 284 200C284 188 284 178 290 172Z"/>
-        <path d="M304 200C306 244 286 286 244 316" fill="none" stroke="#FF6B6B" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
+        <path d="M304 200C306 244 286 286 244 316" fill="none" stroke="#FF6B6B" stroke-width="10" stroke-linecap="round" opacity="0.9"/>
         <path d="M316 174C316 152 326 136 346 128" fill="none" stroke="#1F8A5B" stroke-width="12" stroke-linecap="round"/>
         <path fill="#1F8A5B" d="M282 190C288 166 336 158 346 194C332 182 302 180 282 190Z"/>
       </g>
     </g>
   </g>
 </svg>
-

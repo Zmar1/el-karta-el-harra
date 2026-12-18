@@ -3,7 +3,7 @@
  * Fabrique les images de l'application Android à partir de icon.svg, puis les décline à toutes les tailles :
  *   assets/icon-only.png        icône complète 1024 px (anciens Android)
  *   assets/icon-foreground.png  dessin seul, centré dans la zone visible des icônes adaptatives (rondes, carrées…)
- *   assets/icon-background.png  fond bleu Sidi Bou Saïd
+ *   assets/icon-background.png  fond blanc
  *   assets/splash.png           écran de démarrage
  * puis lance « capacitor-assets generate --android » (dossiers mipmap-* et drawable-* du projet android/).
  *
@@ -18,14 +18,14 @@ const sharp = require('sharp');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'assets');
-const BG = '#0E5AA7';
-const SPLASH_BG = '#F6EFE3';
+const BG = '#FFFFFF';
+const SPLASH_BG = '#FFFFFF';
 
 const svg = fs.readFileSync(path.join(ROOT, 'icon.svg'), 'utf8');
-// Dessin sans le carré de fond, réduit à 62 % (zone toujours visible des icônes adaptatives)
+// Dessin sans le carré de fond, agrandi pour rester bien visible dans les icônes adaptatives
 const drawing = svg
   .replace(/<rect width="512" height="512"[^>]*\/>/, '')
-  .replace(/<svg([^>]*)>/, '<svg$1><g transform="translate(256 256) scale(0.62) translate(-256 -256)">')
+  .replace(/<svg([^>]*)>/, '<svg$1><g transform="translate(256 256) scale(0.68) translate(-256 -256)">')
   .replace(/<\/svg>\s*$/, '</g></svg>');
 
 async function main() {
@@ -50,4 +50,3 @@ main().catch((e) => {
   console.error(`❌ ${e.message}`);
   process.exit(1);
 });
-

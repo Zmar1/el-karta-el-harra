@@ -43,13 +43,13 @@ const banner = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500
   ${card(330, 240, -10, '#F2C14E')}
   ${card(774, 270, 24, '#1F8A5B')}
   ${card(694, 240, 10, '#D6336C')}
-  <path d="M0 440 q32 -14 64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 V500 H0 Z" fill="#fff" fill-opacity=".14"/>
+  <path d="M0 440 q32 -14 64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 V500 H0 Z" fill="#fff" fill-opacity=".14"/>
 </svg>`;
 
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   await sharp(svg, { density: 600 }).resize(512, 512).png().toFile(path.join(OUT, 'play-icon-512.png'));
-  await sharp(svg, { density: 600 }).resize(1024, 1024).flatten({ background: '#0E5AA7' }).removeAlpha().png()
+  await sharp(svg, { density: 600 }).resize(1024, 1024).flatten({ background: '#FFFFFF' }).removeAlpha().png()
     .toFile(path.join(OUT, 'appstore-icon-1024.png'));
   const logo = await sharp(svg, { density: 600 }).resize(300, 300).png().toBuffer();
   const flat = await sharp(Buffer.from(banner)).composite([{ input: logo, top: 90, left: 362 }]).png().toBuffer();
@@ -66,5 +66,4 @@ main().catch((e) => {
   console.error(`❌ ${e.message}`);
   process.exit(1);
 });
-
 
