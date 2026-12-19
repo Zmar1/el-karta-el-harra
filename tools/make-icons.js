@@ -22,10 +22,10 @@ const BG = '#FFFFFF';
 const SPLASH_BG = '#FFFFFF';
 
 const svg = fs.readFileSync(path.join(ROOT, 'icon.svg'), 'utf8');
-// Dessin sans le carré de fond, agrandi pour rester bien visible dans les icônes adaptatives
+// Dessin sans le carré de fond, centré et légèrement réduit pour rester lisible dans tous les masques
 const drawing = svg
   .replace(/<rect width="512" height="512"[^>]*\/>/, '')
-  .replace(/<svg([^>]*)>/, '<svg$1><g transform="translate(256 256) scale(0.68) translate(-256 -256)">')
+  .replace(/<svg([^>]*)>/, '<svg$1><g transform="translate(256 256) scale(1.12) translate(-256 -256)">')
   .replace(/<\/svg>\s*$/, '</g></svg>');
 
 async function main() {

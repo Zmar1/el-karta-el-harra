@@ -24,7 +24,7 @@ from jsonb_to_recordset($seed$
 {"id":"choufli","name":"شوفلي حل","emoji":"📺","description":"السيتكوم اللي ضحّكت تونس الكل: تفكّر حكايات سليمان و السبوعي؟","color1":"#3949AB","color2":"#1A237E","type":"quiz","image":null,"featured":false,"ribbon":"جديد ✨","active":true,"sort":90,"next_pos":50},
 {"id":"alghaz","name":"ألغاز","emoji":"🧩","description":"حزّر و فكّر: ألغاز بالتونسي","color1":"#8E5BD8","color2":"#5B33A3","type":"quiz","image":null,"featured":false,"ribbon":null,"active":false,"sort":100,"next_pos":30},
 {"id":"amoureux","name":"للمحبّين","emoji":"💕","description":"أسئلة حرّة تجاوبو عليها بالصوت","color1":"#E83E8C","color2":"#A61E64","type":"love","image":null,"featured":false,"ribbon":null,"active":true,"sort":110,"next_pos":148},
-{"id":"fhayma","name":"للفهايمية","emoji":"🦉","description":"تصويرة فيها لغز: خمّم مليح قبل ما تجاوب، و بعد الجواب نفسّرولك الحلّ. ما يلقاها كان الفهّام!","color1":"#6A1B9A","color2":"#311B92","type":"quiz","image":null,"featured":false,"ribbon":"جديد ✨","active":true,"sort":120,"next_pos":46}
+{"id":"fhayma","name":"إختبر ذكاءك","emoji":"🦉","description":"تصويرة فيها لغز: خمّم مليح قبل ما تجاوب، و بعد الجواب نفسّرولك الحلّ. ما يلقاها كان الفهّام!","color1":"#6A1B9A","color2":"#311B92","type":"quiz","image":null,"featured":false,"ribbon":"جديد ✨","active":true,"sort":120,"next_pos":46}
 ]
 $seed$::jsonb) as x(id text, name text, emoji text, description text, color1 text, color2 text, type text,
                     image text, featured boolean, ribbon text, active boolean, sort integer, next_pos integer)

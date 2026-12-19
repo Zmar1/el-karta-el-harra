@@ -1,6 +1,6 @@
 TOPICS.push({
   id: 'culture',
-  name: 'ثقافة عامّة',
+  name: 'ثقّف روحك واختبر معلوماتك',
   emoji: '🧠',
   description: 'شويّة من كل شي باش تبرز',
   colors: ['#2A7BD0', '#0A4683'],

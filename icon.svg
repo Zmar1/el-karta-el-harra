@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="112" fill="#FFFFFF"/>
-  <g transform="translate(0 28)">
+  <g transform="translate(0 12)">
     <!-- flammes : la carte est « حارّة » -->
     <path fill="#FF7A1A" d="M150 230C136 170 172 130 180 78C204 108 214 132 212 156C226 118 262 80 262 28C300 74 316 116 304 156C318 136 330 104 338 70C360 112 372 170 360 230Z"/>
     <path fill="#FFC93C" transform="translate(256 230) scale(0.7) translate(-256 -230)" d="M150 230C136 170 172 130 180 78C204 108 214 132 212 156C226 118 262 80 262 28C300 74 316 116 304 156C318 136 330 104 338 70C360 112 372 170 360 230Z"/>

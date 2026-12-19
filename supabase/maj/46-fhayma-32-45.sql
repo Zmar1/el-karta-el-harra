@@ -1,5 +1,5 @@
 -- =====================================================================
---  Mise à jour n°46 — Thème « للفهايمية » (fhayma) : 14 nouvelles questions (fhayma-32 à fhayma-45)
+--  Mise à jour n°46 — Thème « إختبر ذكاءك » (fhayma) : 14 nouvelles questions (fhayma-32 à fhayma-45)
 --
 --  ⚠️ Fichier GÉNÉRÉ par « node tools/theme-to-sql.js fhayma --depuis 32 » depuis js/topics/fhayma.js : ne pas modifier à la main.
 --  SQL Editor → New query → coller tout le fichier → Run.
@@ -13,7 +13,7 @@ select x.id, x.name, x.emoji, x.description, x.color1, x.color2, x.type, x.image
        x.sort, x.next_pos, now()
 from jsonb_to_recordset($theme$
 [
-{"id":"fhayma","name":"للفهايمية","emoji":"🦉","description":"تصويرة فيها لغز: خمّم مليح قبل ما تجاوب، و بعد الجواب نفسّرولك الحلّ. ما يلقاها كان الفهّام!","color1":"#6A1B9A","color2":"#311B92","type":"quiz","image":null,"featured":false,"ribbon":"جديد ✨","active":true,"sort":110,"next_pos":46}
+{"id":"fhayma","name":"إختبر ذكاءك","emoji":"🦉","description":"تصويرة فيها لغز: خمّم مليح قبل ما تجاوب، و بعد الجواب نفسّرولك الحلّ. ما يلقاها كان الفهّام!","color1":"#6A1B9A","color2":"#311B92","type":"quiz","image":null,"featured":false,"ribbon":"جديد ✨","active":true,"sort":110,"next_pos":46}
 ]
 $theme$::jsonb) as x(id text, name text, emoji text, description text, color1 text, color2 text, type text,
                     image text, featured boolean, ribbon text, sort integer, next_pos integer)
