@@ -573,6 +573,7 @@ const App = (() => {
   // true = le retour a servi dans l'appli ; false = accueil sans fenêtre ouverte (on peut quitter)
   function goBack() {
     if (Core.askOpen()) { Core.closeAsk(); return true; }
+    if (Friends.bannerOpen()) { Friends.closeBanner(); return true; }
     if (isShown(el.help)) { closeHelp(); return true; }
     if (isShown(accountSheet)) { $('#acc-close').click(); return true; }
     const active = $('.screen.active');
@@ -640,6 +641,7 @@ const App = (() => {
   renderPartners();
   Core.updateSoundButtons();
   Social.init(); // avant handleLink : récupère d'abord le retour de Google (#access_token=…)
+  Friends.init(); // 👥 amis : demandes et invitations reçues (bandeau / notification)
 
   // 1ʳᵉ visite : pas de fenêtre qui bloque l'accueil, juste un mot de bienvenue (l'aide reste sur « ؟ »)
   const linked = handleLink();

@@ -6,7 +6,7 @@
  *    (pré-téléchargées par js/data.js dans le cache IMG_CACHE).
  *  Les questions elles-mêmes sont mémorisées par js/data.js (localStorage), pas ici.
  */
-const CACHE = 'karta-harra-v21';
+const CACHE = 'karta-harra-v22';
 const IMG_CACHE = 'karta-harra-img';
 const PLACES = ['bizerte', 'bulla-regia', 'carthage', 'chott-el-djerid', 'djerba', 'dougga', 'el-jem', 'ichkeul',
   'kairouan', 'kerkouane', 'matmata', 'monastir', 'sbeitla', 'sidi-bou-said', 'tabarka', 'tataouine', 'testour',
@@ -54,6 +54,7 @@ const ASSETS = [
   'js/vendor/supabase.js',
   'js/realtime.js',
   'js/modes/online.js',
+  'js/friends.js',
   'js/social.js',
   'js/app.js',
   ...PLACES.map((p) => `img/places/${p}.jpg`),

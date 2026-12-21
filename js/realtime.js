@@ -4,6 +4,7 @@
  * PRIVÉS, Broadcast (messages) et Presence (qui est là). Petite façade pour garder js/modes/online.js simple :
  *
  *   const ch = Realtime.channel('room:ABCDE', { key: userId, token: () => Account.token() });
+ *   (canal personnel « user:<id> » des invitations : { presence: false })
  *   ch.on('broadcast', (event, payload) => …);   // messages (y compris les siens : self = true)
  *   ch.on('presence', (list) => …);              // [{ key, ...meta }] à chaque changement
  *   ch.on('status', (status, reason) => …);      // 'joining' | 'joined' | 'closed' (reconnexion) | 'error'
@@ -46,7 +47,7 @@ const Realtime = (() => {
     });
   }
 
-  function channel(name, { key = '', token = null } = {}) {
+  function channel(name, { key = '', token = null, presence = true } = {}) {
     if (token) tokenFn = token;
     const listeners = { broadcast: [], presence: [], status: [] };
     let ch = null;
@@ -120,14 +121,18 @@ const Realtime = (() => {
         if (ch) return p;
         setStatus('joining');
         ch = getClient().channel(name, {
-          config: { private: true, broadcast: { self: true, ack: false }, presence: { key, enabled: true } },
+          config: {
+            private: true,
+            broadcast: { self: true, ack: false },
+            ...(presence ? { presence: { key, enabled: true } } : {}),
+          },
         });
         ch.on('broadcast', { event: '*' }, (msg) => {
           if (msg && typeof msg.event === 'string') {
             emit('broadcast', msg.event, msg.payload && typeof msg.payload === 'object' ? msg.payload : {});
           }
         });
-        ch.on('presence', { event: 'sync' }, () => emit('presence', list()));
+        if (presence) ch.on('presence', { event: 'sync' }, () => emit('presence', list()));
         ch.subscribe(onSubscribe);
         return p;
       },

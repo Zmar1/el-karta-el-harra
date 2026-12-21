@@ -61,6 +61,9 @@ const Online = (() => {
       summary: $('#on-summary'),
       start: $('#on-start'),
       wait: $('#on-wait'),
+      invite: $('#on-invite'),
+      inviteLabel: $('#on-invite-label'),
+      inviteList: $('#on-invite-list'),
     },
     ready: { title: $('#on-ready-title'), sub: $('#on-ready-sub'), count: $('#on-ready-count') },
     play: {
@@ -113,6 +116,7 @@ const Online = (() => {
   let presenceWaiter = null;
   let lostToast = false;
   let pendingCode = '';     // lien « #room=… » ouvert sans compte : proposé après la connexion
+  const invited = new Set(); // amis invités dans cette salle (bouton « ✅ تبعثت » pendant 20 s)
 
   const LIVE = ['lobby', 'ready', 'question', 'reveal', 'end'];
   const txt = (s, max) => String(s === null || s === undefined ? '' : s).slice(0, max);
@@ -219,7 +223,12 @@ const Online = (() => {
     const ids = roster();
     Lb.code.textContent = code;
     Lb.playersLabel.textContent = T.players(ids.length, MAX);
-    Lb.players.replaceChildren(...ids.map((id, idx) => playerRow(id, idx, id === hostId() ? [span('host', T.hostTag)] : [])));
+    Lb.players.replaceChildren(...ids.map((id, idx) => {
+      const extra = id === hostId() ? [span('host', T.hostTag)] : [];
+      if (id !== me.id && friendsOn() && !Friends.known(id)) extra.push(addFriendButton(id)); // ➕ devenir amis
+      return playerRow(id, idx, extra);
+    }));
+    renderInvites(ids);
 
     // Réglages : l'hôte les choisit, les autres voient le résumé
     const t = topicById(settings.topic);
@@ -245,6 +254,81 @@ const Online = (() => {
     else if (roomPhase === 'play') wait = T.busy;
     else wait = hostId() ? T.waitHost(nameOf(hostId()).pseudo) : T.connecting;
     Lb.wait.textContent = wait;
+  }
+
+  /* ---------- 👥 Amis dans le salon (js/friends.js) ---------- */
+  const F = L.friends;
+  const friendsOn = () => typeof Friends !== 'undefined' && Friends.ready();
+
+  function smallButton(label, cls, onClick, aria) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `fr-btn ${cls}`;
+    b.textContent = label;
+    if (aria) {
+      b.setAttribute('aria-label', aria);
+      b.title = aria;
+    }
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  // « ➕ » sur un joueur de la salle qui n'est pas encore un ami
+  function addFriendButton(id) {
+    const b = smallButton('➕', 'add', async () => {
+      b.disabled = true;
+      if (await Friends.addById(id)) b.remove();
+      else b.disabled = false;
+    }, `${F.addFriend} · ${nameOf(id).pseudo}`);
+    return b;
+  }
+
+  // « 📨 ادعي صحابك » : mes amis qui ne sont pas déjà dans la salle → invitation directe, sans code
+  function renderInvites(ids) {
+    const { invite: box, inviteLabel, inviteList } = el.lobby;
+    if (!friendsOn()) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    inviteLabel.textContent = F.inviteLabel;
+    const friends = Friends.accepted().filter((f) => !ids.includes(f.id));
+    if (!friends.length) {
+      const li = document.createElement('li');
+      li.className = 'fr-empty';
+      li.textContent = F.noFriends;
+      inviteList.replaceChildren(li);
+      return;
+    }
+    inviteList.replaceChildren(...friends.map((f) => {
+      const sent = invited.has(f.id);
+      const b = smallButton(sent ? F.invited : F.invite, 'play', () => inviteFriend(f.id), `${F.invite} · ${f.pseudo}`);
+      b.disabled = sent;
+      const li = document.createElement('li');
+      li.className = 'on-pl fr-row';
+      li.append(span('av', f.avatar), span('nm', f.pseudo), b);
+      return li;
+    }));
+  }
+
+  async function inviteFriend(id) {
+    if (!ch || !code || invited.has(id)) return false;
+    invited.add(id);
+    renderLobby();
+    const room = code;
+    const ok = await Friends.invite(id, room);
+    if (!ok) invited.delete(id);
+    else setTimeout(() => { if (code === room && invited.delete(id) && phase === 'lobby') renderLobby(); }, 20000);
+    if (phase === 'lobby') renderLobby();
+    return ok;
+  }
+
+  // « 🎮 العب » sur un ami : nouvelle salle + invitation, en un geste
+  async function playWith(friendId) {
+    open();
+    if (phase !== 'menu') return;
+    const r = await create();
+    if (r === 'ok' && phase === 'lobby') inviteFriend(friendId);
   }
 
   function changeSettings(patch) {
@@ -277,6 +361,7 @@ const Online = (() => {
     show('menu');
     renderHead();
     Core.showScreen('screen-online');
+    if (typeof Friends !== 'undefined') Friends.refresh(); // section « 👥 صحابك » à jour
     if (joinCode) join(joinCode);
   }
 
@@ -308,6 +393,7 @@ const Online = (() => {
     for (let i = 0; i < 3 && r === 'taken'; i++) r = await enter(randomCode(), true);
     if (r === 'taken') menuError(T.error);
     else if (r === 'ok') busy(false);
+    return r;
   }
 
   async function join(raw) {
@@ -330,6 +416,7 @@ const Online = (() => {
   async function enter(c, creator) {
     leaveRoom();
     code = c;
+    invited.clear();
     epoch = creator ? 1 : 0;
     order = creator ? [me.id] : [];
     present = new Map();
@@ -1130,7 +1217,14 @@ const Online = (() => {
     return true;
   }
 
-  return { open, openLink, stop };
+  return {
+    open,
+    openLink,
+    stop,
+    playWith,
+    room: () => (ch ? code : ''), // salle où je suis (invitations : js/friends.js)
+    friendsChanged: () => { if (phase === 'lobby') renderLobby(); },
+  };
 })();
 
 

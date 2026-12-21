@@ -242,6 +242,21 @@ Bandeau « 🌐 العب أونلاين » sur l'accueil (**compte obligatoire**
 - **Mise en place** : exécuter `supabase/maj/48-multijoueur-en-ligne.sql` (règles RLS : connecté, profil, pas banni),
   puis (recommandé) Project Settings → Realtime → décocher « Allow public access ». Vérifier : `npm run check:realtime`.
 
+#### 👥 Amis & invitations directes (sans lien ni code)
+- Menu « 🌐 العب أونلاين » → section **« 👥 صحابك »** : ajouter un ami par son **pseudo** (ou « ➕ » sur un joueur
+  dans une salle), accepter / refuser les demandes, retirer un ami.
+- **« 🎮 العب »** sur un ami = salle créée + invitation envoyée. Dans le salon, **« 📨 ادعي صحابك »** liste les amis
+  pas encore dans la salle (anti-spam serveur : 1 invitation / 15 s par ami, 60 / heure).
+- L'ami reçoit un **bandeau « 🎮 X يستدعيك »** sur n'importe quel écran → « يلّا ندخل » = il entre dans la salle.
+  Appli en arrière-plan : **notification Android** (locale, @capacitor/local-notifications) qui ouvre la salle.
+  Pastille « 📩 n » sur le bandeau de l'accueil (demandes + invitations).
+- Temps réel : canal privé `user:<id>` de chaque joueur, écrit **uniquement par le serveur** (`realtime.send`) ;
+  invitations gardées 10 min dans `invites` (rattrapées à l'ouverture du jeu). Connexion permanente seulement pour
+  les joueurs qui ont au moins un ami ; sinon vérification toutes les minutes.
+- ⚠️ Appli **complètement fermée** : pas de notification (il faudrait des notifications push Firebase/FCM + une
+  Edge Function) ; l'invitation est montrée à l'ouverture si elle a moins de 10 min.
+- Mise en place : exécuter `supabase/maj/49-amis-invitations.sql`. Logique : `js/friends.js`.
+
 ### ⚔️ وجه لوجه — Face à face (écran partagé)
 Le téléphone est posé à plat entre les joueurs, l'écran est **coupé en deux** (moitié du haut retournée à 180°) :
 

@@ -438,6 +438,7 @@ const Account = (() => {
     errorKey,
     token: accessToken, // jeton à jour (canaux privés du multijoueur en ligne : js/realtime.js)
     userId: () => (session() ? session().user.id : null),
+    rpc, // fonctions SQL du joueur connecté (amis & invitations : js/friends.js)
   };
 })();
 

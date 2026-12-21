@@ -2792,6 +2792,80 @@ body {
 .answers .opt.others { opacity: 1; border-color: #F5B5B5; background: #FFF7F7; box-shadow: 0 4px 0 #F5D0D0; }
 .on-pl .said { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
 
+/* =====================================================================
+   👥 Amis & invitations directes (js/friends.js)
+   ===================================================================== */
+.online-entry .daily-streak.alert { background: var(--red); color: #fff; animation: pop-in 0.6s var(--ease-back) 2; }
+.on-friends { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); text-align: start; }
+.fr-title { font-family: var(--font-title); font-weight: 700; font-size: 1.3rem; color: var(--blue-dark); text-align: center; }
+.on-friends .on-hint { text-align: center; margin: 0; }
+.fr-lists { display: flex; flex-direction: column; gap: 12px; }
+.fr-section { display: flex; flex-direction: column; gap: 6px; }
+.fr-row { border-inline-start-color: var(--blue); }
+.fr-empty { list-style: none; padding: 8px 4px; font-size: 0.88rem; font-weight: 600; color: var(--muted); text-align: center; }
+.fr-btn {
+  flex: none;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  background: var(--sky);
+  color: var(--blue);
+  transition: transform 0.12s, opacity 0.2s;
+}
+.fr-btn:active { transform: scale(0.94); }
+.fr-btn:disabled { opacity: 0.55; cursor: default; }
+.fr-btn.play { background: var(--blue); color: #fff; }
+.fr-btn.play:disabled { background: var(--ok); opacity: 1; }
+.fr-btn.yes { background: var(--ok); color: #fff; }
+.fr-btn.no { width: 30px; height: 30px; padding: 0; background: var(--sand); color: var(--muted); }
+.fr-btn.add { width: 30px; height: 30px; padding: 0; background: var(--sky); color: var(--blue); }
+.on-invite { display: flex; flex-direction: column; gap: 6px; }
+
+/* Invitation reçue : bandeau en haut, sur tous les écrans */
+.invite-banner {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 65;
+  width: min(calc(100% - 20px), 460px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: var(--lime);
+  border: 2px solid var(--blue);
+  box-shadow: 0 18px 40px -14px rgba(20, 33, 61, 0.6);
+  opacity: 0;
+  transform: translate(-50%, -24px);
+  transition: opacity 0.25s, transform 0.35s var(--ease-back);
+}
+.invite-banner.open { opacity: 1; transform: translate(-50%, 0); }
+.invite-av {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 1.7rem;
+  line-height: 1;
+  box-shadow: 0 0 0 3px var(--blue);
+  animation: wiggle 2.4s ease-in-out 2;
+}
+.invite-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.invite-text b { font-weight: 800; font-size: 1.02rem; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.invite-text small { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+.invite-actions { flex: 1 1 100%; display: flex; align-items: center; gap: 12px; }
+.invite-actions .btn.primary { flex: 1; margin: 0; padding: 10px 16px; font-size: 1rem; }
+.invite-actions .link-btn { flex: none; }
+
 /* ================= Accessibilité ================= */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

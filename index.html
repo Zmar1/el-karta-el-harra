@@ -25,7 +25,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
   <!-- Calligraphie du titre : uniquement les lettres de « الكارطة الحارّة » (quelques Ko au lieu de la police entière) -->
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&text=%D8%A7%D9%84%D9%83%D8%A7%D8%B1%D8%B7%D8%A9%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B1%D9%91%D8%A9&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20">
+  <link rel="stylesheet" href="css/style.css?v=21">
 
 </head>
 <body>
@@ -454,6 +454,18 @@
           <button type="submit" id="on-join" class="btn ghost"></button>
         </form>
         <p id="on-error" class="acc-error" role="alert"></p>
+
+        <!-- 👥 Amis : ajout par pseudo, demandes, « 🎮 العب » = salle créée + invitation (js/friends.js) -->
+        <div id="on-friends" class="on-friends" hidden>
+          <p id="fr-title" class="fr-title"></p>
+          <p id="fr-lead" class="on-hint"></p>
+          <form id="fr-form" class="on-join" autocomplete="off" novalidate>
+            <div class="field"><input id="fr-pseudo" maxlength="16" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Pseudo"></div>
+            <button type="submit" id="fr-add" class="btn ghost"></button>
+          </form>
+          <p id="fr-msg" class="acc-error" role="alert"></p>
+          <div id="fr-lists" class="fr-lists" aria-live="polite"></div>
+        </div>
       </div>
 
       <!-- Salon : code, joueurs, réglages (hôte) -->
@@ -464,6 +476,11 @@
         <button type="button" id="on-share" class="btn share"></button>
         <p id="on-players-label" class="on-label"></p>
         <ul id="on-players" class="on-players" aria-live="polite"></ul>
+        <!-- 📨 Inviter ses amis dans la salle, sans code -->
+        <div id="on-invite" class="on-invite" hidden>
+          <p id="on-invite-label" class="on-label"></p>
+          <ul id="on-invite-list" class="on-players"></ul>
+        </div>
         <div id="on-settings" class="on-settings">
           <label class="select-field"><span id="on-topic-label"></span><select id="on-topic"></select></label>
           <div id="on-level" class="level-switch" role="group" aria-label="المستوى">
@@ -636,6 +653,15 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- 🎮 Invitation d'un ami reçue (js/friends.js) : visible sur tous les écrans -->
+  <div id="invite" class="invite-banner" role="alertdialog" aria-labelledby="invite-title" hidden>
+    <span id="invite-av" class="invite-av" aria-hidden="true"></span>
+    <div class="invite-text"><b id="invite-title"></b><small id="invite-sub"></small></div>
+    <div class="invite-actions">
+      <button type="button" id="invite-go" class="btn primary"></button>
+      <button type="button" id="invite-no" class="link-btn"></button>
+    </div>
+  </div>
   <div id="confetti" class="confetti" aria-hidden="true"></div>
 
   <!-- Textes (derja tunisienne) -->
@@ -681,6 +707,8 @@
   <script src="js/vendor/supabase.js"></script>
   <script src="js/realtime.js"></script>
   <script src="js/modes/online.js"></script>
+  <!-- 👥 Amis & invitations directes (canal personnel « user:<id> ») -->
+  <script src="js/friends.js"></script>
   <script src="js/social.js"></script>
   <script src="js/app.js"></script>
 </body>
