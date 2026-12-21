@@ -28,6 +28,8 @@ const Friends = (() => {
     input: $('#fr-pseudo'),
     add: $('#fr-add'),
     msg: $('#fr-msg'),
+    hint: $('#fr-hint'),
+    results: $('#fr-results'),
     lists: $('#fr-lists'),
     banner: $('#invite'),
     bAv: $('#invite-av'),
@@ -280,6 +282,114 @@ const Friends = (() => {
     el.add.setAttribute('aria-busy', String(on));
   }
 
+  /* ---- 🔎 Recherche : dès 2 lettres, liste de joueurs → on choisit son ami (supabase/maj/50-recherche-amis.sql) ---- */
+  const SEARCH_DELAY = 300;
+  // Même clé que pseudo_key() côté serveur : minuscules, أ إ آ ٱ = ا, ى = ي, ة = ه, sans ـ
+  const key = (s) => clean(s, 40).toLowerCase()
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ـ/g, '');
+  let results = [];
+  let searchSeq = 0;
+  let searchTimer = null;
+  let searchOff = false; // recherche pas encore installée (SQL 50) : ajout par pseudo exact, comme avant
+
+  function clearResults() {
+    clearTimeout(searchTimer);
+    searchSeq += 1;
+    results = [];
+    el.results.hidden = true;
+    el.results.replaceChildren();
+    el.hint.hidden = true;
+  }
+
+  async function search(raw) {
+    const q = clean(raw, 16);
+    const seq = ++searchSeq;
+    if (key(q).length < 2) {
+      clearResults();
+      return;
+    }
+    el.hint.textContent = T.searching;
+    el.hint.hidden = false;
+    try {
+      const data = await Account.rpc('friends_search', { p_query: q });
+      if (seq !== searchSeq) return; // une saisie plus récente a déjà relancé la recherche
+      results = (Array.isArray(data) ? data : []).map((r) => {
+        if (!r || typeof r !== 'object') return null;
+        const id = clean(r.id, 64);
+        const status = ['none', ...STATUSES].includes(r.status) ? r.status : null;
+        if (!id || !status) return null;
+        return {
+          id, status, pseudo: clean(r.pseudo, 16) || '؟', avatar: clean(r.avatar, 8) || '🙂', governorate: clean(r.governorate, 20),
+        };
+      }).filter(Boolean);
+      renderResults();
+    } catch (e) {
+      if (seq !== searchSeq) return;
+      if (errText(e) === T.errors.setup) {
+        searchOff = true; // ancienne base : on garde l'ajout par pseudo exact
+        el.hint.hidden = true;
+        return;
+      }
+      el.hint.hidden = true;
+      el.msg.textContent = errText(e);
+    }
+  }
+
+  function renderResults() {
+    el.hint.textContent = results.length ? T.pick : T.noResult;
+    el.hint.hidden = false;
+    el.results.hidden = !results.length;
+    el.results.replaceChildren(...results.map((r) => {
+      let action;
+      if (r.status === 'none') action = button(T.addOne, 'play', () => addResult(r), `${T.addOne} ${r.pseudo}`);
+      else if (r.status === 'incoming') action = button(T.accept, 'yes', () => respond(r, true).then(() => markResult(r, 'friend')));
+      else action = node('span', 'fr-state', r.status === 'friend' ? T.already : T.pending);
+      const li = row(r, [action]);
+      const gov = r.governorate && L.governorates[r.governorate];
+      if (gov) li.querySelector('.nm').append(node('small', 'fr-sub', `📍 ${gov}`));
+      return li;
+    }));
+  }
+
+  function markResult(r, status) {
+    results = results.map((x) => (x.id === r.id ? { ...x, status } : x));
+    renderResults();
+  }
+
+  async function addResult(r) {
+    el.msg.textContent = '';
+    try {
+      const res = await Account.rpc('friend_add', { p_user: r.id });
+      markResult(r, res && res.status === 'friend' ? 'friend' : 'outgoing');
+      afterAdd(res);
+    } catch (e) {
+      el.msg.textContent = errText(e);
+    }
+  }
+
+  // « 🔎 لوّج » / Entrée : un seul joueur trouvé ou nom identique → on l'ajoute ; sinon on (re)cherche
+  function submit() {
+    const raw = el.input.value;
+    el.msg.textContent = '';
+    if (key(raw).length < 2) {
+      el.msg.textContent = T.tooShort;
+      return;
+    }
+    if (searchOff) {
+      add(raw);
+      return;
+    }
+    const exact = results.filter((r) => key(r.pseudo) === key(raw));
+    const only = exact.length === 1 ? exact[0] : results.length === 1 ? results[0] : null;
+    if (only && only.status === 'none') {
+      addResult(only);
+      return;
+    }
+    clearTimeout(searchTimer);
+    search(raw);
+  }
+
+  // Ajout par pseudo exact (si la recherche n'est pas encore installée sur la base)
   async function add(raw) {
     const pseudo = clean(raw, 16);
     el.msg.textContent = '';
@@ -442,9 +552,18 @@ const Friends = (() => {
     el.bNo.textContent = T.later;
     el.form.addEventListener('submit', (e) => {
       e.preventDefault();
-      add(el.input.value);
+      submit();
     });
-    el.input.addEventListener('input', () => { el.msg.textContent = ''; });
+    el.input.addEventListener('input', () => {
+      el.msg.textContent = '';
+      clearTimeout(searchTimer);
+      if (searchOff) return;
+      if (key(el.input.value).length < 2) {
+        clearResults();
+        return;
+      }
+      searchTimer = setTimeout(() => search(el.input.value), SEARCH_DELAY);
+    });
     el.bGo.addEventListener('click', () => { if (shown) accept(shown); });
     el.bNo.addEventListener('click', () => {
       if (!shown) return;

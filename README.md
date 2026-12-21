@@ -243,8 +243,9 @@ Bandeau « 🌐 العب أونلاين » sur l'accueil (**compte obligatoire**
   puis (recommandé) Project Settings → Realtime → décocher « Allow public access ». Vérifier : `npm run check:realtime`.
 
 #### 👥 Amis & invitations directes (sans lien ni code)
-- Menu « 🌐 العب أونلاين » → section **« 👥 صحابك »** : ajouter un ami par son **pseudo** (ou « ➕ » sur un joueur
-  dans une salle), accepter / refuser les demandes, retirer un ami.
+- Menu « 🌐 العب أونلاين » → section **« 👥 صحابك »** : **recherche dès 2 lettres** (« sam » → Sami, Samir…,
+  insensible aux majuscules et à أ/إ/آ = ا, ى = ي, ة = ه), on **choisit son ami dans la liste** (avatar + ولاية)
+  — ou « ➕ » sur un joueur dans une salle —, accepter / refuser les demandes, retirer un ami.
 - **« 🎮 العب »** sur un ami = salle créée + invitation envoyée. Dans le salon, **« 📨 ادعي صحابك »** liste les amis
   pas encore dans la salle (anti-spam serveur : 1 invitation / 15 s par ami, 60 / heure).
 - L'ami reçoit un **bandeau « 🎮 X يستدعيك »** sur n'importe quel écran → « يلّا ندخل » = il entre dans la salle.
@@ -255,7 +256,8 @@ Bandeau « 🌐 العب أونلاين » sur l'accueil (**compte obligatoire**
   les joueurs qui ont au moins un ami ; sinon vérification toutes les minutes.
 - ⚠️ Appli **complètement fermée** : pas de notification (il faudrait des notifications push Firebase/FCM + une
   Edge Function) ; l'invitation est montrée à l'ouverture si elle a moins de 10 min.
-- Mise en place : exécuter `supabase/maj/49-amis-invitations.sql`. Logique : `js/friends.js`.
+- Mise en place : exécuter `supabase/maj/49-amis-invitations.sql` puis `supabase/maj/50-recherche-amis.sql`
+  (sans la 50, l'ajout se fait encore par pseudo exact). Logique : `js/friends.js`.
 
 ### ⚔️ وجه لوجه — Face à face (écran partagé)
 Le téléphone est posé à plat entre les joueurs, l'écran est **coupé en deux** (moitié du haut retournée à 180°) :

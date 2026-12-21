@@ -2824,6 +2824,14 @@ body {
 .fr-btn.no { width: 30px; height: 30px; padding: 0; background: var(--sand); color: var(--muted); }
 .fr-btn.add { width: 30px; height: 30px; padding: 0; background: var(--sky); color: var(--blue); }
 .on-invite { display: flex; flex-direction: column; gap: 6px; }
+/* 🔎 Résultats de la recherche d'amis */
+.fr-results { margin-top: -2px; padding: 6px; border-radius: 16px; background: var(--sky); border: 1px solid rgba(var(--blue-rgb), 0.18); }
+.fr-results .on-pl { animation: rise 0.25s var(--ease-back); }
+.fr-sub { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.fr-state { flex: none; font-size: 0.82rem; font-weight: 800; color: var(--muted); }
+#fr-hint { text-align: center; margin: 0; }
+#fr-pseudo { -webkit-appearance: none; appearance: none; }
+#fr-pseudo::-webkit-search-cancel-button { cursor: pointer; }
 
 /* Invitation reçue : bandeau en haut, sur tous les écrans */
 .invite-banner {
