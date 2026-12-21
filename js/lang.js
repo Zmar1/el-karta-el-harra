@@ -177,6 +177,7 @@ const L = {
     answered: '📩',
     thinking: '💭',
     away: '📴',
+    said: (s) => `✍️ «${bidi(s)}»`,
     // Fin
     winMe: 'ربحت! 🏆',
     win: (n) => `${bidi(n)} ربح! 🏆`,

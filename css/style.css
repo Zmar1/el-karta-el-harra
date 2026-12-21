@@ -2766,6 +2766,32 @@ body {
 .on-count { font-weight: 800; font-size: 0.9rem; color: var(--muted); }
 .answers .opt.chosen { border-color: var(--blue); background: var(--sky); }
 
+/* Après la correction : avatars des autres joueurs sur le choix qu'ils ont fait */
+.answers .opt .picks {
+  margin-inline-start: auto;
+  flex: none;
+  max-width: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.answers .opt .pick {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 1.05rem;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--pc, var(--blue)), 0 3px 6px -3px rgba(20, 33, 61, 0.5);
+  animation: pick-in 0.4s var(--ease-back) backwards;
+}
+@keyframes pick-in { from { opacity: 0; transform: scale(0); } }
+.answers .opt.others { opacity: 1; border-color: #F5B5B5; background: #FFF7F7; box-shadow: 0 4px 0 #F5D0D0; }
+.on-pl .said { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+
 /* ================= Accessibilité ================= */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

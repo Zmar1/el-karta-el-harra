@@ -189,12 +189,13 @@ const Online = (() => {
     else if (phase === 'end') renderEndButtons();
   }
 
-  function playerRow(id, idx, extra = []) {
+  function playerRow(id, idx, extra = [], said = '') {
     const info = nameOf(id);
     const li = document.createElement('li');
     li.className = ['on-pl', color(idx), id === me.id && 'me', !present.has(id) && 'away'].filter(Boolean).join(' ');
     const nm = span('nm', info.pseudo);
     if (id === me.id) nm.append(' ', span('tag', `(${T.you})`));
+    if (said) nm.append(span('said', said)); // صعيب : ce que le joueur a écrit (après la correction)
     li.append(span('av', info.avatar), nm, ...extra);
     return li;
   }
@@ -611,7 +612,7 @@ const Online = (() => {
       const ok = !!(a && a.ok);
       const pts = ok ? Core.pointsFor(card, game.level) : 0;
       const prev = game.scores[id] || { s: 0, c: 0 };
-      res[id] = { ok, p: pts, n: !a || a.t ? 1 : 0 };
+      res[id] = { ok, p: pts, n: !a || a.t ? 1 : 0, a: a && a.a ? a.a : '' }; // a : choix fait / texte écrit
       scores[id] = { s: prev.s + pts, c: prev.c + (ok ? 1 : 0) };
     });
     send('rev', { gid: game.gid, i, res, scores });
@@ -867,11 +868,17 @@ const Online = (() => {
     if (!Number.isInteger(i) || i <= game.revealed || i >= game.qs.length) return;
     const scores = {};
     const res = {};
+    const box = game.answers[i] || {};
     game.players.forEach((id) => {
       const s = p.scores && p.scores[id];
       const r = p.res && p.res[id];
       scores[id] = { s: Math.max(0, Number(s && s.s) || 0), c: Math.max(0, Number(s && s.c) || 0) };
-      res[id] = { ok: !!(r && r.ok), p: Math.max(0, Number(r && r.p) || 0), n: !!(r && r.n) };
+      res[id] = {
+        ok: !!(r && r.ok),
+        p: Math.max(0, Number(r && r.p) || 0),
+        n: !!(r && r.n),
+        a: txt((r && r.a) || (box[id] && box[id].a) || '', 60), // réponse du joueur (affichée après la correction)
+      };
     });
     game.scores = scores;
     game.res = res;
@@ -908,6 +915,7 @@ const Online = (() => {
         else if (b.classList.contains('chosen')) b.classList.add('wrong');
         else b.classList.add('dim');
       });
+      markPicks(q);
     }
     if (r.ok) {
       P.feedback.textContent = `${Core.pickRandom(L.bravo)} ${L.plus(r.p)}`;
@@ -926,7 +934,42 @@ const Online = (() => {
     renderBoard();
   }
 
+  // Après la correction : l'avatar de chaque autre joueur sur le choix qu'il a fait.
+  // ساهل : chacun n'a que 2 choix (tirés au hasard) → un choix fait par un autre mais absent de mon écran est ajouté.
+  function markPicks(q) {
+    const P = el.play;
+    game.players.forEach((id, idx) => {
+      if (id === me.id) return; // mon choix est déjà marqué (vert / rouge)
+      const r = game.res[id];
+      const k = r && /^\d$/.test(r.a) ? Number(r.a) : -1;
+      if (k < 0 || k >= q.answers.length) return; // pas répondu à temps
+      let b = [...P.answers.children].find((x) => Number(x.dataset.i) === k);
+      if (!b) {
+        b = Core.makeOption('button', k, q.answers[k], P.answers.children.length);
+        b.disabled = true;
+        b.classList.add('extra');
+        P.answers.appendChild(b);
+      }
+      let picks = b.querySelector('.picks');
+      if (!picks) {
+        picks = span('picks', '');
+        b.appendChild(picks);
+      }
+      const info = nameOf(id);
+      const pick = span(`pick ${color(idx)}`, info.avatar);
+      pick.title = info.pseudo;
+      pick.setAttribute('aria-label', info.pseudo);
+      pick.style.animationDelay = `${150 + picks.children.length * 90}ms`;
+      picks.appendChild(pick);
+      if (k !== q.correct) {
+        b.classList.remove('dim');
+        b.classList.add('others');
+      }
+    });
+  }
+
   // Joueurs de la partie, du 1ᵉʳ au dernier : qui a répondu (pendant la question), qui avait juste (correction)
+  // et, au niveau صعيب, ce que chacun a écrit
   function renderBoard() {
     if (!game) return;
     const box = game.answers[game.i] || {};
@@ -936,12 +979,17 @@ const Online = (() => {
       .sort((a, b) => b.s - a.s);
     el.play.board.replaceChildren(...items.map((x) => {
       let status;
+      let said = '';
       if (!present.has(x.id)) status = T.away;
       else if (revealed) {
         const r = game.res[x.id];
         status = r && r.ok ? `✅ ${L.plus(r.p)}` : '❌';
       } else status = box[x.id] ? T.answered : T.thinking;
-      return playerRow(x.id, x.idx, [span('st', status), span('sc', L.points(x.s))]);
+      if (revealed && isTyped() && x.id !== me.id) {
+        const r = game.res[x.id];
+        said = r && r.a ? T.said(r.a) : '';
+      }
+      return playerRow(x.id, x.idx, [span('st', status), span('sc', L.points(x.s))], said);
     }));
   }
 
@@ -1084,6 +1132,13 @@ const Online = (() => {
 
   return { open, openLink, stop };
 })();
+
+
+
+
+
+
+
 
 
 
