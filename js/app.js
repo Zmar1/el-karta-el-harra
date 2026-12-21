@@ -198,6 +198,7 @@ const App = (() => {
     Duel.stop();
     Single.stop();
     Kelma.stop();
+    Online.stop();
     Core.clearLater();
     Core.clearConfetti();
     Core.releaseWake();
@@ -564,6 +565,7 @@ const App = (() => {
     'screen-end': '#end-menu',
     'screen-ranking': '#ranking-back',
     'screen-kelma': '#kelma-quit',
+    'screen-online': '#online-quit',
   };
   const accountSheet = $('#account');
   const isShown = (node) => !!node && !node.hidden;
@@ -626,6 +628,7 @@ const App = (() => {
       Social.openRanking('daily');
       return true;
     }
+    if (hash.startsWith('#room=')) return Online.openLink(hash.slice(6)); // 🌐 invitation à une salle en ligne
     return false;
   }
 

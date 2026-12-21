@@ -227,6 +227,21 @@ Bouton **🤝 تحدّى صاحبك** : envoie un lien qui fait rejouer les mêm
 On se passe le téléphone : chacun son tour retourne une carte (« 🎯 دور Sami »). Chaque joueur joue le même
 nombre de cartes (9, 10 ou 12 selon le nombre de joueurs). Classement final avec médailles.
 
+### 🌐 العب أونلاين — Multijoueur en ligne (2 à 8 téléphones)
+Bandeau « 🌐 العب أونلاين » sur l'accueil (**compte obligatoire** : pseudo + avatar visibles par la salle).
+- **Créer une salle** → code de 5 caractères (sans 0/O, 1/I/L) à envoyer (bouton 📤, lien `…/#room=CODE`) ;
+  **rejoindre** avec le code. L'hôte choisit thème, niveau et temps ; les autres voient le résumé.
+- **Mêmes questions au même moment** pour tous, chacun sur son téléphone (choix ou réponse écrite en صعيب) ;
+  la question se ferme quand tout le monde a répondu ou à la fin du temps, puis correction + tableau des scores.
+- **Points** : ceux du niveau (comme en solo), ×2 sur les cartes 🌶️. Rien n'est envoyé au classement pour l'instant.
+- **Hôte qui part** : le joueur suivant prend le relais automatiquement, la partie continue. Coupure réseau :
+  reconnexion automatique. Arrivé pendant une partie : il entre au tour suivant (« 🔁 طرح آخر »).
+- **Technique** : Supabase Realtime (canaux **privés** `room:CODE`, Broadcast + Presence), via la bibliothèque
+  officielle **supabase-js** copiée dans `js/vendor/supabase.js` (`npm run vendor`, aucun CDN). Aucune table :
+  la salle n'existe que tant que des joueurs sont connectés. Logique : `js/modes/online.js` ; façade : `js/realtime.js`.
+- **Mise en place** : exécuter `supabase/maj/48-multijoueur-en-ligne.sql` (règles RLS : connecté, profil, pas banni),
+  puis (recommandé) Project Settings → Realtime → décocher « Allow public access ». Vérifier : `npm run check:realtime`.
+
 ### ⚔️ وجه لوجه — Face à face (écran partagé)
 Le téléphone est posé à plat entre les joueurs, l'écran est **coupé en deux** (moitié du haut retournée à 180°) :
 

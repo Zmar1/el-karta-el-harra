@@ -436,6 +436,8 @@ const Account = (() => {
     leaderboard,
     levelOf,
     errorKey,
+    token: accessToken, // jeton à jour (canaux privés du multijoueur en ligne : js/realtime.js)
+    userId: () => (session() ? session().user.id : null),
   };
 })();
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Sécurité : seuls les scripts du jeu s'exécutent (aucun script injecté ni en ligne) ; réseau limité à la base
        Supabase du jeu et aux polices Google. Nouvelle adresse externe ? l'ajouter ici, sinon elle sera bloquée. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#0E5AA7">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,7 +25,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
   <!-- Calligraphie du titre : uniquement les lettres de « الكارطة الحارّة » (quelques Ko au lieu de la police entière) -->
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&text=%D8%A7%D9%84%D9%83%D8%A7%D8%B1%D8%B7%D8%A9%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B1%D9%91%D8%A9&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=18">
+  <link rel="stylesheet" href="css/style.css?v=19">
 
 </head>
 <body>
@@ -99,6 +99,18 @@
           <span id="kelma-entry-sub" class="daily-status"></span>
         </span>
         <span id="kelma-entry-tag" class="daily-streak"></span>
+        <span class="tile-go" aria-hidden="true">←</span>
+      </button>
+
+      <!-- Rubrique « 🌐 العب أونلاين » : chacun sur son téléphone (masquée sans base de données) -->
+      <button type="button" id="online-btn" class="daily online-entry" hidden>
+        <span class="tile-art" aria-hidden="true">🌐</span>
+        <span class="daily-icon" aria-hidden="true">🌐</span>
+        <span class="daily-text">
+          <span id="online-entry-title" class="daily-title"></span>
+          <span id="online-entry-sub" class="daily-status"></span>
+        </span>
+        <span id="online-entry-tag" class="daily-streak"></span>
         <span class="tile-go" aria-hidden="true">←</span>
       </button>
 
@@ -418,6 +430,94 @@
     </div>
   </section>
 
+  <!-- ================= 🌐 Multijoueur en ligne (js/modes/online.js) ================= -->
+  <section id="screen-online" class="screen">
+    <div class="online">
+      <header class="single-head">
+        <button type="button" id="online-quit" class="icon-btn" aria-label="ارجع">→</button>
+        <div class="single-title">
+          <span id="online-head"></span>
+          <small id="online-sub"></small>
+        </div>
+        <button type="button" class="icon-btn sound-toggle" aria-label="قصّ الصوت">🔊</button>
+      </header>
+
+      <!-- Créer une salle / rejoindre avec un code -->
+      <div id="on-menu" class="on-view panel">
+        <div class="hero-emoji" aria-hidden="true">🌐</div>
+        <h1 id="on-menu-title"></h1>
+        <p id="on-menu-lead" class="subtitle"></p>
+        <button type="button" id="on-create" class="btn primary"></button>
+        <p class="acc-or"><span id="on-or"></span></p>
+        <form id="on-join-form" class="on-join" autocomplete="off" novalidate>
+          <div class="field"><input id="on-code" class="on-code-input" maxlength="5" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Code"></div>
+          <button type="submit" id="on-join" class="btn ghost"></button>
+        </form>
+        <p id="on-error" class="acc-error" role="alert"></p>
+      </div>
+
+      <!-- Salon : code, joueurs, réglages (hôte) -->
+      <div id="on-lobby" class="on-view panel">
+        <p id="on-code-label" class="on-label"></p>
+        <button type="button" id="on-code-big" class="on-code" dir="ltr"></button>
+        <p id="on-code-hint" class="on-hint"></p>
+        <button type="button" id="on-share" class="btn share"></button>
+        <p id="on-players-label" class="on-label"></p>
+        <ul id="on-players" class="on-players" aria-live="polite"></ul>
+        <div id="on-settings" class="on-settings">
+          <label class="select-field"><span id="on-topic-label"></span><select id="on-topic"></select></label>
+          <div id="on-level" class="level-switch" role="group" aria-label="المستوى">
+            <button type="button" data-level="easy"><span aria-hidden="true">🟢</span>ساهل</button>
+            <button type="button" data-level="medium"><span aria-hidden="true">🟡</span>متوسّط</button>
+            <button type="button" data-level="hard"><span aria-hidden="true">🔴</span>صعيب</button>
+          </div>
+          <label class="select-field"><span id="on-time-label"></span><select id="on-time"></select></label>
+        </div>
+        <p id="on-summary" class="on-summary"></p>
+        <button type="button" id="on-start" class="btn primary"></button>
+        <p id="on-wait" class="on-wait" aria-live="polite"></p>
+      </div>
+
+      <!-- Compte à rebours avant la 1ʳᵉ question -->
+      <div id="on-ready" class="on-view panel">
+        <div id="on-ready-emoji" class="hero-emoji bounce" aria-hidden="true">🚀</div>
+        <h1 id="on-ready-title"></h1>
+        <p id="on-ready-sub" class="subtitle"></p>
+        <p id="on-ready-count" class="on-countdown" aria-live="polite"></p>
+      </div>
+
+      <!-- Question (la même pour tout le monde, au même moment) -->
+      <div id="on-play" class="on-view on-card">
+        <div class="q-head"><span id="on-chip" class="chip"></span><span id="on-count" class="on-count"></span><span id="on-timer" class="q-timer"></span></div>
+        <div class="timer-track"><i id="on-timer-bar"></i></div>
+        <p id="on-special" class="special-banner"></p>
+        <figure id="on-figure" class="q-figure" hidden><img alt=""><figcaption></figcaption></figure>
+        <h2 id="on-question" class="q-text"></h2>
+        <div id="on-answers" class="answers"></div>
+        <form id="on-typed" class="typed" hidden autocomplete="off">
+          <input id="on-input" class="typed-input" dir="auto" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+          <button type="submit" id="on-submit" class="btn primary typed-go"></button>
+          <p id="on-hint" class="typed-hint"></p>
+        </form>
+        <p id="on-feedback" class="feedback" aria-live="polite"></p>
+        <p id="on-reveal" class="reveal"></p>
+        <p id="on-fact" class="fact"></p>
+        <ul id="on-board" class="on-board"></ul>
+      </div>
+
+      <!-- Fin : classement de la salle -->
+      <div id="on-end" class="on-view panel">
+        <div id="on-end-emoji" class="hero-emoji bounce" aria-hidden="true"></div>
+        <h1 id="on-end-title"></h1>
+        <p id="on-end-sub" class="subtitle"></p>
+        <div id="on-end-scores" class="end-scores"></div>
+        <button type="button" id="on-again" class="btn primary"></button>
+        <p id="on-again-wait" class="on-wait"></p>
+        <button type="button" id="on-leave" class="btn ghost"></button>
+      </div>
+    </div>
+  </section>
+
   <section id="screen-end" class="screen">
     <div class="panel" id="end-panel">
       <div id="end-emoji" class="hero-emoji bounce" aria-hidden="true"></div>
@@ -577,6 +677,10 @@
   <script src="js/modes/single.js"></script>
   <!-- Rubrique « 🔐 كلمة السرّ » (jeu ; les mots sont dans js/words.js, chargé plus haut) -->
   <script src="js/modes/kelma.js"></script>
+  <!-- 🌐 Multijoueur en ligne : bibliothèque officielle supabase-js (Realtime) + mode de jeu -->
+  <script src="js/vendor/supabase.js"></script>
+  <script src="js/realtime.js"></script>
+  <script src="js/modes/online.js"></script>
   <script src="js/social.js"></script>
   <script src="js/app.js"></script>
 </body>
