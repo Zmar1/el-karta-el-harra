@@ -1,14 +1,16 @@
 /**
  * 👥 Amis & invitations directes au jeu en ligne (sans lien ni code).
  *
- *  - Amis : ajout par pseudo (ou « ➕ » sur un joueur d'une salle), l'autre accepte. Section « 👥 صحابك »
- *    du menu en ligne : demandes reçues, amis (« 🎮 العب » = salle créée + invitation), demandes envoyées.
- *  - Invitation : « 📨 ادعيه » dans le salon (ou « 🎮 العب ») → l'ami reçoit un bandeau « X يستدعيك »
- *    sur n'importe quel écran (notification Android si l'appli est en arrière-plan) → « يلّا ندخل » = il
- *    entre directement dans la salle.
+ *  - Menu à part « 👥 صحابي » (bouton de l'accueil, avec pastille) :
+ *      🎮 invitations à jouer reçues · 📩 demandes d'amis reçues · 🔔 nouvelles (« X a accepté »)
+ *      ➕ recherche dès 2 lettres → on choisit son ami dans la liste
+ *      👥 mes amis : « 🎮 العب » = salle en ligne créée + invitation envoyée · demandes envoyées
+ *  - Dans une salle en ligne : « 📨 ادعيه » pour les amis absents, « ➕ » pour devenir ami avec un joueur.
+ *  - Invitation reçue : bandeau « X يستدعيك » sur n'importe quel écran (notification Android si l'appli est
+ *    en arrière-plan) → « يلّا ندخل » = on entre directement dans la salle.
  *  - Réception : canal Realtime privé « user:<mon id> » (seul le serveur y écrit) + vérification de la boîte
  *    (my_inbox) à l'ouverture, au retour dans l'appli et toutes les minutes si le canal n'est pas connecté.
- *  - Serveur : supabase/maj/49-amis-invitations.sql (toutes les règles et l'anti-spam y sont).
+ *  - Serveur : supabase/maj/49-amis-invitations.sql + 50-recherche-amis.sql (règles et anti-spam).
  */
 const Friends = (() => {
   'use strict';
@@ -18,12 +20,19 @@ const Friends = (() => {
   const POLL_MS = 60 * 1000;
   const INVITE_TTL = 10 * 60 * 1000;   // une invitation n'est plus proposée après 10 min
   const NOTIF_BASE = 4200;             // identifiants des notifications d'invitation : 4200 → 4699
+  const NEWS_MAX = 10;
   const STATUSES = ['friend', 'incoming', 'outgoing'];
 
   const el = {
-    box: $('#on-friends'),
+    screen: $('#screen-friends'),
+    back: $('#friends-back'),
+    btn: $('#friends-btn'),
+    btnLabel: $('#friends-label'),
+    badge: $('#friends-badge'),
     title: $('#fr-title'),
     lead: $('#fr-lead'),
+    notifs: $('#fr-notifs'),
+    addLabel: $('#fr-add-label'),
     form: $('#fr-form'),
     input: $('#fr-pseudo'),
     add: $('#fr-add'),
@@ -37,7 +46,6 @@ const Friends = (() => {
     bSub: $('#invite-sub'),
     bGo: $('#invite-go'),
     bNo: $('#invite-no'),
-    entryTag: $('#online-entry-tag'),
   };
 
   let list = [];          // [{ id, pseudo, avatar, status: 'friend' | 'incoming' | 'outgoing' }]
@@ -85,6 +93,36 @@ const Friends = (() => {
   }
 
   /* ---------- Données ---------- */
+  // Nouvelles (« X a accepté ta demande ») gardées sur le téléphone, par compte ; pastille tant qu'elles ne sont pas vues
+  const newsKey = () => `friends.news.${Account.userId()}`;
+  const seenKey = () => `friends.newsSeen.${Account.userId()}`;
+  const news = () => (ready() ? store.get(newsKey(), []) || [] : []);
+  const unseenNews = () => {
+    const seenAt = ready() ? store.get(seenKey(), 0) : 0;
+    return news().filter((x) => x.at > seenAt).length;
+  };
+  function addNews(f) {
+    store.set(newsKey(), [{ pseudo: f.pseudo, avatar: f.avatar, at: Date.now() }, ...news()].slice(0, NEWS_MAX));
+  }
+
+  // Compare avec la dernière liste connue (même après redémarrage) : demande reçue, demande acceptée
+  function detectChanges(next) {
+    const k = `friends.last.${Account.userId()}`;
+    const prev = store.get(k, null);
+    store.set(k, Object.fromEntries(next.map((f) => [f.id, f.status])));
+    if (!prev || typeof prev !== 'object') return;
+    next.forEach((f) => {
+      if (f.status === 'friend' && prev[f.id] === 'outgoing') {
+        addNews(f);
+        Core.toast(T.accepted(f.pseudo));
+        Sound.play('correct');
+      } else if (f.status === 'incoming' && !prev[f.id]) {
+        Core.toast(T.requestFrom(f.pseudo));
+        Sound.play('pick');
+      }
+    });
+  }
+
   async function refresh() {
     if (!ready()) {
       list = [];
@@ -98,6 +136,7 @@ const Friends = (() => {
       const data = await Account.rpc('friends_list');
       list = Array.isArray(data) ? data.map(cleanFriend).filter(Boolean) : [];
       requests = list.filter((f) => f.status === 'incoming').length;
+      detectChanges(list);
     } catch (_) { /* hors ligne / SQL pas encore exécuté : on garde la dernière liste */ }
     syncInbox();
     render();
@@ -145,15 +184,8 @@ const Friends = (() => {
     });
   }
 
-  function onFriendEvent(p) {
-    const name = clean(p && p.pseudo, 16) || '؟';
-    if (p && p.kind === 'request') {
-      Core.toast(T.requestFrom(name));
-      Sound.play('pick');
-    } else if (p && p.kind === 'accepted') {
-      Core.toast(T.accepted(name));
-      Sound.play('correct');
-    }
+  // Demande reçue / acceptée : la liste rechargée dit ce qui a changé (toast + nouvelle, voir detectChanges)
+  function onFriendEvent() {
     refresh();
   }
 
@@ -167,7 +199,7 @@ const Friends = (() => {
       return;
     }
     invites = [inv, ...invites.filter((x) => x.from !== inv.from)].slice(0, 5);
-    renderBadge();
+    render();
     if (document.visibilityState === 'hidden') notify(inv);
     showBanner(inv);
   }
@@ -195,7 +227,7 @@ const Friends = (() => {
   // Invitation traitée (acceptée ou refusée) : retirée de la boîte et de la barre de notifications
   function dismiss(inv) {
     invites = invites.filter((x) => x.id !== inv.id);
-    renderBadge();
+    render();
     if (ready()) Account.rpc('invite_dismiss', { p_id: inv.id }).catch(() => { /* expirera toute seule */ });
     const LN = plugin();
     if (LN) LN.cancel({ notifications: [{ id: NOTIF_BASE + (inv.id % 500) }] }).catch(() => { /* ignoré */ });
@@ -507,25 +539,53 @@ const Friends = (() => {
   function render() {
     renderBadge();
     if (typeof Online !== 'undefined') Online.friendsChanged();
-    if (!el.box) return;
-    el.box.hidden = !ready();
-    if (el.box.hidden) return;
+    if (!ready()) {
+      el.notifs.replaceChildren();
+      el.lists.replaceChildren();
+      return;
+    }
     const incoming = list.filter((f) => f.status === 'incoming');
     const friends = list.filter((f) => f.status === 'friend');
     const outgoing = list.filter((f) => f.status === 'outgoing');
-    const parts = [];
+
+    // 🔔 Notifications : invitations à jouer, demandes reçues, nouvelles
+    const top = [];
+    if (invites.length) {
+      top.push(section(T.invitesTitle, invites.map((inv) => row(inv, [
+        button(T.join, 'play', () => accept(inv)),
+        button('✕', 'no', () => dismiss(inv), T.later),
+      ]))));
+    }
     if (incoming.length) {
-      parts.push(section(T.requests, incoming.map((f) => row(f, [
+      top.push(section(T.requests, incoming.map((f) => row(f, [
         button(T.accept, 'yes', () => respond(f, true)),
         button('✕', 'no', () => respond(f, false), T.decline),
       ]))));
     }
-    parts.push(section(T.list, friends.length
+    const items = news();
+    if (items.length) {
+      const seenAt = store.get(seenKey(), 0);
+      const box = section(T.newsTitle, items.map((x) => {
+        const li = node('li', `on-pl fr-row fr-news${x.at > seenAt ? ' fresh' : ''}`);
+        li.append(node('span', 'av', x.avatar), node('span', 'nm', T.newsAccepted(x.pseudo)));
+        return li;
+      }));
+      const clear = button(T.newsClear, 'no fr-clear', () => {
+        store.set(newsKey(), []);
+        render();
+      });
+      box.querySelector('.on-label').append(clear);
+      top.push(box);
+    }
+    el.notifs.replaceChildren(...top);
+
+    // 👥 Mes amis (« 🎮 العب ») et demandes envoyées
+    const parts = [section(T.list, friends.length
       ? friends.map((f) => row(f, [
         button(T.play, 'play', () => Online.playWith(f.id)),
         button('✕', 'no', () => remove(f), `${T.remove} ${f.pseudo}`),
       ]))
-      : [node('li', 'fr-empty', T.empty)]));
+      : [node('li', 'fr-empty', T.empty)])];
     if (outgoing.length) {
       parts.push(section(T.outgoing, outgoing.map((f) => row(f, [
         button('✕', 'no', () => remove(f), `${T.remove} ${f.pseudo}`),
@@ -534,22 +594,53 @@ const Friends = (() => {
     el.lists.replaceChildren(...parts);
   }
 
-  // Pastille sur le bandeau « 🌐 العب أونلاين » de l'accueil : demandes d'amis + invitations en attente
+  // Pastille du bouton « 👥 صحابي » de l'accueil : invitations + demandes reçues + nouvelles pas vues
   function renderBadge() {
-    if (!el.entryTag) return;
-    const n = requests + invites.length;
-    el.entryTag.textContent = n ? T.badge(n) : L.online.entryTag;
-    el.entryTag.classList.toggle('alert', n > 0);
+    el.btn.hidden = !enabled();
+    // 3 boutons sur la rangée de l'accueil (🏆 · 👥 · 👤) : disposition compacte
+    if (el.btn.parentElement) el.btn.parentElement.classList.toggle('three', !el.btn.hidden);
+    const n = ready() ? requests + invites.length + unseenNews() : 0;
+    el.badge.textContent = n > 9 ? '9+' : String(n);
+    el.badge.hidden = n === 0;
+    el.btn.classList.toggle('alert', n > 0);
+    el.btn.setAttribute('aria-label', n ? `${T.btn} (${n})` : T.btn);
+  }
+
+  /* ---------- Menu « 👥 صحابي » ---------- */
+  function open() {
+    if (!enabled()) return;
+    if (!ready()) {
+      Core.toast(T.needAccount);
+      Social.openAccount();
+      return;
+    }
+    el.input.value = '';
+    el.msg.textContent = '';
+    clearResults();
+    render();
+    Core.showScreen('screen-friends');
+    store.set(seenKey(), Date.now()); // nouvelles vues : la pastille s'efface (elles restent en vert cette fois-ci)
+    renderBadge();
+    refresh();
+    checkInbox();
   }
 
   /* ---------- Démarrage ---------- */
   function init() {
     el.title.textContent = T.title;
     el.lead.textContent = T.lead;
+    el.btnLabel.textContent = T.btn;
+    el.back.textContent = T.back;
+    el.addLabel.textContent = T.addLabel;
     el.input.placeholder = T.addPh;
     el.add.textContent = T.add;
     el.bGo.textContent = T.join;
     el.bNo.textContent = T.later;
+    el.btn.addEventListener('click', () => {
+      Sound.play('pick');
+      open();
+    });
+    el.back.addEventListener('click', () => App.home());
     el.form.addEventListener('submit', (e) => {
       e.preventDefault();
       submit();
@@ -572,6 +663,7 @@ const Friends = (() => {
       dismiss(inv);
     });
     started = true;
+    renderBadge();
     if (!enabled()) return;
 
     // Connexion / déconnexion / autre compte : on recharge (pas à chaque partie envoyée)
@@ -602,6 +694,7 @@ const Friends = (() => {
 
   return {
     init,
+    open,
     refresh,
     ready,
     invite,

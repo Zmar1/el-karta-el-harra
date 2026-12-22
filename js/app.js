@@ -566,6 +566,7 @@ const App = (() => {
     'screen-ranking': '#ranking-back',
     'screen-kelma': '#kelma-quit',
     'screen-online': '#online-quit',
+    'screen-friends': '#friends-back',
   };
   const accountSheet = $('#account');
   const isShown = (node) => !!node && !node.hidden;

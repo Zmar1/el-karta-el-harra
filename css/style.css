@@ -2796,9 +2796,47 @@ body {
    👥 Amis & invitations directes (js/friends.js)
    ===================================================================== */
 .online-entry .daily-streak.alert { background: var(--red); color: #fff; animation: pop-in 0.6s var(--ease-back) 2; }
-.on-friends { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); text-align: start; }
-.fr-title { font-family: var(--font-title); font-weight: 700; font-size: 1.3rem; color: var(--blue-dark); text-align: center; }
-.on-friends .on-hint { text-align: center; margin: 0; }
+
+/* Accueil : 3 boutons « 🏆 الترتيب · 👥 صحابي · 👤 حسابي » (icône au-dessus du texte) */
+.social-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.social-row.three .social-btn { flex-direction: column; gap: 2px; padding: 8px 6px; font-size: 0.92rem; text-align: center; }
+.social-row.three .social-text { align-items: center; }
+.social-btn { position: relative; }
+.social-badge {
+  position: absolute;
+  top: -7px;
+  inset-inline-end: -5px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 0 0 2px #fff;
+  animation: pop-in 0.5s var(--ease-back);
+}
+#friends-btn.alert .social-ico { animation: wiggle 2.4s ease-in-out 2; }
+
+/* Menu « 👥 صحابي » */
+#screen-friends {
+  justify-content: center;
+  align-items: flex-start;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+}
+.friends-panel { display: flex; flex-direction: column; gap: 10px; }
+.friends-panel h1 { font-size: 2rem; }
+.friends-panel .mode-desc { margin: 0 0 4px; }
+.fr-add-label { margin-top: 6px; text-align: start; }
+.fr-section .on-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: start; }
+.fr-clear { width: auto !important; height: auto !important; padding: 3px 10px !important; font-size: 0.75rem; }
+.fr-news .nm { white-space: normal; font-size: 0.9rem; }
+.fr-news.fresh { background: #EAF8F0; border-color: #A7DFC0; }
+#fr-notifs:empty { display: none; }
 .fr-lists { display: flex; flex-direction: column; gap: 12px; }
 .fr-section { display: flex; flex-direction: column; gap: 6px; }
 .fr-row { border-inline-start-color: var(--blue); }

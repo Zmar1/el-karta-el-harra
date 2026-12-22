@@ -25,7 +25,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
   <!-- Calligraphie du titre : uniquement les lettres de « الكارطة الحارّة » (quelques Ko au lieu de la police entière) -->
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&text=%D8%A7%D9%84%D9%83%D8%A7%D8%B1%D8%B7%D8%A9%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B1%D9%91%D8%A9&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=22">
+  <link rel="stylesheet" href="css/style.css?v=23">
 
 </head>
 <body>
@@ -130,6 +130,11 @@
       <div id="social-row" class="social-row" hidden>
         <button type="button" id="ranking-btn" class="quick-btn social-btn">
           <span class="social-ico" aria-hidden="true">🏆</span><span id="ranking-label"></span>
+        </button>
+        <!-- 👥 Amis : demandes, invitations à jouer, nouvelles (pastille = à voir) -->
+        <button type="button" id="friends-btn" class="quick-btn social-btn" hidden>
+          <span class="social-ico" aria-hidden="true">👥</span><span id="friends-label"></span>
+          <span id="friends-badge" class="social-badge" hidden></span>
         </button>
         <button type="button" id="account-btn" class="quick-btn social-btn">
           <span id="account-avatar" class="social-ico" aria-hidden="true">👤</span>
@@ -454,21 +459,6 @@
           <button type="submit" id="on-join" class="btn ghost"></button>
         </form>
         <p id="on-error" class="acc-error" role="alert"></p>
-
-        <!-- 👥 Amis : ajout par pseudo, demandes, « 🎮 العب » = salle créée + invitation (js/friends.js) -->
-        <div id="on-friends" class="on-friends" hidden>
-          <p id="fr-title" class="fr-title"></p>
-          <p id="fr-lead" class="on-hint"></p>
-          <form id="fr-form" class="on-join" autocomplete="off" novalidate role="search">
-            <div class="field"><input id="fr-pseudo" type="search" maxlength="16" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Pseudo" aria-controls="fr-results"></div>
-            <button type="submit" id="fr-add" class="btn ghost"></button>
-          </form>
-          <p id="fr-msg" class="acc-error" role="alert"></p>
-          <!-- 🔎 Joueurs trouvés (dès 2 lettres) : on choisit son ami dans la liste -->
-          <p id="fr-hint" class="on-hint" hidden></p>
-          <ul id="fr-results" class="on-players fr-results" aria-live="polite" hidden></ul>
-          <div id="fr-lists" class="fr-lists" aria-live="polite"></div>
-        </div>
       </div>
 
       <!-- Salon : code, joueurs, réglages (hôte) -->
@@ -569,6 +559,29 @@
       <ol id="ranking-list" class="ranking-list" aria-live="polite"></ol>
       <p id="ranking-me" class="ranking-me" hidden></p>
       <button type="button" id="ranking-join" class="btn primary" hidden></button>
+    </div>
+  </section>
+
+  <!-- ================= 👥 Amis (js/friends.js) : menu à part, depuis l'accueil ================= -->
+  <section id="screen-friends" class="screen">
+    <div class="panel friends-panel">
+      <button type="button" id="friends-back" class="back-btn"></button>
+      <div class="hero-emoji" aria-hidden="true">👥</div>
+      <h1 id="fr-title"></h1>
+      <p id="fr-lead" class="mode-desc"></p>
+      <!-- Notifications : invitations à jouer, demandes reçues, nouvelles -->
+      <div id="fr-notifs" class="fr-lists" aria-live="polite"></div>
+      <!-- 🔎 Ajouter un ami : dès 2 lettres, on le choisit dans la liste -->
+      <p id="fr-add-label" class="on-label fr-add-label"></p>
+      <form id="fr-form" class="on-join" autocomplete="off" novalidate role="search">
+        <div class="field"><input id="fr-pseudo" type="search" maxlength="16" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Pseudo" aria-controls="fr-results"></div>
+        <button type="submit" id="fr-add" class="btn ghost"></button>
+      </form>
+      <p id="fr-msg" class="acc-error" role="alert"></p>
+      <p id="fr-hint" class="on-hint" hidden></p>
+      <ul id="fr-results" class="on-players fr-results" aria-live="polite" hidden></ul>
+      <!-- Mes amis (« 🎮 العب » = salle en ligne + invitation) et demandes envoyées -->
+      <div id="fr-lists" class="fr-lists"></div>
     </div>
   </section>
 

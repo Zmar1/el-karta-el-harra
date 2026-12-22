@@ -243,14 +243,18 @@ Bandeau « 🌐 العب أونلاين » sur l'accueil (**compte obligatoire**
   puis (recommandé) Project Settings → Realtime → décocher « Allow public access ». Vérifier : `npm run check:realtime`.
 
 #### 👥 Amis & invitations directes (sans lien ni code)
-- Menu « 🌐 العب أونلاين » → section **« 👥 صحابك »** : **recherche dès 2 lettres** (« sam » → Sami, Samir…,
-  insensible aux majuscules et à أ/إ/آ = ا, ى = ي, ة = ه), on **choisit son ami dans la liste** (avatar + ولاية)
-  — ou « ➕ » sur un joueur dans une salle —, accepter / refuser les demandes, retirer un ami.
+- Menu à part **« 👥 صحابي »** (bouton de l'accueil, entre 🏆 et 👤, avec **pastille rouge** = choses à voir) :
+  - en haut, les **notifications** : 🎮 invitations à jouer (« يلّا ندخل »), 📩 demandes reçues (✅ / ✕),
+    🔔 nouvelles « X قبل طلبك » (gardées sur le téléphone, détectées même sans temps réel) ;
+  - **➕ زيد صاحب** : recherche dès 2 lettres (« sam » → Sami, Samir…, insensible aux majuscules et à
+    أ/إ/آ = ا, ى = ي, ة = ه), on **choisit son ami dans la liste** (avatar + ولاية) ;
+  - **mes amis** : « 🎮 العب » = salle en ligne créée + invitation envoyée ; demandes envoyées (annulables).
+- Dans une salle en ligne : « ➕ » sur un joueur pour devenir amis.
 - **« 🎮 العب »** sur un ami = salle créée + invitation envoyée. Dans le salon, **« 📨 ادعي صحابك »** liste les amis
   pas encore dans la salle (anti-spam serveur : 1 invitation / 15 s par ami, 60 / heure).
 - L'ami reçoit un **bandeau « 🎮 X يستدعيك »** sur n'importe quel écran → « يلّا ندخل » = il entre dans la salle.
   Appli en arrière-plan : **notification Android** (locale, @capacitor/local-notifications) qui ouvre la salle.
-  Pastille « 📩 n » sur le bandeau de l'accueil (demandes + invitations).
+  L'invitation apparaît aussi dans le menu « 👥 صحابي » (10 min).
 - Temps réel : canal privé `user:<id>` de chaque joueur, écrit **uniquement par le serveur** (`realtime.send`) ;
   invitations gardées 10 min dans `invites` (rattrapées à l'ouverture du jeu). Connexion permanente seulement pour
   les joueurs qui ont au moins un ami ; sinon vérification toutes les minutes.
