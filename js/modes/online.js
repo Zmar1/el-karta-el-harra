@@ -1155,7 +1155,6 @@ const Online = (() => {
   el.entry.hidden = !Realtime.enabled;
   $('#online-entry-title').textContent = T.title;
   $('#online-entry-sub').textContent = T.entry;
-  $('#online-entry-tag').textContent = T.entryTag;
   $('#on-menu-title').textContent = T.menuTitle;
   $('#on-menu-lead').textContent = T.lead;
   $('#on-or').textContent = T.or;

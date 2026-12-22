@@ -3,7 +3,6 @@ TOPICS.push({
   name: 'ديني',
   emoji: '🕌',
   featured: true,
-  ribbon: 'جديد ✨',
   description: 'أسئلة تعاونك تفهم دينك و تعيشو في حياتك اليومية',
   colors: ['#138D75', '#0B5345'],
   type: 'quiz',

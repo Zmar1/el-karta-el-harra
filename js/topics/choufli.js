@@ -9,7 +9,6 @@ TOPICS.push({
   id: 'choufli',
   name: 'شوفلي حل',
   emoji: '📺',
-  ribbon: 'جديد ✨',
   description: 'السيتكوم اللي ضحّكت تونس الكل: تفكّر حكايات سليمان و السبوعي؟',
   colors: ['#3949AB', '#1A237E'],
   type: 'quiz',

@@ -13,7 +13,7 @@ select x.id, x.name, x.emoji, x.description, x.color1, x.color2, x.type, x.image
        x.sort, x.next_pos, timestamptz '2025-01-01T00:00:00Z'
 from jsonb_to_recordset($seed$
 [
-{"id":"din","name":"ديني","emoji":"🕌","description":"أسئلة تعاونك تفهم دينك و تعيشو في حياتك اليومية","color1":"#138D75","color2":"#0B5345","type":"quiz","image":null,"featured":true,"ribbon":"جديد ✨","active":true,"sort":10,"next_pos":123},
+{"id":"din","name":"ديني","emoji":"🕌","description":"أسئلة تعاونك تفهم دينك و تعيشو في حياتك اليومية","color1":"#138D75","color2":"#0B5345","type":"quiz","image":null,"featured":true,"ribbon":null,"active":true,"sort":10,"next_pos":123},
 {"id":"tunisie","name":"تونس","emoji":"🇹🇳","description":"تاريخ، بلايص، ماكلة و ثقافة تونسية","color1":"#EF233C","color2":"#B8000F","type":"quiz","image":"img/flag-tn.svg","featured":true,"ribbon":null,"active":true,"sort":20,"next_pos":97},
 {"id":"sport","name":"رياضة","emoji":"⚽","description":"كورة، أولمبياد و أبطال تونسيين","color1":"#3BA55C","color2":"#1F7A3C","type":"quiz","image":null,"featured":true,"ribbon":null,"active":true,"sort":30,"next_pos":37},
 {"id":"culture","name":"ثقافة عامّة","emoji":"🧠","description":"شويّة من كل شي باش تبرز","color1":"#2A7BD0","color2":"#0A4683","type":"quiz","image":null,"featured":false,"ribbon":null,"active":true,"sort":40,"next_pos":63},
@@ -21,10 +21,10 @@ from jsonb_to_recordset($seed$
 {"id":"sciences","name":"علوم و طبيعة","emoji":"🔬","description":"البدن، الفضاء و الحيوانات","color1":"#14A3B8","color2":"#0B6F86","type":"quiz","image":null,"featured":false,"ribbon":null,"active":true,"sort":60,"next_pos":64},
 {"id":"cinema-musique","name":"سينما و مزيكة","emoji":"🎬","description":"أفلام و أغاني معروفة","color1":"#F2A93B","color2":"#D9711C","type":"quiz","image":null,"featured":false,"ribbon":null,"active":true,"sort":70,"next_pos":70},
 {"id":"amthal","name":"كمّل المثل","emoji":"🗣️","description":"أمثال تونسية: تعرف كيفاش يكمّلو؟","color1":"#8AA63E","color2":"#55702A","type":"quiz","image":null,"featured":false,"ribbon":null,"active":true,"sort":80,"next_pos":38},
-{"id":"choufli","name":"شوفلي حل","emoji":"📺","description":"السيتكوم اللي ضحّكت تونس الكل: تفكّر حكايات سليمان و السبوعي؟","color1":"#3949AB","color2":"#1A237E","type":"quiz","image":null,"featured":false,"ribbon":"جديد ✨","active":true,"sort":90,"next_pos":50},
+{"id":"choufli","name":"شوفلي حل","emoji":"📺","description":"السيتكوم اللي ضحّكت تونس الكل: تفكّر حكايات سليمان و السبوعي؟","color1":"#3949AB","color2":"#1A237E","type":"quiz","image":null,"featured":false,"ribbon":null,"active":true,"sort":90,"next_pos":50},
 {"id":"alghaz","name":"ألغاز","emoji":"🧩","description":"حزّر و فكّر: ألغاز بالتونسي","color1":"#8E5BD8","color2":"#5B33A3","type":"quiz","image":null,"featured":false,"ribbon":null,"active":false,"sort":100,"next_pos":30},
 {"id":"amoureux","name":"للمحبّين","emoji":"💕","description":"أسئلة حرّة تجاوبو عليها بالصوت","color1":"#E83E8C","color2":"#A61E64","type":"love","image":null,"featured":false,"ribbon":null,"active":true,"sort":110,"next_pos":148},
-{"id":"fhayma","name":"إختبر ذكاءك","emoji":"🦉","description":"تصويرة فيها لغز: خمّم مليح قبل ما تجاوب، و بعد الجواب نفسّرولك الحلّ. ما يلقاها كان الفهّام!","color1":"#6A1B9A","color2":"#311B92","type":"quiz","image":null,"featured":false,"ribbon":"جديد ✨","active":true,"sort":120,"next_pos":46}
+{"id":"fhayma","name":"إختبر ذكاءك","emoji":"🦉","description":"تصويرة فيها لغز: خمّم مليح قبل ما تجاوب، و بعد الجواب نفسّرولك الحلّ. ما يلقاها كان الفهّام!","color1":"#6A1B9A","color2":"#311B92","type":"quiz","image":null,"featured":false,"ribbon":null,"active":true,"sort":120,"next_pos":46}
 ]
 $seed$::jsonb) as x(id text, name text, emoji text, description text, color1 text, color2 text, type text,
                     image text, featured boolean, ribbon text, active boolean, sort integer, next_pos integer)

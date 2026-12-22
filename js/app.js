@@ -92,7 +92,7 @@ const App = (() => {
     $('#fhayma-entry-icon').textContent = t.emoji;
     $('#fhayma-entry-title').textContent = t.name;
     $('#fhayma-entry-sub').textContent = L.fhayma.entry;
-    $('#fhayma-entry-tag').textContent = best !== null ? L.tileBest(best) : (t.ribbon || L.fhayma.entryTag);
+    $('#fhayma-entry-tag').textContent = best !== null ? L.tileBest(best) : (t.ribbon || '');
     el.fhaymaBtn.setAttribute('aria-label', `${t.name} — ${t.description}`);
   }
 

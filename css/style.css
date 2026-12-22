@@ -2674,7 +2674,6 @@ body {
     linear-gradient(155deg, #1FB5B0, #0F766E 55%, #0B4F4A);
   box-shadow: 0 18px 34px -20px #0B4F4A, inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
-.online-entry .daily-streak { font-size: 0.72rem; background: rgba(255, 255, 255, 0.22); color: #fff; }
 .online-entry .daily-icon { animation: none; }
 
 #screen-online {
@@ -2795,8 +2794,6 @@ body {
 /* =====================================================================
    👥 Amis & invitations directes (js/friends.js)
    ===================================================================== */
-.online-entry .daily-streak.alert { background: var(--red); color: #fff; animation: pop-in 0.6s var(--ease-back) 2; }
-
 /* Accueil : 3 boutons « 🏆 الترتيب · 👥 صحابي · 👤 حسابي » (icône au-dessus du texte) */
 .social-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .social-row.three .social-btn { flex-direction: column; gap: 2px; padding: 8px 6px; font-size: 0.92rem; text-align: center; }
