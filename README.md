@@ -209,6 +209,26 @@ classiques** (ceux où tombe la majorité) : l'explication montre pourquoi on y 
 - **Défi du jour** : chaque thème est réparti régulièrement sur un cycle de 44 jours → **aucune question répétée
   d'un jour à l'autre** pendant le cycle, et au moins 6 thèmes chaque jour.
 
+## 🧭 Organisation de l'accueil et des menus
+
+```
+[👤 حسابي + pastille]                                   [؟] [🔊]
+                    الكارطة الحارّة
+[🔔 دعوة للعب · طلب صداقة ←]      ← seulement s'il y a des notifications
+[🗓️ تحدّي اليوم]                   ← le rendez-vous de chaque jour
+── 🌐 أونلاين · مع صحابك ──
+[🌐 العب أونلاين]                  ← chacun sur son téléphone (internet)
+── 📱 على التليفون · حتى بلا إنترنت ──
+[🔐 كلمة السرّ]  [🦉 إختبر ذكائك]
+🃏 thèmes → وحدي · جماعة · وجه لوجه
+```
+- **👤 حسابي** (bouton en haut, avatar du joueur ou 👤) regroupe tout ce qui est personnel et social :
+  carte du joueur (avatar, ولاية, niveau, XP), **🔔 notifications** (invitations à jouer, demandes d'amitié,
+  nouvelles), **👥 صحابي**, **🏆 الترتيب**, réglages (modifier le profil, se déconnecter, supprimer le compte).
+  Sans compte : invitation à se connecter (le classement reste consultable).
+- **Pastille rouge** sur 👤 + **bande « 🔔 … »** sous le titre dès qu'il y a quelque chose à voir.
+- La fenêtre du compte ne sert plus qu'à **se connecter** et à **choisir / modifier** pseudo, avatar et ولاية.
+
 ## 🎮 Modes de jeu
 
 ### 🗓️ تحدّي اليوم — Défi du jour
@@ -243,9 +263,10 @@ Bandeau « 🌐 العب أونلاين » sur l'accueil (**compte obligatoire**
   puis (recommandé) Project Settings → Realtime → décocher « Allow public access ». Vérifier : `npm run check:realtime`.
 
 #### 👥 Amis & invitations directes (sans lien ni code)
-- Menu à part **« 👥 صحابي »** (bouton de l'accueil, entre 🏆 et 👤, avec **pastille rouge** = choses à voir) :
-  - en haut, les **notifications** : 🎮 invitations à jouer (« يلّا ندخل »), 📩 demandes reçues (✅ / ✕),
-    🔔 nouvelles « X قبل طلبك » (gardées sur le téléphone, détectées même sans temps réel) ;
+- **Notifications** dans le menu **« 👤 حسابي »** (pastille rouge sur 👤 + bande « 🔔 … » sur l'accueil) :
+  🎮 invitations à jouer (« يلّا ندخل »), 📩 demandes reçues (✅ / ✕), 🔔 nouvelles « X قبل طلبك » (gardées sur
+  le téléphone, détectées même sans temps réel).
+- Écran **« 👥 صحابي »** (depuis « حسابي ») :
   - **➕ زيد صاحب** : recherche dès 2 lettres (« sam » → Sami, Samir…, insensible aux majuscules et à
     أ/إ/آ = ا, ى = ي, ة = ه), on **choisit son ami dans la liste** (avatar + ولاية) ;
   - **mes amis** : « 🎮 العب » = salle en ligne créée + invitation envoyée ; demandes envoyées (annulables).

@@ -26,15 +26,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
   <!-- Calligraphie du titre : uniquement les lettres de « الكارطة الحارّة » (quelques Ko au lieu de la police entière) -->
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&text=%D8%A7%D9%84%D9%83%D8%A7%D8%B1%D8%B7%D8%A9%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B1%D9%91%D8%A9&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=23">
+  <link rel="stylesheet" href="css/style.css?v=24">
 
 </head>
 <body>
   <!-- ================= Accueil ================= -->
   <section id="screen-home" class="screen active">
     <div class="home">
-      <!-- Avatar du joueur connecté (en haut à droite) ; masqué sans compte -->
-      <button type="button" id="home-avatar" class="icon-btn home-avatar" hidden></button>
+      <!-- 👤 « حسابي » (en haut à droite) : profil, amis, classement et notifications — pastille rouge = à voir -->
+      <button type="button" id="home-avatar" class="icon-btn home-avatar" hidden>
+        <span id="home-avatar-ico" aria-hidden="true">👤</span>
+        <span id="profile-badge" class="social-badge" hidden></span>
+      </button>
       <header class="home-head">
         <!-- Panorama animé de Sidi Bou Saïd (dessiné en SVG, aucune image à télécharger) -->
         <div class="hero-wrap">
@@ -79,7 +82,10 @@
         </div>
       </header>
 
-      <!-- Défi du jour : mêmes questions pour tout le monde -->
+      <!-- 🔔 Notifications en attente (invitation à jouer, demande d'amitié, nouvelle) → menu « 👤 حسابي » -->
+      <button type="button" id="home-notice" class="home-notice" hidden></button>
+
+      <!-- 🗓️ Le rendez-vous de chaque jour : mêmes questions pour tout le monde -->
       <button type="button" id="daily-btn" class="daily">
         <span class="tile-art" aria-hidden="true">🗓️</span>
         <span class="daily-icon" aria-hidden="true">🗓️</span>
@@ -90,6 +96,25 @@
         <span id="daily-streak" class="daily-streak"></span>
         <span class="tile-go" aria-hidden="true">←</span>
       </button>
+
+      <button type="button" id="install-btn" class="install-btn" hidden>📲 نزّل اللعبة على تليفونك · تخدم بلاش إنترنت</button>
+
+      <!-- 🌐 Avec internet : chacun sur son téléphone (masqué sans base de données) -->
+      <div id="home-online" class="home-group" hidden>
+        <p id="home-online-label" class="home-pick"></p>
+        <button type="button" id="online-btn" class="daily online-entry">
+          <span class="tile-art" aria-hidden="true">🌐</span>
+          <span class="daily-icon" aria-hidden="true">🌐</span>
+          <span class="daily-text">
+            <span id="online-entry-title" class="daily-title"></span>
+            <span id="online-entry-sub" class="daily-status"></span>
+          </span>
+          <span class="tile-go" aria-hidden="true">←</span>
+        </button>
+      </div>
+
+      <!-- 📱 Sur le téléphone, même sans internet : jeux à plusieurs et thèmes de questions -->
+      <p id="home-offline-label" class="home-pick"></p>
 
       <!-- Rubrique « 🔐 كلمة السرّ » : jeu de mots en équipes (principe de « Mot de passe ») -->
       <button type="button" id="kelma-btn" class="daily kelma-entry">
@@ -103,18 +128,7 @@
         <span class="tile-go" aria-hidden="true">←</span>
       </button>
 
-      <!-- Rubrique « 🌐 العب أونلاين » : chacun sur son téléphone (masquée sans base de données) -->
-      <button type="button" id="online-btn" class="daily online-entry" hidden>
-        <span class="tile-art" aria-hidden="true">🌐</span>
-        <span class="daily-icon" aria-hidden="true">🌐</span>
-        <span class="daily-text">
-          <span id="online-entry-title" class="daily-title"></span>
-          <span id="online-entry-sub" class="daily-status"></span>
-        </span>
-        <span class="tile-go" aria-hidden="true">←</span>
-      </button>
-
-      <!-- Rubrique « 🦉 للفهايمية » : même bandeau que le défi du jour et « كلمة السرّ », juste en dessous -->
+      <!-- Rubrique « 🦉 للفهايمية » : énigmes en image, sans minuteur -->
       <button type="button" id="fhayma-btn" class="daily fhayma-entry" hidden>
         <span id="fhayma-entry-art" class="tile-art" aria-hidden="true">🦉</span>
         <span id="fhayma-entry-icon" class="daily-icon" aria-hidden="true">🦉</span>
@@ -126,25 +140,7 @@
         <span class="tile-go" aria-hidden="true">←</span>
       </button>
 
-      <!-- Classements & compte joueur (masqués sans base de données) -->
-      <div id="social-row" class="social-row" hidden>
-        <button type="button" id="ranking-btn" class="quick-btn social-btn">
-          <span class="social-ico" aria-hidden="true">🏆</span><span id="ranking-label"></span>
-        </button>
-        <!-- 👥 Amis : demandes, invitations à jouer, nouvelles (pastille = à voir) -->
-        <button type="button" id="friends-btn" class="quick-btn social-btn" hidden>
-          <span class="social-ico" aria-hidden="true">👥</span><span id="friends-label"></span>
-          <span id="friends-badge" class="social-badge" hidden></span>
-        </button>
-        <button type="button" id="account-btn" class="quick-btn social-btn">
-          <span id="account-avatar" class="social-ico" aria-hidden="true">👤</span>
-          <span class="social-text"><span id="account-label"></span><small id="account-level"></small></span>
-        </button>
-      </div>
-
-      <button type="button" id="install-btn" class="install-btn" hidden>📲 نزّل اللعبة على تليفونك · تخدم بلاش إنترنت</button>
-
-      <p class="home-pick">اختار موضوع 👇</p>
+      <p id="home-topics-label" class="home-hint"></p>
       <div id="topic-grid" class="topic-grid"></div>
 
       <!-- Espace partenaire (js/config.js → sponsor) : une seule carte discrète, sans pistage ; masqué si vide -->
@@ -562,15 +558,62 @@
     </div>
   </section>
 
-  <!-- ================= 👥 Amis (js/friends.js) : menu à part, depuis l'accueil ================= -->
+  <!-- ================= 👤 حسابي (js/social.js) : profil, notifications, amis, classement, réglages ================= -->
+  <section id="screen-profile" class="screen">
+    <div class="panel profile-panel">
+      <button type="button" id="profile-back" class="back-btn"></button>
+
+      <!-- Sans compte (ou profil pas fini) : invitation à se connecter -->
+      <div id="pf-guest" class="pf-guest">
+        <div class="hero-emoji" aria-hidden="true">👤</div>
+        <h1 id="pf-guest-title"></h1>
+        <p id="pf-guest-lead" class="mode-desc"></p>
+        <button type="button" id="pf-signin" class="btn primary"></button>
+      </div>
+
+      <!-- Connecté : carte du joueur -->
+      <div id="pf-me" class="pf-me" hidden>
+        <div class="acc-me">
+          <span id="acc-me-avatar" class="acc-me-avatar" aria-hidden="true"></span>
+          <div class="acc-me-text"><b id="acc-me-pseudo"></b><small id="acc-me-sub"></small></div>
+        </div>
+        <div class="level-box">
+          <div class="level-head"><b id="acc-level"></b><small id="acc-xp"></small></div>
+          <div class="xp-bar"><i id="acc-xp-bar"></i></div>
+          <small id="acc-next" class="level-next"></small>
+        </div>
+      </div>
+
+      <!-- 🔔 Notifications (js/friends.js) : invitations à jouer, demandes d'amitié, nouvelles -->
+      <div id="pf-notifs" class="fr-lists pf-notifs" aria-live="polite"></div>
+
+      <!-- Avec les autres -->
+      <div class="pf-nav">
+        <button type="button" id="pf-friends" class="pf-tile">
+          <span class="pf-ico" aria-hidden="true">👥</span><b id="pf-friends-label"></b><small id="pf-friends-sub"></small>
+        </button>
+        <button type="button" id="pf-ranking" class="pf-tile">
+          <span class="pf-ico" aria-hidden="true">🏆</span><b id="pf-ranking-label"></b><small id="pf-ranking-sub"></small>
+        </button>
+      </div>
+
+      <!-- Réglages du compte -->
+      <div id="pf-actions" class="pf-actions" hidden>
+        <button type="button" id="acc-edit" class="btn ghost"></button>
+        <button type="button" id="acc-signout" class="btn ghost"></button>
+        <button type="button" id="acc-delete" class="link-btn danger"></button>
+      </div>
+      <a id="pf-privacy" class="acc-privacy" href="confidentialite.html"></a>
+    </div>
+  </section>
+
+  <!-- ================= 👥 Amis (js/friends.js) : depuis « 👤 حسابي » ================= -->
   <section id="screen-friends" class="screen">
     <div class="panel friends-panel">
       <button type="button" id="friends-back" class="back-btn"></button>
       <div class="hero-emoji" aria-hidden="true">👥</div>
       <h1 id="fr-title"></h1>
       <p id="fr-lead" class="mode-desc"></p>
-      <!-- Notifications : invitations à jouer, demandes reçues, nouvelles -->
-      <div id="fr-notifs" class="fr-lists" aria-live="polite"></div>
       <!-- 🔎 Ajouter un ami : dès 2 lettres, on le choisit dans la liste -->
       <p id="fr-add-label" class="on-label fr-add-label"></p>
       <form id="fr-form" class="on-join" autocomplete="off" novalidate role="search">
@@ -634,21 +677,7 @@
         </form>
       </div>
 
-      <div class="acc-view" data-view="me" hidden>
-        <div class="acc-me">
-          <span id="acc-me-avatar" class="acc-me-avatar" aria-hidden="true"></span>
-          <div class="acc-me-text"><b id="acc-me-pseudo"></b><small id="acc-me-sub"></small></div>
-        </div>
-        <div class="level-box">
-          <div class="level-head"><b id="acc-level"></b><small id="acc-xp"></small></div>
-          <div class="xp-bar"><i id="acc-xp-bar"></i></div>
-          <small id="acc-next" class="level-next"></small>
-        </div>
-        <button type="button" id="acc-ranking" class="btn primary"></button>
-        <button type="button" id="acc-edit" class="btn ghost"></button>
-        <button type="button" id="acc-signout" class="btn ghost"></button>
-        <button type="button" id="acc-delete" class="link-btn danger"></button>
-      </div>
+      <div class="acc-view" data-view="me" hidden></div>
 
       <p id="acc-error" class="acc-error" role="alert"></p>
       <a id="acc-privacy" class="acc-privacy" href="confidentialite.html"></a>

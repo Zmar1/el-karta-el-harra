@@ -1,7 +1,10 @@
 /**
- * Interface des comptes et des classements (phase 2) :
- *  - rangée « 🏆 الترتيب · 👤 حسابي » de l'accueil ;
- *  - fenêtre du compte : e-mail + code à 6 chiffres (ou Google), puis pseudo / avatar / ولاية, XP et niveau ;
+ * Interface des comptes et des classements :
+ *  - bouton « 👤 » de l'accueil (avatar du joueur, pastille rouge = notifications) → menu « 👤 حسابي » ;
+ *  - menu « 👤 حسابي » : carte du joueur (avatar, ولاية, niveau, XP), notifications (js/friends.js),
+ *    accès à « 👥 صحابي » et « 🏆 الترتيب », réglages du compte (modifier, se déconnecter, supprimer) ;
+ *  - fenêtre du compte : seulement pour se connecter (e-mail + code à 6 chiffres, ou Google) et choisir
+ *    pseudo / avatar / ولاية ;
  *  - écran « 🏆 الترتيب » : défi du jour, semaine, ولايات ;
  *  - fin de partie (solo, défi du jour) : XP gagnée et rang, ou invitation à entrer au classement.
  * La logique (connexion, envoi des parties, file d'attente hors ligne) est dans js/account.js.
@@ -13,16 +16,11 @@ const Social = (() => {
   const RESEND_DELAY = 60;            // secondes avant de pouvoir redemander un code
   const PENDING_TTL = 60 * 60 * 1000; // un code reçu par e-mail reste valable 1 h
   const LATE_PLAY = 15 * 60 * 1000;   // une partie finie avant de se connecter compte encore 15 min
+  const P = L.profile;
 
   const el = {
-    row: $('#social-row'),
     homeAvatar: $('#home-avatar'),
-    rankingLabel: $('#ranking-label'),
-    rankingBtn: $('#ranking-btn'),
-    accountBtn: $('#account-btn'),
-    accountAvatar: $('#account-avatar'),
-    accountLabel: $('#account-label'),
-    accountLevel: $('#account-level'),
+    homeAvatarIco: $('#home-avatar-ico'),
     sheet: $('#account'),
     close: $('#acc-close'),
     title: $('#acc-title'),
@@ -55,7 +53,6 @@ const Social = (() => {
     xp: $('#acc-xp'),
     xpBar: $('#acc-xp-bar'),
     next: $('#acc-next'),
-    toRanking: $('#acc-ranking'),
     edit: $('#acc-edit'),
     signout: $('#acc-signout'),
     del: $('#acc-delete'),
@@ -70,6 +67,22 @@ const Social = (() => {
     endScreen: $('#screen-end'),
     endRank: $('#end-rank'),
     endSocial: $('#end-social'),
+    // Menu « 👤 حسابي »
+    profile: $('#screen-profile'),
+    pfBack: $('#profile-back'),
+    pfGuest: $('#pf-guest'),
+    pfGuestTitle: $('#pf-guest-title'),
+    pfGuestLead: $('#pf-guest-lead'),
+    pfSignin: $('#pf-signin'),
+    pfMe: $('#pf-me'),
+    pfFriends: $('#pf-friends'),
+    pfFriendsLabel: $('#pf-friends-label'),
+    pfFriendsSub: $('#pf-friends-sub'),
+    pfRanking: $('#pf-ranking'),
+    pfRankingLabel: $('#pf-ranking-label'),
+    pfRankingSub: $('#pf-ranking-sub'),
+    pfActions: $('#pf-actions'),
+    pfPrivacy: $('#pf-privacy'),
   };
 
   let pendingEmail = '';
@@ -98,20 +111,38 @@ const Social = (() => {
     el.error.textContent = L.account.errors[Account.errorKey(e)] || L.account.errors.generic;
   }
 
-  /* ---------- Accueil ---------- */
+  /* ---------- Accueil : bouton « 👤 » (en haut) ---------- */
   function renderHome() {
     const st = Account.state();
-    el.row.hidden = !st.enabled;
+    el.homeAvatar.hidden = !st.enabled;
     if (!st.enabled) return;
     const p = st.profile;
-    // Connecté avec un profil : son avatar en haut à droite (ouvre « حسابي »)
-    el.homeAvatar.hidden = !p;
-    el.homeAvatar.textContent = p ? p.avatar : '';
-    el.homeAvatar.setAttribute('aria-label', p ? `${L.account.btn} · ${p.pseudo}` : L.account.btn);
-    el.rankingLabel.textContent = L.ranking.btn;
-    el.accountAvatar.textContent = p ? p.avatar : '👤';
-    el.accountLabel.textContent = p ? p.pseudo : st.signedIn ? L.account.btnFinish : L.account.btn;
-    el.accountLevel.textContent = p ? `${st.level.icon} ${st.level.name}` : '';
+    el.homeAvatarIco.textContent = p ? p.avatar : '👤';
+    el.homeAvatar.classList.toggle('guest', !p);
+    el.homeAvatar.setAttribute('aria-label', p ? `${P.title} · ${p.pseudo}` : P.title);
+    if (el.profile.classList.contains('active')) renderProfile();
+  }
+
+  /* ---------- Menu « 👤 حسابي » ---------- */
+  function renderProfile() {
+    const st = Account.state();
+    const p = st.profile;
+    el.pfGuest.hidden = !!p;
+    el.pfMe.hidden = !p;
+    el.pfActions.hidden = !st.signedIn;
+    el.edit.hidden = !p;
+    if (p) renderMe();
+    el.pfGuestLead.textContent = st.signedIn ? P.finishLead : P.guestLead;
+    el.pfSignin.textContent = st.signedIn ? P.finish : P.signin;
+    const friends = typeof Friends !== 'undefined' ? Friends.accepted().length : 0;
+    el.pfFriendsSub.textContent = P.friendsSub(friends);
+  }
+
+  function openProfile() {
+    if (!Account.enabled) return;
+    renderProfile();
+    Core.showScreen('screen-profile');
+    if (typeof Friends !== 'undefined') Friends.onProfileOpen(); // notifications à jour, nouvelles vues
   }
 
   /* ---------- Fenêtre du compte ---------- */
@@ -143,9 +174,24 @@ const Social = (() => {
 
   function openAccount(view = null) {
     if (!Account.enabled) return;
-    showView(view || currentView());
+    const v = view || currentView();
+    // Déjà connecté avec un profil : tout est dans le menu « 👤 حسابي »
+    if (v === 'me') {
+      if (!el.sheet.hidden) closeAccount();
+      openProfile();
+      return;
+    }
+    showView(v);
     el.sheet.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => el.sheet.classList.add('open')));
+  }
+
+  // Connexion terminée (profil prêt) : la fenêtre se ferme, l'écran en cours se met à jour
+  function signedInDone(pseudo) {
+    closeAccount();
+    Core.toast(L.account.welcome(pseudo));
+    renderHome();
+    afterSignIn();
   }
 
   function closeAccount() {
@@ -276,9 +322,7 @@ const Social = (() => {
       const st = await Account.verifyCode(pendingEmail, code);
       setPending('');
       if (st.profile) {
-        Core.toast(L.account.welcome(st.profile.pseudo));
-        showView('me');
-        afterSignIn();
+        signedInDone(st.profile.pseudo);
       } else {
         showView('profile');
         el.pseudo.focus();
@@ -329,9 +373,12 @@ const Social = (() => {
     busy(el.save, true);
     try {
       const p = await Account.saveProfile({ pseudo, avatar, governorate: el.gov.value });
-      Core.toast(first ? L.account.welcome(p.pseudo) : L.account.saved);
-      showView('me');
-      afterSignIn();
+      if (first) signedInDone(p.pseudo);
+      else {
+        closeAccount();
+        Core.toast(L.account.saved);
+        renderHome();
+      }
     } catch (err) {
       showError(err);
     } finally {
@@ -339,15 +386,12 @@ const Social = (() => {
     }
   });
 
-  el.toRanking.addEventListener('click', () => {
-    closeAccount();
-    openRanking();
-  });
-  el.edit.addEventListener('click', () => showView('profile'));
+  el.edit.addEventListener('click', () => openAccount('profile'));
   el.signout.addEventListener('click', async () => {
     await Account.signOut();
     Core.toast(L.account.signedOut);
     closeAccount();
+    renderHome();
   });
   el.del.addEventListener('click', async () => {
     const sure = await Core.ask({
@@ -360,6 +404,7 @@ const Social = (() => {
       await Account.deleteAccount();
       Core.toast(L.account.deleted);
       closeAccount();
+      renderHome();
     } catch (err) {
       showError(err);
     } finally {
@@ -372,13 +417,22 @@ const Social = (() => {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !el.sheet.hidden) closeAccount();
   });
-  el.accountBtn.addEventListener('click', () => {
+  el.homeAvatar.addEventListener('click', () => {
+    Sound.play('pick');
+    openProfile();
+  });
+  el.pfBack.addEventListener('click', () => App.home());
+  el.pfSignin.addEventListener('click', () => {
     Sound.play('pick');
     openAccount();
   });
-  el.homeAvatar.addEventListener('click', () => {
+  el.pfFriends.addEventListener('click', () => {
     Sound.play('pick');
-    openAccount('me');
+    if (typeof Friends !== 'undefined') Friends.open();
+  });
+  el.pfRanking.addEventListener('click', () => {
+    Sound.play('pick');
+    openRanking('daily');
   });
 
   /* ---------- Écran « 🏆 الترتيب » ---------- */
@@ -480,10 +534,6 @@ const Social = (() => {
     else Core.showScreen(back);
   });
   el.join.addEventListener('click', () => openAccount());
-  el.rankingBtn.addEventListener('click', () => {
-    Sound.play('pick');
-    openRanking('daily');
-  });
 
   /* ---------- Fin de partie ---------- */
   function clearEnd() {
@@ -557,13 +607,18 @@ const Social = (() => {
     el.avatarLabel.textContent = L.account.avatar;
     el.govLabel.textContent = L.account.governorate;
     el.save.textContent = L.account.save;
-    el.toRanking.textContent = L.account.ranking;
     el.edit.textContent = L.account.edit;
     el.signout.textContent = L.account.signout;
     el.del.textContent = L.account.delete;
     el.rTitle.textContent = L.ranking.title;
     el.back.textContent = L.ranking.back;
     el.tabs.forEach((b) => { $('b', b).textContent = L.ranking.tabs[b.dataset.tab]; });
+    el.pfBack.textContent = P.back;
+    el.pfGuestTitle.textContent = P.guestTitle;
+    el.pfFriendsLabel.textContent = P.friends;
+    el.pfRankingLabel.textContent = P.ranking;
+    el.pfRankingSub.textContent = P.rankingSub;
+    el.pfPrivacy.textContent = P.privacy;
 
     const pending = store.get('pendingEmail', null);
     if (pending && pending.email && Date.now() - pending.at < PENDING_TTL) {
@@ -575,14 +630,11 @@ const Social = (() => {
       renderHome();
       if (el.sheet.hidden) return;
       const v = (visibleView() || {}).view;
-      if (v === 'me') {
-        if (st.profile) renderMe();
-        else showView(currentView());
-      } else if ((v === 'signin' || v === 'code') && st.signedIn && !verifying) {
+      if ((v === 'signin' || v === 'code') && st.signedIn && !verifying) {
         // Connecté en cliquant sur le lien de l'e-mail (souvent dans un autre onglet) : on passe à la suite
         setPending('');
-        showView(currentView());
-        if (st.profile) afterSignIn();
+        if (st.profile) signedInDone(st.profile.pseudo);
+        else showView('profile');
       }
     });
     renderHome();
@@ -611,7 +663,9 @@ const Social = (() => {
     }
   }
 
-  return { init, renderHome, openAccount, openRanking, afterGame, clearEnd, syncDaily };
+  return {
+    init, renderHome, openAccount, openProfile, renderProfile, openRanking, afterGame, clearEnd, syncDaily,
+  };
 })();
 
 

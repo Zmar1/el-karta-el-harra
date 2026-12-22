@@ -1152,7 +1152,7 @@ const Online = (() => {
   }
 
   /* ---------- Branchements ---------- */
-  el.entry.hidden = !Realtime.enabled;
+  $('#home-online').hidden = !Realtime.enabled; // rubrique « 🌐 أونلاين » de l'accueil (titre + bandeau)
   $('#online-entry-title').textContent = T.title;
   $('#online-entry-sub').textContent = T.entry;
   $('#on-menu-title').textContent = T.menuTitle;

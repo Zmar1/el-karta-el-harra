@@ -567,6 +567,7 @@ const App = (() => {
     'screen-kelma': '#kelma-quit',
     'screen-online': '#online-quit',
     'screen-friends': '#friends-back',
+    'screen-profile': '#profile-back',
   };
   const accountSheet = $('#account');
   const isShown = (node) => !!node && !node.hidden;
@@ -635,6 +636,10 @@ const App = (() => {
   }
 
   /* ---------- Initialisation ---------- */
+  // Rubriques de l'accueil : avec internet (أونلاين) / sur le téléphone, même sans internet
+  $('#home-online-label').textContent = L.home.online;
+  $('#home-offline-label').textContent = L.home.offline;
+  $('#home-topics-label').textContent = L.home.topics;
   el.timerSelect.value = String(savedTimer());
   renderTopics();
   renderDaily();

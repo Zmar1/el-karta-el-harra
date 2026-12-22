@@ -1,8 +1,9 @@
 /**
  * 👥 Amis & invitations directes au jeu en ligne (sans lien ni code).
  *
- *  - Menu à part « 👥 صحابي » (bouton de l'accueil, avec pastille) :
- *      🎮 invitations à jouer reçues · 📩 demandes d'amis reçues · 🔔 nouvelles (« X a accepté »)
+ *  - Menu « 👤 حسابي » (bouton 👤 de l'accueil, pastille rouge + bande « 🔔 … » sous le titre) : les
+ *    NOTIFICATIONS — 🎮 invitations à jouer · 📩 demandes d'amis reçues · 🔔 nouvelles (« X a accepté ») ;
+ *  - écran « 👥 صحابي » (depuis « حسابي ») :
  *      ➕ recherche dès 2 lettres → on choisit son ami dans la liste
  *      👥 mes amis : « 🎮 العب » = salle en ligne créée + invitation envoyée · demandes envoyées
  *  - Dans une salle en ligne : « 📨 ادعيه » pour les amis absents, « ➕ » pour devenir ami avec un joueur.
@@ -26,12 +27,11 @@ const Friends = (() => {
   const el = {
     screen: $('#screen-friends'),
     back: $('#friends-back'),
-    btn: $('#friends-btn'),
-    btnLabel: $('#friends-label'),
-    badge: $('#friends-badge'),
+    homeBadge: $('#profile-badge'),
+    notice: $('#home-notice'),
     title: $('#fr-title'),
     lead: $('#fr-lead'),
-    notifs: $('#fr-notifs'),
+    notifs: $('#pf-notifs'),
     addLabel: $('#fr-add-label'),
     form: $('#fr-form'),
     input: $('#fr-pseudo'),
@@ -539,6 +539,7 @@ const Friends = (() => {
   function render() {
     renderBadge();
     if (typeof Online !== 'undefined') Online.friendsChanged();
+    if (typeof Social !== 'undefined' && $('#screen-profile').classList.contains('active')) Social.renderProfile();
     if (!ready()) {
       el.notifs.replaceChildren();
       el.lists.replaceChildren();
@@ -594,19 +595,22 @@ const Friends = (() => {
     el.lists.replaceChildren(...parts);
   }
 
-  // Pastille du bouton « 👥 صحابي » de l'accueil : invitations + demandes reçues + nouvelles pas vues
+  // Ce qui attend : pastille du bouton 👤 de l'accueil + bande « 🔔 … » sous le titre (→ menu « 👤 حسابي »)
   function renderBadge() {
-    el.btn.hidden = !enabled();
-    // 3 boutons sur la rangée de l'accueil (🏆 · 👥 · 👤) : disposition compacte
-    if (el.btn.parentElement) el.btn.parentElement.classList.toggle('three', !el.btn.hidden);
-    const n = ready() ? requests + invites.length + unseenNews() : 0;
-    el.badge.textContent = n > 9 ? '9+' : String(n);
-    el.badge.hidden = n === 0;
-    el.btn.classList.toggle('alert', n > 0);
-    el.btn.setAttribute('aria-label', n ? `${T.btn} (${n})` : T.btn);
+    const P = L.profile;
+    const nInv = ready() ? invites.length : 0;
+    const nReq = ready() ? requests : 0;
+    const nNews = ready() ? unseenNews() : 0;
+    const n = nInv + nReq + nNews;
+    el.homeBadge.textContent = n > 9 ? '9+' : String(n);
+    el.homeBadge.hidden = n === 0;
+    const parts = [nInv && P.nInvites(nInv), nReq && P.nRequests(nReq), nNews && P.nNews(nNews)].filter(Boolean);
+    el.notice.textContent = parts.length ? P.notice(parts) : '';
+    el.notice.hidden = !parts.length;
+    el.notice.classList.toggle('invite', nInv > 0);
   }
 
-  /* ---------- Menu « 👥 صحابي » ---------- */
+  /* ---------- Écran « 👥 صحابي » ---------- */
   function open() {
     if (!enabled()) return;
     if (!ready()) {
@@ -619,7 +623,14 @@ const Friends = (() => {
     clearResults();
     render();
     Core.showScreen('screen-friends');
-    store.set(seenKey(), Date.now()); // nouvelles vues : la pastille s'efface (elles restent en vert cette fois-ci)
+    refresh();
+  }
+
+  // Menu « 👤 حسابي » ouvert : notifications à jour ; les nouvelles sont vues (encore en vert cette fois-ci)
+  function onProfileOpen() {
+    if (!ready()) return;
+    render();
+    store.set(seenKey(), Date.now());
     renderBadge();
     refresh();
     checkInbox();
@@ -629,18 +640,17 @@ const Friends = (() => {
   function init() {
     el.title.textContent = T.title;
     el.lead.textContent = T.lead;
-    el.btnLabel.textContent = T.btn;
     el.back.textContent = T.back;
     el.addLabel.textContent = T.addLabel;
     el.input.placeholder = T.addPh;
     el.add.textContent = T.add;
     el.bGo.textContent = T.join;
     el.bNo.textContent = T.later;
-    el.btn.addEventListener('click', () => {
+    el.notice.addEventListener('click', () => {
       Sound.play('pick');
-      open();
+      Social.openProfile();
     });
-    el.back.addEventListener('click', () => App.home());
+    el.back.addEventListener('click', () => Social.openProfile());
     el.form.addEventListener('submit', (e) => {
       e.preventDefault();
       submit();
@@ -695,6 +705,7 @@ const Friends = (() => {
   return {
     init,
     open,
+    onProfileOpen,
     refresh,
     ready,
     invite,
