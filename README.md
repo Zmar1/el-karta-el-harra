@@ -337,7 +337,7 @@ tools/test-amthal.js     → banc d'essai de la correction des proverbes « كم
 tools/check-live.js      → diagnostic en direct de la base configurée (lecture seule)
 sw.js                    → service worker (jeu jouable hors ligne, toujours à jour en ligne)
 manifest.webmanifest     → installation « Ajouter à l'écran d'accueil »
-icon.svg                 → icône (carte « حارّة » : felfel rouge, étoiles du drapeau, flammes, fond bleu)
+icon.svg                 → icône du site (GÉNÉRÉE par tools/make-icons.js : ne pas modifier à la main)
 publier.bat              → publication sur GitHub Pages (branche main) ; sur une autre branche : simple sauvegarde
 confidentialite.html     → politique de confidentialité (obligatoire sur le Play Store)
 package.json             → outils de l'application Android (Capacitor) : npm install, npm run android…
@@ -345,7 +345,11 @@ capacitor.config.json    → identifiant (tn.kartaharra.app) et nom de l'applica
 android/                 → projet Android (généré par Capacitor, à ouvrir dans Android Studio)
 assets/                  → images sources de l'icône et de l'écran de démarrage de l'application
 tools/build-www.js       → copie le jeu (sans l'admin ni les outils) dans www/ pour l'application
-tools/make-icons.js      → fabrique toutes les icônes Android à partir de icon.svg
+tools/logo.js            → 🌶️ LE logo (source unique) : carte blanche penchée + piment rouge + trèfles ♣, carte dorée
+                           derrière, fond bleu Sidi Bou Saïd avec étoile tunisienne à 8 branches
+tools/make-icons.js      → fabrique toutes les icônes à partir du logo : site (icon.svg, PNG, maskable, apple-touch),
+                           Android (adaptatif + monochrome Android 13+), iOS, écran de démarrage, store/logo-preview.png
+tools/make-store-assets.js → icône Google Play 512, icône App Store 1024 (opaque), bandeau Google Play 1024×500
 ```
 
 ## 🗄️ Base de données (Supabase) — ajouter des questions sans toucher au code
@@ -539,7 +543,8 @@ plus aucune fenêtre du navigateur : « تحبّ تخرج؟ » est une fenêtre 
 3. Sur le téléphone : **Paramètres → À propos → appuie 7 fois sur « Numéro de build »**, puis **Options pour les
    développeurs → Débogage USB**. Branche-le en USB, choisis-le en haut d'Android Studio et clique sur ▶️ **Run**.
 
-Après chaque modification du jeu : `npm run android`, puis ▶️ dans Android Studio. Icône changée : `node tools/make-icons.js`.
+Après chaque modification du jeu : `npm run android`, puis ▶️ dans Android Studio. Logo changé (`tools/logo.js`) :
+`npm run icons` (toutes les icônes + images des stores ; aperçu dans `store/logo-preview.png`).
 
 ### Publier sur le Play Store
 👉 **Guide complet pas à pas (Play Store puis App Store, textes de la fiche prêts à copier) : [PUBLIER-STORES.md](PUBLIER-STORES.md)**

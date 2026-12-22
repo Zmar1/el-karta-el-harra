@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Images demandées par les stores, fabriquées à partir de icon.svg (dossier store/, non publié sur le site) :
- *   store/play-icon-512.png          icône de la fiche Google Play (512 × 512, PNG 32 bits)
+ * Images demandées par les stores, fabriquées à partir du logo (tools/logo.js) — dossier store/, non publié :
+ *   store/play-icon-512.png          icône de la fiche Google Play (512 × 512, PNG 32 bits, carré plein :
+ *                                    Google arrondit lui-même)
  *   store/play-feature-1024x500.png  « image de présentation » Google Play (1024 × 500)
- *   store/appstore-icon-1024.png     icône App Store (1024 × 1024, SANS transparence : sinon Apple refuse)
+ *   store/appstore-icon-1024.png     icône App Store (1024 × 1024, SANS transparence ni coins arrondis : sinon Apple refuse)
  * Les captures d'écran se font sur le téléphone / l'émulateur / le simulateur (voir PUBLIER-STORES.md).
  *
  *   node tools/make-store-assets.js
@@ -13,10 +14,10 @@
 const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
+const Logo = require('./logo');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'store');
-const svg = fs.readFileSync(path.join(ROOT, 'icon.svg'));
 
 // Bandeau 1024 × 500 : bleu Sidi Bou Saïd, cartes à jouer en éventail, icône au centre (pas de texte :
 // Google affiche déjà le nom de l'application à côté, et le bandeau reste lisible dans toutes les langues)
@@ -48,11 +49,14 @@ const banner = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500
 
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
-  await sharp(svg, { density: 600 }).resize(512, 512).png().toFile(path.join(OUT, 'play-icon-512.png'));
-  await sharp(svg, { density: 600 }).resize(1024, 1024).flatten({ background: '#FFFFFF' }).removeAlpha().png()
+  const L = await Logo.build();
+  const icon = Buffer.from(L.icon);
+  await sharp(icon, { density: 300 }).resize(512, 512).png().toFile(path.join(OUT, 'play-icon-512.png'));
+  await sharp(icon, { density: 300 }).resize(1024, 1024).flatten({ background: '#0E5AA7' }).removeAlpha().png()
     .toFile(path.join(OUT, 'appstore-icon-1024.png'));
-  const logo = await sharp(svg, { density: 600 }).resize(300, 300).png().toBuffer();
-  const flat = await sharp(Buffer.from(banner)).composite([{ input: logo, top: 90, left: 362 }]).png().toBuffer();
+  // Bandeau : le dessin seul (cartes + piment), sans le carré de l'icône
+  const logo = await sharp(Buffer.from(L.mark), { density: 300 }).resize(460, 460).png().toBuffer();
+  const flat = await sharp(Buffer.from(banner)).composite([{ input: logo, top: 20, left: 282 }]).png().toBuffer();
   // Google Play : bandeau en JPEG ou PNG 24 bits (sans transparence)
   await sharp(flat).flatten({ background: '#0E5AA7' }).removeAlpha().png()
     .toFile(path.join(OUT, 'play-feature-1024x500.png'));

@@ -13,6 +13,7 @@
     "ios": "node tools/build-www.js && npx cap sync ios",
     "ios:open": "npx cap open ios",
     "store:assets": "node tools/make-store-assets.js",
+    "icons": "node tools/make-icons.js && node tools/make-store-assets.js",
     "check": "node tools/check-catalog.js",
     "test:amthal": "node tools/test-amthal.js",
     "check:live": "node tools/check-live.js",
