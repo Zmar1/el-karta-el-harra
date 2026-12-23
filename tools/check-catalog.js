@@ -220,7 +220,8 @@ async function main() {
     for (let i = 0; i < 40; i++) if (Core.draw(t, 10, ${opts}).some((q) => q.id === 'tunisie-97')) n++; return n; })()`);
   assert.strictEqual(live.run("Core.isNew(Core.questionById('tunisie-97'))"), true, 'publiée hier = nouveauté');
   assert.strictEqual(live.run("Core.isNew(Core.questionById('tunisie-1'))"), false, 'question d\'origine ≠ nouveauté');
-  assert.strictEqual(live.run("L.category(Core.questionById('tunisie-97'), true)"), '🇹🇳 تونس · ✨ جديد');
+  // (le badge « ✨ جديد » sur la carte a été retiré : la nouveauté est seulement tirée en premier)
+  assert.strictEqual(live.run("L.category(Core.questionById('tunisie-97'), true)"), '🇹🇳 تونس');
   assert.strictEqual(draws("TOPICS.find((t) => t.id === 'tunisie')"), 40, 'thème تونس : la nouveauté sort à chaque partie');
   assert.strictEqual(draws('TOPICS.find((t) => t.mix)'), 40, 'خلطة : la nouveauté sort à chaque partie');
   assert.strictEqual(draws("TOPICS.find((t) => t.id === 'tunisie')", '{ typed: true }'), 40, 'niveau صعيب aussi');

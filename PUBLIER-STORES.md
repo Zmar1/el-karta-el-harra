@@ -39,11 +39,11 @@
 | Tâche | Réponse |
 |---|---|
 | Règles de confidentialité | `https://zmar1.github.io/el-karta-el-harra/confidentialite.html` |
-| Accès à l'application | **Toutes les fonctionnalités sont accessibles sans restriction** (le compte est facultatif) |
+| Accès à l'application | **Certaines fonctionnalités sont limitées** → *Ajouter des instructions* : nom « Compte facultatif », identifiant/mot de passe : laisser vide, autres infos : `No account needed to play. Online play (🌐), friends (👥) and leaderboards need a free sign-in: tap 👤, enter ANY e-mail address you own and type the code received (sign-up is open).` |
 | Annonces | **Non**, pas de publicité |
-| Classification du contenu | Catégorie **Jeu** → questionnaire : pas de violence, pas de sexe, pas de jeux d'argent, pas de drogue ; les joueurs **peuvent** voir le pseudo des autres (classements) mais **pas** échanger de messages → tout public. Pseudos filtrés (mots grossiers refusés, `maj/42`) + bannissement depuis l'admin |
+| Classification du contenu | Catégorie **Jeu** → questionnaire : pas de violence, pas de sexe, pas de jeux d'argent, pas de drogue ; **interaction entre utilisateurs : Oui** (jeu en ligne 🌐, amis 👥, pseudos dans les classements) mais **pas de chat / messages libres**, pas de partage de position, pas d'achats → tout public. Pseudos filtrés (mots grossiers refusés, `maj/42`), avatars = emojis imposés, bannissement depuis l'admin |
 | Public cible | **13 ans et plus** (évite le programme « Familles ») · l'appli n'est pas destinée aux enfants |
-| Sécurité des données | Collecte : **Adresse e-mail** (gestion du compte) + **Autres contenus générés par l'utilisateur** et **Activité dans l'application** (pseudo, scores). Non partagées · chiffrées en transit · **suppression possible** · collecte **facultative**. Le rappel 🔔 est une notification **locale** : aucune donnée envoyée, rien à déclarer |
+| Sécurité des données | Collecte : **Infos personnelles → Adresse e-mail** (gestion du compte), **Nom** (le pseudo) et **ID utilisateur** + **Activité dans l'application → Autres contenus générés par l'utilisateur** (réponse signalée 📮) et **Autres actions** (scores, liste d'amis). Toutes : non partagées · chiffrées en transit · **suppression possible** · collecte **facultative** · finalité **Fonctionnement de l'appli** / **Gestion du compte**. Le rappel 🔔 est une notification **locale** : aucune donnée envoyée, rien à déclarer |
 | Suppression du compte | Lien : la page de confidentialité (section 5) — et c'est possible dans l'appli (👤 حسابي → 🗑️) |
 | Applis gouvernementales / financières / santé | Non |
 | Catégorie | **Jeux → Quiz** · e-mail de contact : marwen1.zarrouki@gmail.com |
@@ -202,6 +202,8 @@ Puis remplis :
 4. App Store Connect → ta version → **Build** : sélectionne celui envoyé.
 5. **Informations pour l'examen** : tes coordonnées + note pour le testeur Apple, par ex. :
    > No login is required: all games work without an account (the account is optional, sign-in by e-mail code).
+   > Online play, friends and leaderboards need a free sign-in: tap 👤, enter any e-mail address and the code
+   > received (sign-up is open, so you can use your own address). There is no free text chat between players.
    > The app is a Tunisian-dialect (Arabic) quiz game with offline content, native sharing and local multiplayer modes.
    > Notifications are optional: a daily-challenge reminder (local notification, no server) is offered only after
    > the first daily challenge is completed. Nicknames shown in leaderboards are filtered and can be banned by the admin.

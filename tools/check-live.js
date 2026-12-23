@@ -169,7 +169,7 @@ async function main() {
   const fresh = catalog.questions.filter((q) => game.run(`Core.isNew(Core.questionById(${JSON.stringify(q.id)}) || {})`));
   if (fresh.length) {
     console.log(`✨ ${fresh.length} nouveauté(s) : elles sortent en premier chez chaque joueur qui ne les a pas encore vues `
-      + '(pendant 30 jours après leur publication), avec le badge « ✨ جديد » sur la carte.');
+      + '(pendant 30 jours après leur publication).');
   }
 
   /* ---------- 6. Défi du jour ---------- */
