@@ -10,7 +10,8 @@
  *  - À la fin : tableau des manches + total ; l'équipe qui a le plus de points sur les 3 manches gagne.
  *    Égalité : ⚡ manche en or (30 s par équipe), répétable, ou égalité acceptée.
  *  - 🎭 Gage : l'équipe perdante (les deux si égalité acceptée) choisit parmi 3 gages tirés au hasard
- *    (1 chant, 1 mouvement, 1 imitation / défi — liste dans L.kelma.gages), « 🔄 » pour en tirer d'autres.
+ *    (1 chant, 1 mouvement, 1 imitation / défi), « 🔄 » pour en tirer d'autres. Liste gérée dans la page admin
+ *    (onglet « 🎭 Gages », table kelma_gages) ; sans base / hors ligne : dernière liste reçue ou L.kelma.gages.
  *  - Les mots récemment joués sont évités d'une partie à l'autre ; un mot trouvé ne revient pas dans la partie.
  */
 const Kelma = (() => {
@@ -186,6 +187,7 @@ const Kelma = (() => {
   function open() {
     stop();
     renderSetup();
+    refreshGages(); // 🎭 gages à jour pour la fin de partie
     Core.showScreen('screen-kelma');
     show(el.setup);
   }
@@ -479,13 +481,47 @@ const Kelma = (() => {
   // 3 propositions : 1 chant 🎤, 1 mouvement 💃, 1 imitation / défi 🎭 (pas celles des dernières parties)
   const GAGE_KINDS = ['sing', 'move', 'act'];
   const GAGE_RECENT = 18;
+  const GAGES_KEY = 'kelma.gagesRemote';
+  let gagesLoading = null;
+
+  // Gages gérés dans la page admin (onglet « 🎭 Gages », supabase/maj/53-kelma-gages.sql) : dernière liste reçue,
+  // sinon (jamais reçue, SQL pas exécuté, aucun gage actif) la liste intégrée L.kelma.gages
+  function gagePool() {
+    const cached = store.get(GAGES_KEY, null);
+    if (cached && Array.isArray(cached.list)) {
+      const pool = { sing: [], move: [], act: [] };
+      cached.list.forEach((g) => { if (g && pool[g.kind] && typeof g.text === 'string') pool[g.kind].push(g.text); });
+      if (GAGE_KINDS.some((k) => pool[k].length)) return pool;
+    }
+    return T.gages;
+  }
+
+  // À l'ouverture de « كلمة السرّ » (avec Internet) : la liste à jour, en arrière-plan
+  function refreshGages() {
+    const api = typeof Data !== 'undefined' ? Data.api : null;
+    if (!api || gagesLoading || typeof fetch !== 'function') return;
+    const headers = { apikey: api.key };
+    if (api.key.startsWith('eyJ')) headers.Authorization = `Bearer ${api.key}`;
+    gagesLoading = fetch(`${api.base}/rest/v1/kelma_gages?select=kind,text&active=is.true&order=sort.asc,id.asc`, { headers })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((rows) => {
+        if (!Array.isArray(rows)) return; // table absente : on garde ce qu'on a
+        const list = rows
+          .filter((g) => g && GAGE_KINDS.includes(g.kind) && typeof g.text === 'string' && g.text.trim())
+          .map((g) => ({ kind: g.kind, text: g.text.replace(/\s+/g, ' ').trim().slice(0, 160) }));
+        store.set(GAGES_KEY, { at: Date.now(), list });
+      })
+      .catch(() => { /* hors ligne : dernière liste reçue */ })
+      .finally(() => { gagesLoading = null; });
+  }
 
   function drawGages() {
+    const pool = gagePool();
     const recent = new Set(store.get('kelma.gagesRecent', []));
     const picks = GAGE_KINDS.map((k) => {
-      const list = T.gages[k] || [];
+      const list = pool[k] || [];
       const fresh = list.filter((g) => !recent.has(g));
-      return Core.pickRandom(fresh.length ? fresh : list);
+      return list.length ? Core.pickRandom(fresh.length ? fresh : list) : null;
     }).filter(Boolean);
     store.set('kelma.gagesRecent', [...store.get('kelma.gagesRecent', []).filter((g) => !picks.includes(g)), ...picks]
       .slice(-GAGE_RECENT));

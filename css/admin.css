@@ -361,6 +361,11 @@ details[open] summary { margin-bottom: 10px; }
 .kword-x:hover { color: var(--ko); background: #FEE2E2; }
 .kadd { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
 .kadd textarea { flex: 1 1 260px; width: auto; }
+/* 🎭 Gages des perdants (« كلمة السرّ ») */
+.gage-list { display: flex; flex-direction: column; gap: 6px; }
+.gage-row { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.gage-row.off { opacity: 0.6; border-style: dashed; }
+.gtext { flex: 1; min-width: 0; font-size: 1rem; line-height: 1.5; }
 
 /* ---------- Fenêtres (éditeurs) ---------- */
 .dialog {

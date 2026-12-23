@@ -150,6 +150,16 @@ async function main() {
     warn(`Classements : réponse inattendue (HTTP ${week.status}) ${short(week.text, 120)}`);
   }
 
+  /* ---------- 4 bis b. 🎭 Gages des perdants de « كلمة السرّ » (maj/53) ---------- */
+  const gagesRes = await call(`${base}/rest/v1/kelma_gages?select=kind&active=is.true`, { headers: headers(key) });
+  if (gagesRes.ok && Array.isArray(gagesRes.json)) {
+    const by = (k) => gagesRes.json.filter((g) => g.kind === k).length;
+    if (gagesRes.json.length) ok(`Gages « كلمة السرّ » : ${by('sing')} 🎤 · ${by('move')} 💃 · ${by('act')} 🎭 (page admin → 🎭 Gages)`);
+    else warn('Gages « كلمة السرّ » : aucun gage actif → le jeu utilise sa liste intégrée');
+  } else {
+    warn('Gages « كلمة السرّ » pas encore dans la base (le jeu utilise sa liste intégrée) : exécute supabase/maj/53-kelma-gages.sql');
+  }
+
   /* ---------- 4 ter. Réglages de connexion (publics) ---------- */
   const auth = await call(`${base}/auth/v1/settings`, { headers: headers(key) });
   if (auth.ok && auth.json && auth.json.external) {

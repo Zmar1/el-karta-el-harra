@@ -23,6 +23,7 @@
       <button type="button" data-tab="reports">📮 Signalements <span id="reports-badge" class="badge" hidden></span></button>
       <button type="button" data-tab="topics">🎨 Thèmes</button>
       <button type="button" data-tab="kelma">🔐 Mots</button>
+      <button type="button" data-tab="gages">🎭 Gages</button>
       <button type="button" data-tab="players">👥 Joueurs <span id="players-badge" class="badge" hidden></span></button>
     </nav>
     <div id="me" class="me" hidden>
@@ -182,6 +183,20 @@
       </form>
       <p id="k-summary" class="summary"></p>
       <div id="k-list" class="list"></div>
+    </section>
+
+    <!-- ================= 🎭 Gages des perdants de « كلمة السرّ » (supabase/maj/53-kelma-gages.sql) ================= -->
+    <section id="view-gages" class="view" hidden>
+      <p class="muted">Gages proposés à l'équipe perdante à la fin d'une partie de <b>🔐 كلمة السرّ</b> : le jeu tire
+        <b>1 gage de chaque type</b> (🎤 chant, 💃 mouvement, 🎭 imitation / défi) et les joueurs en choisissent un.
+        Les changements arrivent dans le jeu à la prochaine ouverture de « كلمة السرّ » (avec Internet), <b>sans
+        redéployer</b>. Un gage <b>masqué</b> n'est plus proposé. S'il n'y a aucun gage actif, le jeu utilise sa liste intégrée.</p>
+      <div class="toolbar">
+        <input id="g-search" type="search" dir="auto" aria-label="Rechercher un gage" placeholder="🔎 Rechercher un gage…">
+        <button type="button" id="g-reload" class="btn">🔄 Actualiser</button>
+      </div>
+      <p id="g-summary" class="summary"></p>
+      <div id="g-list" class="list"></div>
     </section>
 
     <!-- ================= Joueurs (modération) ================= -->

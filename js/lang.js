@@ -107,7 +107,7 @@ const L = {
     fix: '✏️ غلطتو في الضغط؟ اضغطو على كلمة باش تصلّحوها',
     noWords: 'ما طلعت حتّى كلمة',
     roundName: (i) => `الجولة ${i}`,
-    roundWin: (label, team, a, b) => `🏅 ${label} ��ـ «${team}» (${a} – ${b})`,
+    roundWin: (label, team, a, b) => `🏅 ${label} لـ «${team}» (${a} – ${b})`,
     roundTie: (label, a) => `🤝 ${label}: تعادل (${a} – ${a})`,
     nextTurn: (team) => `دور «${team}» ←`,
     nextRound: (label) => `${label} ←`,

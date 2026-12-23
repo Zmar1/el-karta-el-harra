@@ -6,6 +6,7 @@
  *  📮 Signalements  : réponses écrites refusées par le jeu et signalées par les joueurs → accepter / refuser
  *  🎨 Thèmes        : créer, renommer, couleurs, ordre, mise en avant, activer / masquer
  *  🔐 Mots          : mots de « كلمة السرّ » par catégorie → ajouter, supprimer, catégories (sans redéployer)
+ *  🎭 Gages         : gages des perdants de « كلمة السرّ » (chant, mouvement, imitation) → ajouter, modifier, masquer, supprimer
  *  👥 Joueurs       : 🚩 joueurs signalés depuis le jeu (bannir / renommer / sans suite, < 24 h) + tous les joueurs
  *
  * La sécurité est dans la base (règles RLS de supabase/1-schema.sql) : sans compte admin, rien n'est modifiable.
@@ -18,7 +19,7 @@
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
   const conf = typeof CONFIG === 'object' && CONFIG ? CONFIG : {};
-  const TABS = ['questions', 'import', 'reports', 'topics', 'kelma', 'players'];
+  const TABS = ['questions', 'import', 'reports', 'topics', 'kelma', 'gages', 'players'];
   const STATUS = { published: '🟢 Publiée', draft: '📝 Brouillon', archived: '📦 Archivée' };
   const REASONS = { doublon: 'Doublon', 'reponse-douteuse': 'Réponse douteuse', 'trop-facile': 'Trop facile', 'reponse-dans-question': 'Réponse dans la question', autre: 'Autre' };
 
@@ -39,6 +40,7 @@
   let importRows = [];
   let players = null;      // chargés à la première ouverture de l'onglet 👥 Joueurs
   let kelma = null;        // { cats, words } : chargés à la première ouverture de l'onglet 🔐 Mots
+  let gages = null;        // gages des perdants de « كلمة السرّ » : chargés à la première ouverture de l'onglet 🎭 Gages
 
   /* =====================================================================
      Outils
@@ -117,6 +119,7 @@
     history.replaceState(null, '', `#${name}`);
     if (name === 'players' && !players) loadPlayers();
     if (name === 'kelma' && !kelma) loadKelma();
+    if (name === 'gages' && !gages) loadGages();
   }
 
   // Questions par thème : { all, published }
@@ -1248,6 +1251,181 @@
   }
 
   /* =====================================================================
+     🎭 Gages des perdants de « كلمة السرّ » (table kelma_gages — supabase/maj/53-kelma-gages.sql)
+     Le jeu tire 1 gage de chaque type à la fin de la partie ; l'équipe perdante en choisit un.
+     ===================================================================== */
+  const GAGE_KINDS = [
+    { id: 'sing', emoji: '🎤', name: 'Chant', hint: 'ex. غنّي مقطع من أغنية تونسية قديمة' },
+    { id: 'move', emoji: '💃', name: 'Mouvement / danse', hint: 'ex. ارقص رقصة الروبو 20 ثانية' },
+    { id: 'act', emoji: '🎭', name: 'Imitation / défi', hint: 'ex. قلّد شخصية من «شوفلي حل»' },
+  ];
+  const GAGE_MAX = 160;
+  const gageKey = (s) => norm(s).replace(/[^\p{L}\p{N}]+/gu, '');
+
+  async function loadGages() {
+    $('#g-summary').textContent = '⏳ Chargement…';
+    try {
+      gages = await fetchAll('kelma_gages', ['kind', 'sort', 'id']);
+    } catch (e) {
+      gages = null;
+      $('#g-summary').textContent = /kelma_gages/.test((e && e.message) || '')
+        ? '⚠️ Les gages ne sont pas encore dans la base : exécute supabase/maj/53-kelma-gages.sql dans Supabase → SQL Editor.'
+        : errorText(e);
+      $('#g-list').replaceChildren();
+      return;
+    }
+    renderGages();
+  }
+
+  function renderGages() {
+    if (!gages) return;
+    const q = norm($('#g-search').value);
+    const match = (g) => !q || norm(g.text).includes(q);
+    const active = gages.filter((g) => g.active).length;
+    const found = gages.filter(match).length;
+    $('#g-summary').textContent = `${plural(gages.length, 'gage')} · ${active} proposé(s) dans le jeu`
+      + `${q ? ` · ${found} trouvé(s)` : ''}`;
+    $('#g-list').replaceChildren(...GAGE_KINDS.map((k) => {
+      const all = gages.filter((g) => g.kind === k.id);
+      return gageCard(k, all, all.filter(match));
+    }));
+  }
+
+  function gageCard(k, all, shown) {
+    const n = all.filter((g) => g.active).length;
+    const input = h('textarea', {
+      rows: 2, dir: 'auto', 'aria-label': `Ajouter des gages : ${k.name}`,
+      placeholder: `Ajouter des gages, un par ligne (${k.hint}) — l'emoji ${k.emoji} est ajouté s'il manque — Ctrl + Entrée pour valider`,
+    });
+    const add = h('button', { type: 'button', class: 'btn primary', onclick: () => addGages(k, input, add) }, '➕ Ajouter');
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        addGages(k, input, add);
+      }
+    });
+    return h('div', { class: 'kcard' },
+      h('div', { class: 'kcard-head' },
+        h('span', { class: 'kcard-emoji', 'aria-hidden': 'true' }, k.emoji),
+        h('b', {}, k.name),
+        h('span', { class: `chip ${n ? 'ok' : 'warn'}` }, `${n} actif(s)`),
+        n ? null : h('span', { class: 'chip warn' }, 'aucun gage de ce type ne sera proposé')),
+      h('div', { class: 'gage-list' }, shown.length
+        ? shown.map(gageRow)
+        : h('span', { class: 'muted small' }, all.length ? 'Aucun gage ne correspond.' : 'Aucun gage pour le moment.')),
+      h('div', { class: 'kadd' }, input, add));
+  }
+
+  const gageRow = (g) => h('div', { class: `gage-row${g.active ? '' : ' off'}` },
+    h('span', { class: 'gtext', dir: 'auto' }, g.text),
+    g.active ? null : h('span', { class: 'chip archived' }, '🙈 masqué'),
+    h('button', { type: 'button', class: 'btn small ghost', title: 'Modifier', onclick: () => editGage(g) }, '✏️'),
+    h('button', {
+      type: 'button', class: 'btn small ghost', title: g.active ? 'Masquer dans le jeu' : 'Proposer de nouveau', onclick: () => toggleGage(g),
+    }, g.active ? '🙈' : '👀'),
+    h('button', { type: 'button', class: 'btn small ghost', title: 'Supprimer', onclick: () => deleteGage(g) }, '🗑️'));
+
+  // Emoji du type ajouté devant un gage qui commence par une lettre ou un chiffre
+  const withEmoji = (k, text) => (/^[\p{L}\p{N}«"(]/u.test(text) ? `${k.emoji} ${text}` : text);
+
+  function checkGage(text) {
+    if (text.length < 3) return 'trop court (3 caractères minimum)';
+    if (text.length > GAGE_MAX) return `trop long (${GAGE_MAX} caractères maximum)`;
+    return '';
+  }
+
+  async function addGages(k, input, btn) {
+    const typed = input.value.split(/\n+/).map(clean).filter(Boolean).map((t) => withEmoji(k, t));
+    if (!typed.length) {
+      toast('Écris au moins un gage.', 'error');
+      return;
+    }
+    const known = new Set(gages.filter((g) => g.kind === k.id).map((g) => gageKey(g.text)));
+    let sort = Math.max(0, ...gages.filter((g) => g.kind === k.id).map((g) => g.sort || 0));
+    const rows = [];
+    const dups = [];
+    const invalid = [];
+    typed.forEach((text) => {
+      const why = checkGage(text);
+      if (why) {
+        invalid.push(`« ${text} » : ${why}`);
+        return;
+      }
+      if (known.has(gageKey(text))) {
+        dups.push(`« ${text} »`);
+        return;
+      }
+      known.add(gageKey(text));
+      sort += 10;
+      rows.push({ kind: k.id, text, sort });
+    });
+    if (rows.length) {
+      btn.disabled = true;
+      const { data, error } = await sb.from('kelma_gages').insert(rows).select();
+      btn.disabled = false;
+      if (error) {
+        toast(/duplicate key/i.test(error.message || '')
+          ? 'Un de ces gages existe déjà : clique sur 🔄 Actualiser puis réessaie.'
+          : errorText(error), 'error');
+        return;
+      }
+      gages.push(...data);
+      input.value = '';
+    }
+    renderGages();
+    const msg = [];
+    if (rows.length) msg.push(`✅ ${plural(rows.length, 'gage')} ajouté(s) dans « ${k.name} »`);
+    if (dups.length) msg.push(`🔁 déjà présents : ${dups.join(', ')}`);
+    if (invalid.length) msg.push(`⛔ refusés : ${invalid.join(' ; ')}`);
+    toast(msg.join(' · '), rows.length ? '' : 'error');
+  }
+
+  async function updateGage(g, patch, message) {
+    const { data, error } = await sb.from('kelma_gages').update(patch).eq('id', g.id).select().single();
+    if (error) {
+      toast(/duplicate key/i.test(error.message || '') ? 'Ce gage existe déjà.' : errorText(error), 'error');
+      return;
+    }
+    gages = gages.map((x) => (x.id === data.id ? data : x));
+    renderGages();
+    toast(message(data));
+  }
+
+  function editGage(g) {
+    const k = GAGE_KINDS.find((x) => x.id === g.kind) || GAGE_KINDS[0];
+    const typed = prompt(`Modifier le gage (${k.emoji} ${k.name}, ${GAGE_MAX} caractères max.) :`, g.text);
+    if (typed === null) return;
+    const text = withEmoji(k, clean(typed));
+    const why = checkGage(text);
+    if (why) {
+      toast(`Gage ${why}.`, 'error');
+      return;
+    }
+    if (text === g.text) return;
+    if (gages.some((x) => x.id !== g.id && x.kind === g.kind && gageKey(x.text) === gageKey(text))) {
+      toast('Ce gage existe déjà dans ce type.', 'error');
+      return;
+    }
+    updateGage(g, { text }, () => '✅ Gage enregistré');
+  }
+
+  function toggleGage(g) {
+    updateGage(g, { active: !g.active }, (d) => (d.active ? '👀 Gage de nouveau proposé dans le jeu' : '🙈 Gage masqué dans le jeu'));
+  }
+
+  async function deleteGage(g) {
+    if (!confirm(`Supprimer ce gage ?\n\n${g.text}\n\n(tu peux aussi simplement le masquer 🙈)`)) return;
+    const { error } = await sb.from('kelma_gages').delete().eq('id', g.id);
+    if (error) {
+      toast(errorText(error), 'error');
+      return;
+    }
+    gages = gages.filter((x) => x.id !== g.id);
+    renderGages();
+    toast('🗑️ Gage supprimé');
+  }
+
+  /* =====================================================================
      👥 Joueurs (modération des pseudos — phase 2)
      ===================================================================== */
   async function loadPlayers() {
@@ -1526,6 +1704,9 @@
   $('#k-search').addEventListener('input', debounce(renderKelma, 150));
   $('#k-reload').addEventListener('click', loadKelma);
   $('#k-cat-form').addEventListener('submit', createCategory);
+
+  $('#g-search').addEventListener('input', debounce(renderGages, 150));
+  $('#g-reload').addEventListener('click', loadGages);
 
   $$('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
 

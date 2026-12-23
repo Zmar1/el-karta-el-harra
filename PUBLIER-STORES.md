@@ -34,13 +34,6 @@
 > 1. **Carte Technologique Internationale (CTI)** demandée à ta banque tunisienne : à **ton nom**, débitée en TND,
 >    faite pour payer des services en ligne à l'étranger (plafond annuel fixé par la BCT). Aucun risque pour la
 >    vérification, et elle resservira pour Apple chaque année.
-> 2. **Carte de ton frère sur TON compte** : le profil de paiement reste à **ton** nom (Tunisie, ta CIN) ; seule la
->    carte est la sienne. Il doit être **présent** (code 3-D Secure sur son téléphone) et prêt à fournir une photo de
->    sa carte / un relevé si Google demande de vérifier le moyen de paiement. Petit risque de blocage (nom différent).
-> 3. **Compte au nom de ton frère** : il crée le compte développeur (sa pièce d'identité, sa carte, son téléphone
->    Android) puis t'ajoute dans **Utilisateurs et autorisations** avec tous les droits. Simple à payer, mais le compte
->    lui appartient légalement (transfert de l'appli vers ton propre compte possible plus tard).
->
 > ❌ Les **cartes cadeaux Google Play** ne marchent pas pour les frais d'inscription.
 
 ### Étape 2 · Préparer la version (à chaque publication)

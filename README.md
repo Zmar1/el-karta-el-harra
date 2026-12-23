@@ -172,6 +172,11 @@ Photos libres de Wikimedia Commons, redimensionnées (~45 Ko), disponibles hors 
 - `js/words.js` : liste intégrée (**1000 mots, 17 catégories**) utilisée au 1er lancement / hors ligne, et point de
   départ de la base : `node tools/kelma-to-sql.js` la vérifie (doublons, format) et génère `supabase/maj/44-kelma-mots.sql`.
 - Récemment joués évités d'une partie à l'autre ; un mot trouvé ne revient pas dans la partie. Logique : `js/modes/kelma.js`.
+- 🎭 **Gage des perdants** : à la fin, l'équipe perdante (les deux si égalité acceptée) choisit parmi 3 gages tirés au
+  hasard — 1 🎤 chant, 1 💃 mouvement, 1 🎭 imitation / défi — « 🔄 » pour en tirer d'autres. Gages gérés dans la page
+  admin → **🎭 Gages** (ajouter, modifier, masquer, supprimer, sans redéployer ; table `kelma_gages`,
+  `supabase/maj/53-kelma-gages.sql`). Le jeu les récupère à l'ouverture de « كلمة السرّ » ; hors ligne : dernière liste
+  reçue, sinon la liste intégrée (`L.kelma.gages` dans `js/lang.js`).
 
 ## 🦉 Rubrique « للفهايمية » — énigmes en image
 
@@ -478,6 +483,8 @@ Ils sont sans risque et ré-exécutables. Sur une base toute neuve : 1-schema, 2
 | `maj/44-kelma-mots.sql` | « 🔐 كلمة السرّ » : tables des mots + `game_catalog` qui les envoie au jeu + 1000 mots de départ (17 catégories). Ensuite : admin → 🔐 Mots |
 | `maj/45-lot-17-questions.sql` | Lot 17 : 7 nouvelles questions « شوفلي حل » (identifiants donnés par la base, après `choufli-99`) |
 | `maj/46-fhayma-32-45.sql` | « 🦉 للفهايمية » : 14 nouvelles énigmes en image (`fhayma-32` à `fhayma-45`) — à exécuter une fois le jeu (avec les images) en ligne |
+| `maj/52-signaler-bloquer.sql` | 🚩 Signaler / 🚫 bloquer un joueur (exigé par Apple / Google) + admin → 👥 Joueurs → 🚩 |
+| `maj/53-kelma-gages.sql` | 🎭 Gages des perdants de « 🔐 كلمة السرّ » : table + 40 gages de départ. Ensuite : admin → 🎭 Gages |
 
 
 ### Outils
