@@ -17,6 +17,32 @@
 3. Google demande aussi de **valider un vrai téléphone Android** : installe l'appli « Google Play Console » sur ton
    téléphone et connecte-toi avec le même compte quand c'est demandé.
 
+> 🪪 **Noms et adresse e-mail : ce qui doit correspondre à la pièce d'identité**
+> | Champ | Valeur | Doit correspondre à la pièce d'identité ? |
+> |---|---|---|
+> | Compte Gmail de connexion | `qallebellaaba@gmail.com` | Non (n'importe quelle adresse, mais garde-la à vie + validation en 2 étapes) |
+> | **Nom légal** + adresse (profil de paiement / vérification) | ton vrai nom, **exactement** comme sur la CIN / le passeport | **Oui** : c'est ce que Google compare |
+> | Carte bancaire des 25 $ | de préférence à **ton** nom | Conseillé (une carte au nom d'un autre peut bloquer la vérification) |
+> | **Nom du développeur** (affiché sur le Play Store) | `El Karta` (ou `الكارطة الحارّة`) | Non : nom public libre |
+> | E-mail de contact (public) | `qallebellaaba@gmail.com` | Non |
+>
+> ⚠️ Si ce compte Gmail a déjà un **profil de paiement Google** à un autre nom, il ne peut pas être renommé : crée-en
+> un nouveau à ton nom pendant l'inscription. Apple (compte « Individual ») affichera ton **nom légal** comme vendeur ;
+> « El Karta » comme vendeur exige un compte **Organisation** (société + numéro D-U-N-S).
+
+> 💳 **Payer depuis la Tunisie** (les 25 $ de Google, puis les 99 $/an d'Apple) — par ordre de préférence :
+> 1. **Carte Technologique Internationale (CTI)** demandée à ta banque tunisienne : à **ton nom**, débitée en TND,
+>    faite pour payer des services en ligne à l'étranger (plafond annuel fixé par la BCT). Aucun risque pour la
+>    vérification, et elle resservira pour Apple chaque année.
+> 2. **Carte de ton frère sur TON compte** : le profil de paiement reste à **ton** nom (Tunisie, ta CIN) ; seule la
+>    carte est la sienne. Il doit être **présent** (code 3-D Secure sur son téléphone) et prêt à fournir une photo de
+>    sa carte / un relevé si Google demande de vérifier le moyen de paiement. Petit risque de blocage (nom différent).
+> 3. **Compte au nom de ton frère** : il crée le compte développeur (sa pièce d'identité, sa carte, son téléphone
+>    Android) puis t'ajoute dans **Utilisateurs et autorisations** avec tous les droits. Simple à payer, mais le compte
+>    lui appartient légalement (transfert de l'appli vers ton propre compte possible plus tard).
+>
+> ❌ Les **cartes cadeaux Google Play** ne marchent pas pour les frais d'inscription.
+
 ### Étape 2 · Préparer la version (à chaque publication)
 1. Dans `android/app/build.gradle` : `versionCode` **+1** à chaque envoi (2, 3, 4…) et `versionName` (« 1.1 », « 1.2 »…).
    Actuellement : `versionCode 2`, `versionName "1.1"`.

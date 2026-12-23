@@ -9,6 +9,8 @@
  *  - Après chaque tour : bilan des mots (trouvés / passés) — un tap sur un mot corrige une erreur de bouton.
  *  - À la fin : tableau des manches + total ; l'équipe qui a le plus de points sur les 3 manches gagne.
  *    Égalité : ⚡ manche en or (30 s par équipe), répétable, ou égalité acceptée.
+ *  - 🎭 Gage : l'équipe perdante (les deux si égalité acceptée) choisit parmi 3 gages tirés au hasard
+ *    (1 chant, 1 mouvement, 1 imitation / défi — liste dans L.kelma.gages), « 🔄 » pour en tirer d'autres.
  *  - Les mots récemment joués sont évités d'une partie à l'autre ; un mot trouvé ne revient pas dans la partie.
  */
 const Kelma = (() => {
@@ -465,10 +467,66 @@ const Kelma = (() => {
     accept.textContent = T.acceptTie;
     $('.ke-replay', root).textContent = T.replay;
     $('.ke-menu', root).textContent = T.menu;
+    if (tie) hideGage();
+    else showGage(1 - w);
     el.sub.textContent = '';
     show(root);
     Sound.play(tie ? 'tie' : 'win');
     if (!tie) Core.launchConfetti();
+  }
+
+  /* ---------- 🎭 Gage des perdants ---------- */
+  // 3 propositions : 1 chant 🎤, 1 mouvement 💃, 1 imitation / défi 🎭 (pas celles des dernières parties)
+  const GAGE_KINDS = ['sing', 'move', 'act'];
+  const GAGE_RECENT = 18;
+
+  function drawGages() {
+    const recent = new Set(store.get('kelma.gagesRecent', []));
+    const picks = GAGE_KINDS.map((k) => {
+      const list = T.gages[k] || [];
+      const fresh = list.filter((g) => !recent.has(g));
+      return Core.pickRandom(fresh.length ? fresh : list);
+    }).filter(Boolean);
+    store.set('kelma.gagesRecent', [...store.get('kelma.gagesRecent', []).filter((g) => !picks.includes(g)), ...picks]
+      .slice(-GAGE_RECENT));
+    return shuffle(picks);
+  }
+
+  // loser : index de l'équipe perdante ; null = égalité acceptée (les 2 équipes)
+  function showGage(loser) {
+    const box = $('.ke-gage', el.end);
+    const list = $('.ke-gage-list', box);
+    const go = $('.ke-gage-go', box);
+    state.gageLoser = loser;
+    box.dataset.team = loser === null ? '' : String(loser + 1);
+    $('.ke-gage-title', box).textContent = loser === null ? T.gageTitleTie : T.gageTitle(teamName(loser));
+    $('.ke-gage-again', box).textContent = T.gageAgain;
+    go.hidden = true;
+    list.innerHTML = '';
+    drawGages().forEach((g) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ke-gage-opt';
+      b.textContent = g;
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', 'false');
+      b.addEventListener('click', () => {
+        $$('.ke-gage-opt', list).forEach((x) => {
+          x.setAttribute('aria-checked', String(x === b));
+          x.classList.toggle('dim', x !== b);
+        });
+        go.textContent = state.gageLoser === null ? T.gageGoTie : T.gageGo(teamName(state.gageLoser));
+        go.hidden = false;
+        Core.restartAnim(b, 'pop');
+        Sound.play('special');
+      });
+      list.appendChild(b);
+    });
+    box.hidden = false;
+  }
+
+  function hideGage() {
+    $('.ke-gage', el.end).hidden = true;
   }
 
   // ⚡ Égalité : une manche en or de 30 s par équipe (on peut la rejouer si l'égalité persiste)
@@ -485,6 +543,7 @@ const Kelma = (() => {
     $('.ke-golden', el.end).hidden = true;
     $('.ke-accept', el.end).hidden = true;
     $('.ke-sub', el.end).textContent = T.tieNote;
+    showGage(null); // égalité acceptée : les 2 équipes prennent un gage
     Sound.play('pick');
   }
 
@@ -534,6 +593,11 @@ const Kelma = (() => {
   $('.kq-next', el.recap).addEventListener('click', afterRecap);
   $('.ke-golden', el.end).addEventListener('click', playGolden);
   $('.ke-accept', el.end).addEventListener('click', acceptTie);
+  $('.ke-gage-again', el.end).addEventListener('click', () => {
+    if (!state || state.phase !== 'end') return;
+    showGage(state.gageLoser);
+    Sound.play('swap');
+  });
   $('.ke-replay', el.end).addEventListener('click', open);
   $('.ke-menu', el.end).addEventListener('click', () => { stop(); App.home(); });
 

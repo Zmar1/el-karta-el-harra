@@ -2619,6 +2619,32 @@ body {
 .kq-round { margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; background: #FFF1C2; color: #6B4F00; font-weight: 800; animation: pop 0.4s var(--ease-back); }
 
 /* Fin : tableau des manches + total */
+/* 🎭 Gage des perdants */
+.ke-gage { margin: 4px 0 14px; padding: 14px 12px 8px; border-radius: 18px; background: #FFF4F4; border: 2px dashed rgba(231, 0, 19, 0.35); text-align: start; animation: pop 0.45s var(--ease-back); }
+.ke-gage[data-team="1"] { background: #F1F7FE; border-color: rgba(var(--blue-rgb), 0.35); }
+.ke-gage[data-team="2"] { background: #EEF8F3; border-color: rgba(31, 138, 91, 0.4); }
+.ke-gage-title { margin: 0 0 10px; font-weight: 900; font-size: 1.02rem; color: var(--ink); text-align: center; }
+.ke-gage-list { display: flex; flex-direction: column; gap: 8px; }
+.ke-gage-opt {
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.15s, opacity 0.2s, transform 0.12s;
+}
+.ke-gage-opt:active { transform: scale(0.98); }
+.ke-gage-opt[aria-checked="true"] { border-color: var(--red, #E70013); box-shadow: 0 0 0 3px rgba(231, 0, 19, 0.15); }
+.ke-gage-opt.dim { opacity: 0.45; }
+.ke-gage-opt.pop { animation: pop 0.4s var(--ease-back); }
+.ke-gage-go { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: #FFF1C2; color: #6B4F00; font-weight: 800; text-align: center; animation: pop 0.4s var(--ease-back); }
+.ke-gage-again { display: block; margin: 6px auto 0; }
 .ke-table {
   width: 100%;
   table-layout: fixed;
