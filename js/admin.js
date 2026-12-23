@@ -6,6 +6,7 @@
  *  📮 Signalements  : réponses écrites refusées par le jeu et signalées par les joueurs → accepter / refuser
  *  🎨 Thèmes        : créer, renommer, couleurs, ordre, mise en avant, activer / masquer
  *  🔐 Mots          : mots de « كلمة السرّ » par catégorie → ajouter, supprimer, catégories (sans redéployer)
+ *  👥 Joueurs       : 🚩 joueurs signalés depuis le jeu (bannir / renommer / sans suite, < 24 h) + tous les joueurs
  *
  * La sécurité est dans la base (règles RLS de supabase/1-schema.sql) : sans compte admin, rien n'est modifiable.
  * Les textes venant de la base sont toujours affichés en texte brut (jamais interprétés comme du HTML).
@@ -261,6 +262,7 @@
     }
     renderAll();
     await loadReports();
+    loadPlayerReports(); // pastille 🚩 de l'onglet 👥 Joueurs
   }
 
   /* =====================================================================
@@ -1323,6 +1325,155 @@
   }
 
   /* =====================================================================
+     🚩 Joueurs signalés depuis le jeu (supabase/maj/52-signaler-bloquer.sql)
+     Apple / Google : réagir en moins de 24 h (bannir, renommer ou classer sans suite)
+     ===================================================================== */
+  const PR_REASONS = {
+    pseudo: '🙊 Pseudo / avatar', insult: '🤬 Insultes', cheat: '🎭 Triche', spam: '📨 Harcèlement / spam', other: '❓ Autre',
+  };
+  const PR_CONTEXTS = {
+    ranking: 'classement', friends: 'amis', search: 'recherche', invite: 'invitation', online: 'jeu en ligne', other: 'autre',
+  };
+  let playerReports = [];
+  let prProfiles = new Map(); // id → { id, pseudo, avatar, banned } (joueurs signalés + auteurs)
+
+  async function loadPlayerReports() {
+    const status = $('#pr-status').value;
+    $('#pr-summary').textContent = '⏳ Chargement…';
+    const [list, pending] = await Promise.all([
+      sb.from('player_reports').select('*').eq('status', status).order('created_at', { ascending: false }).limit(500),
+      sb.from('player_reports').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    ]);
+    if (list.error) {
+      playerReports = [];
+      $('#players-badge').hidden = true;
+      $('#pr-summary').textContent = /player_reports/.test(list.error.message || '')
+        ? '⚠️ Signalements de joueurs pas encore installés : exécute supabase/maj/52-signaler-bloquer.sql.'
+        : errorText(list.error);
+      $('#pr-list').replaceChildren();
+      return;
+    }
+    playerReports = list.data || [];
+    const n = pending.count || 0;
+    $('#players-badge').textContent = String(n);
+    $('#players-badge').hidden = !n;
+    const ids = [...new Set(playerReports.flatMap((r) => [r.reported, r.reporter]).filter(Boolean))];
+    prProfiles = new Map();
+    for (let i = 0; i < ids.length; i += 150) {
+      const { data } = await sb.from('profiles').select('id, pseudo, avatar, banned').in('id', ids.slice(i, i + 150));
+      (data || []).forEach((p) => prProfiles.set(p.id, p));
+    }
+    renderPlayerReports();
+  }
+
+  // Un bloc par joueur signalé (le plus signalé d'abord)
+  function renderPlayerReports() {
+    const pending = $('#pr-status').value === 'pending';
+    const groups = new Map();
+    playerReports.forEach((r) => {
+      if (!groups.has(r.reported)) groups.set(r.reported, { id: r.reported, items: [] });
+      groups.get(r.reported).items.push(r);
+    });
+    const list = [...groups.values()].sort((a, b) => b.items.length - a.items.length
+      || String(b.items[0].created_at).localeCompare(String(a.items[0].created_at)));
+    $('#pr-summary').textContent = `${plural(playerReports.length, 'signalement')} · ${plural(list.length, 'joueur')}`;
+    $('#pr-list').replaceChildren(...(list.length ? list.map(playerReportRow)
+      : [h('p', { class: 'empty' }, pending ? '🎉 Aucun joueur signalé à traiter.' : 'Rien pour le moment.')]));
+  }
+
+  function playerReportRow(g) {
+    const p = prProfiles.get(g.id) || null;
+    const latest = g.items[0];
+    const oldest = g.items[g.items.length - 1];
+    const waiting = g.items.filter((r) => r.status === 'pending');
+    const hours = waiting.length ? (Date.now() - new Date(waiting[waiting.length - 1].created_at)) / 36e5 : 0;
+    const reporters = new Set(g.items.map((r) => r.reporter).filter(Boolean)).size;
+    const by = (r) => (r.reporter ? `par ${(prProfiles.get(r.reporter) || {}).pseudo || 'un joueur'}` : 'sans compte');
+    return h('div', { class: `rrow prow${p && p.banned ? ' banned' : ''}` },
+      h('span', { class: 'p-avatar', 'aria-hidden': 'true' }, p ? p.avatar : '❔'),
+      h('div', { class: 'grow' },
+        h('div', { class: 'qrow-q', dir: 'auto' }, p ? p.pseudo : latest.reported_pseudo,
+          p && p.pseudo !== oldest.reported_pseudo ? h('small', { class: 'muted' }, `  (signalé sous « ${oldest.reported_pseudo} »)`) : null),
+        h('div', { class: 'qrow-head' },
+          h('span', { class: 'chip warn' }, `🚩 ${plural(g.items.length, 'signalement')}`),
+          h('span', { class: 'chip' }, `👥 ${reporters} joueur(s) connecté(s)`),
+          p && p.banned ? h('span', { class: 'chip warn' }, reporters >= 3 ? '🚫 suspendu (🤖 auto ou admin)' : '🚫 banni') : null,
+          p ? null : h('span', { class: 'chip' }, '🗑️ compte supprimé'),
+          waiting.length && hours >= 12 ? h('span', { class: 'chip warn' }, `⏰ en attente depuis ${Math.floor(hours)} h`) : null),
+        h('ul', { class: 'pr-items' },
+          g.items.slice(0, 10).map((r) => h('li', { dir: 'auto' },
+            `${PR_REASONS[r.reason] || r.reason} · ${PR_CONTEXTS[r.context] || r.context} · ${dateText(r.created_at)} · ${by(r)}`,
+            r.excerpt ? h('span', {}, ' · a écrit : ', h('q', {}, r.excerpt)) : null)),
+          g.items.length > 10 ? h('li', { class: 'muted' }, `… et ${g.items.length - 10} autre(s)`) : null)),
+      h('div', { class: 'ractions' },
+        p && !p.banned ? h('button', { type: 'button', class: 'btn danger', onclick: () => banReported(g, p) }, '🚫 Bannir') : null,
+        p && p.banned ? h('button', { type: 'button', class: 'btn ok', onclick: () => unbanReported(p) }, '✅ Réactiver') : null,
+        p ? h('button', { type: 'button', class: 'btn ghost', onclick: () => renameReported(g, p) }, '✏️ Renommer') : null,
+        waiting.length
+          ? h('button', { type: 'button', class: 'btn ghost', onclick: () => setPlayerReports(g, 'done', '✅ Marqué comme traité') }, '✅ Traité')
+          : null,
+        waiting.length
+          ? h('button', { type: 'button', class: 'btn ghost', onclick: () => setPlayerReports(g, 'dismissed', '❌ Classé sans suite') }, '❌ Sans suite')
+          : h('button', { type: 'button', class: 'btn ghost', onclick: () => setPlayerReports(g, 'pending', '↩️ Remis à traiter') }, '↩️ Remettre à traiter')));
+  }
+
+  async function setPlayerReports(g, status, message) {
+    const ids = g.items.map((r) => r.id);
+    const { error } = await sb.from('player_reports')
+      .update({ status, handled_at: status === 'pending' ? null : new Date().toISOString() })
+      .in('id', ids);
+    if (error) {
+      toast(errorText(error), 'error');
+      return false;
+    }
+    if (message) toast(message);
+    await loadPlayerReports();
+    return true;
+  }
+
+  async function setBanned(p, banned) {
+    const { error } = await sb.from('profiles').update({ banned }).eq('id', p.id);
+    if (error) {
+      toast(errorText(error), 'error');
+      return false;
+    }
+    if (players) players = players.map((x) => (x.id === p.id ? { ...x, banned } : x));
+    renderPlayers();
+    return true;
+  }
+
+  async function banReported(g, p) {
+    if (!confirm(`Bannir « ${p.pseudo} » ? Il disparaît des classements, du jeu en ligne et des amis.`)) return;
+    if (await setBanned(p, true)) await setPlayerReports(g, 'done', `🚫 « ${p.pseudo} » banni · signalements traités`);
+  }
+
+  async function unbanReported(p) {
+    if (!confirm(`Réactiver « ${p.pseudo} » ?`)) return;
+    if (await setBanned(p, false)) {
+      toast(`✅ « ${p.pseudo} » réactivé`);
+      await loadPlayerReports();
+    }
+  }
+
+  async function renameReported(g, p) {
+    const name = prompt(`Nouveau pseudo pour « ${p.pseudo} » (2 à 16 caractères) :`, p.pseudo);
+    if (name === null) return;
+    const pseudo = clean(name);
+    if (pseudo.length < 2 || pseudo.length > 16) {
+      toast('Le pseudo doit faire entre 2 et 16 caractères.', 'error');
+      return;
+    }
+    const { error } = await sb.from('profiles').update({ pseudo }).eq('id', p.id);
+    if (error) {
+      toast(errorText(error), 'error');
+      return;
+    }
+    if (players) players = players.map((x) => (x.id === p.id ? { ...x, pseudo } : x));
+    renderPlayers();
+    await setPlayerReports(g, 'done', `✏️ Renommé en « ${pseudo} » · signalements traités`);
+  }
+
+  /* =====================================================================
      Événements
      ===================================================================== */
   $$('#tabs button').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.tab)));
@@ -1369,6 +1520,8 @@
   $('#p-search').addEventListener('input', debounce(renderPlayers, 150));
   $('#p-filter').addEventListener('change', renderPlayers);
   $('#p-reload').addEventListener('click', loadPlayers);
+  $('#pr-status').addEventListener('change', loadPlayerReports);
+  $('#pr-reload').addEventListener('click', loadPlayerReports);
 
   $('#k-search').addEventListener('input', debounce(renderKelma, 150));
   $('#k-reload').addEventListener('click', loadKelma);

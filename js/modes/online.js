@@ -145,7 +145,12 @@ const Online = (() => {
 
   const hostId = () => order.find((id) => present.has(id)) || null;
   const isHost = () => !!me && hostId() === me.id;
-  const nameOf = (id) => present.get(id) || names.get(id) || { pseudo: '؟', avatar: '🙂' };
+  // Joueur bloqué (js/moderation.js) : nom et avatar masqués partout
+  const blockedId = (id) => !!me && id !== me.id && typeof Moderation !== 'undefined' && Moderation.isBlocked(id);
+  const realName = (id) => present.get(id) || names.get(id) || { pseudo: '؟', avatar: '🙂' };
+  const nameOf = (id) => (blockedId(id) ? Moderation.mask(id, realName(id)) : realName(id));
+  // ⋯ = 🚩 signaler / 🚫 bloquer ce joueur
+  const moreButton = (id, excerpt = '') => Moderation.button({ id, ...realName(id) }, { context: 'online', excerpt });
   // Salon : joueurs présents dans l'ordre d'arrivée (les tout nouveaux à la fin)
   const roster = () => [...order.filter((id) => present.has(id)), ...[...present.keys()].filter((id) => !order.includes(id))];
   const isTyped = () => !!game && game.level === 'hard';
@@ -225,7 +230,8 @@ const Online = (() => {
     Lb.playersLabel.textContent = T.players(ids.length, MAX);
     Lb.players.replaceChildren(...ids.map((id, idx) => {
       const extra = id === hostId() ? [span('host', T.hostTag)] : [];
-      if (id !== me.id && friendsOn() && !Friends.known(id)) extra.push(addFriendButton(id)); // ➕ devenir amis
+      if (id !== me.id && friendsOn() && !Friends.known(id) && !blockedId(id)) extra.push(addFriendButton(id)); // ➕ devenir amis
+      if (id !== me.id) extra.push(moreButton(id));
       return playerRow(id, idx, extra);
     }));
     renderInvites(ids);
@@ -535,8 +541,8 @@ const Online = (() => {
       w();
     }
     if (LIVE.includes(phase) && ch && ch.status === 'joined') {
-      present.forEach((info, id) => { if (!before.has(id) && id !== me.id) Core.toast(T.joined(info.pseudo)); });
-      before.forEach((info, id) => { if (!present.has(id) && id !== me.id) Core.toast(T.left(info.pseudo)); });
+      present.forEach((info, id) => { if (!before.has(id) && id !== me.id) Core.toast(T.joined(nameOf(id).pseudo)); });
+      before.forEach((info, id) => { if (!present.has(id) && id !== me.id) Core.toast(T.left(blockedId(id) ? L.moderation.hidden : info.pseudo)); });
     }
     if (phase === 'finding') return; // on attend l'état de la salle (message « room » de l'hôte)
     hostCheck();
@@ -576,11 +582,12 @@ const Online = (() => {
     }
   }
 
-  // Hôte : état de la salle pour tout le monde (ordre, réglages) ; au-delà de 8 joueurs → salle pleine
+  // Hôte : état de la salle pour tout le monde (ordre, réglages) ; au-delà de 8 joueurs → salle pleine.
+  // Un joueur que l'hôte a bloqué ne peut pas jouer dans sa salle : il reçoit « salle pleine ».
   function syncRoom() {
     if (!isHost()) return;
-    const ids = roster();
-    ids.slice(MAX).forEach((id) => send('full', { uid: id }));
+    const all = roster();
+    const ids = all.filter((id) => !blockedId(id));
     order = ids.slice(0, MAX);
     const t = topicById(settings.topic);
     send('room', {
@@ -590,6 +597,8 @@ const Online = (() => {
       phase: roomPhase,
       settings: { ...settings, topic: t.id, name: t.name, emoji: t.emoji, eff: Core.levelFor(t, settings.level) },
     });
+    // après « room » : chez eux, l'ordre ne les contient déjà plus
+    [...ids.slice(MAX), ...all.filter((id) => blockedId(id))].forEach((id) => send('full', { uid: id }));
   }
 
   /* ---------- Messages ---------- */
@@ -658,7 +667,7 @@ const Online = (() => {
 
   function startGame() {
     if (!isHost() || phase !== 'lobby') return;
-    const players = roster().slice(0, MAX);
+    const players = roster().filter((id) => !blockedId(id)).slice(0, MAX);
     if (players.length < 2) {
       Core.toast(T.needTwo);
       return;
@@ -1072,11 +1081,16 @@ const Online = (() => {
         const r = game.res[x.id];
         status = r && r.ok ? `✅ ${L.plus(r.p)}` : '❌';
       } else status = box[x.id] ? T.answered : T.thinking;
-      if (revealed && isTyped() && x.id !== me.id) {
+      if (revealed && isTyped() && x.id !== me.id && !blockedId(x.id)) { // joueur bloqué : ce qu'il écrit reste caché
         const r = game.res[x.id];
         said = r && r.a ? T.said(r.a) : '';
       }
-      return playerRow(x.id, x.idx, [span('st', status), span('sc', L.points(x.s))], said);
+      const extra = [span('st', status), span('sc', L.points(x.s))];
+      if (revealed && x.id !== me.id) { // après la correction : 🚩 / 🚫 (avec ce qu'il a écrit)
+        const r = game.res[x.id];
+        extra.push(moreButton(x.id, isTyped() && r && r.a ? r.a : ''));
+      }
+      return playerRow(x.id, x.idx, extra, said);
     }));
   }
 
@@ -1207,6 +1221,14 @@ const Online = (() => {
   });
   el.end.leave.addEventListener('click', () => App.home());
   el.quit.addEventListener('click', quit);
+  // Joueur bloqué / débloqué : noms masqués, et s'il est dans ma salle (je suis l'hôte), il ne peut plus jouer
+  if (typeof Moderation !== 'undefined') {
+    Moderation.onChange(() => {
+      if (!ch || !LIVE.includes(phase)) return;
+      if (isHost()) syncRoom();
+      render();
+    });
+  }
 
   // Lien « #room=CODE » reçu d'un ami (js/app.js)
   function openLink(raw) {

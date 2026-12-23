@@ -284,6 +284,18 @@ Bandeau « 🌐 العب أونلاين » sur l'accueil (**compte obligatoire**
 - Mise en place : exécuter `supabase/maj/49-amis-invitations.sql` puis `supabase/maj/50-recherche-amis.sql`
   (sans la 50, l'ajout se fait encore par pseudo exact). Logique : `js/friends.js`.
 
+### 🚩 Signaler / 🚫 bloquer un joueur (exigé par Apple 1.2 et Google)
+- Bouton **« ⋯ »** à côté de chaque autre joueur : classements, amis / demandes / invitations / recherche, salle en
+  ligne (salon, et après chaque correction avec ce qu'il a écrit) → fenêtre **🚩 بلّغ عليه** (motif) · **🚫 احجبو**.
+- **Bloquer** : nom et réponses masqués (« 🚫 لاعب محجوب »), retiré des amis, ne peut plus m'ajouter, me trouver ni
+  m'inviter ; dans **ma** salle en ligne il ne peut plus jouer. Débloquer : « 👥 صحابي → 🚫 » ou de nouveau « ⋯ ».
+  Avec compte : liste sur le serveur ; sans compte : sur le téléphone (envoyée au serveur à la connexion).
+- **Signaler** : marche aussi sans compte (classements publics). Page admin → **👥 Joueurs → 🚩 Joueurs signalés**
+  (pastille rouge) : bannir, renommer, traité ou sans suite — **à traiter en moins de 24 h**. Dès 3 joueurs connectés
+  différents en 7 jours, le compte est suspendu automatiquement (« ✅ Réactiver » si c'était injustifié).
+- **Règles de conduite** à accepter (case à cocher) à la création du profil : `confidentialite.html#regles`.
+- Mise en place : exécuter `supabase/maj/52-signaler-bloquer.sql`. Logique : `js/moderation.js`.
+
 ### ⚔️ وجه لوجه — Face à face (écran partagé)
 Le téléphone est posé à plat entre les joueurs, l'écran est **coupé en deux** (moitié du haut retournée à 180°) :
 
@@ -573,7 +585,7 @@ Après chaque modification du jeu : `npm run android`, puis ▶️ dans Android 
 
 1. **Compte développeur** : https://play.google.com/console (25 $, une fois). Compte **personnel** récent : Google
    impose un **test fermé avec au moins 12 testeurs pendant 14 jours** avant la mise en production.
-2. **Page de confidentialité** : déjà en ligne (contact : marwen1.zarrouki@gmail.com, modifiable dans
+2. **Page de confidentialité** : déjà en ligne (contact : qallebellaaba@gmail.com, modifiable dans
    `confidentialite.html`) : l'adresse https://zmar1.github.io/el-karta-el-harra/confidentialite.html sera demandée.
 3. **Fichier à envoyer (AAB signé)** : Android Studio → **Build → Generate Signed App Bundle or APK → Android App
    Bundle** → *Create new…* une clé de signature (`.jks`). ⚠️ **Garde cette clé et ses mots de passe en lieu sûr**

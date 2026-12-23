@@ -2920,6 +2920,34 @@ body {
 .fr-btn.yes { background: var(--ok); color: #fff; }
 .fr-btn.no { width: 30px; height: 30px; padding: 0; background: var(--sand); color: var(--muted); }
 .fr-btn.add { width: 30px; height: 30px; padding: 0; background: var(--sky); color: var(--blue); }
+/* ⋯ : 🚩 signaler / 🚫 bloquer un joueur (js/moderation.js) */
+.fr-btn.more { width: 30px; height: 30px; padding: 0; background: transparent; color: var(--muted); font-size: 1.1rem; line-height: 1; letter-spacing: -1px; }
+.fr-btn.more:hover, .fr-btn.more:focus-visible { background: var(--sand); }
+.ranking-row .fr-btn.more { margin-inline-start: 2px; }
+.fr-blocked .nm { color: var(--muted); }
+.player-sheet .sheet-title { overflow-wrap: anywhere; }
+.pl-reasons { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 8px; text-align: start; }
+.pl-reason {
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.pl-reason[aria-checked="true"] { border-color: var(--ko); box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15); }
+.pl-check { display: flex; align-items: flex-start; gap: 10px; margin: 6px 2px; text-align: start; font-weight: 700; font-size: 0.9rem; line-height: 1.5; cursor: pointer; }
+.pl-check input { flex: none; width: 20px; height: 20px; margin-top: 2px; accent-color: var(--blue); }
+.pl-contact { margin-top: 10px; font-size: 0.78rem; font-weight: 600; color: var(--muted); text-align: center; }
+.pl-contact:empty { display: none; }
+.acc-terms { padding: 10px 12px; border-radius: 16px; background: #fff; border: 1px solid var(--line); }
+.acc-terms .pl-check { margin: 0; font-size: 0.85rem; }
+.acc-terms-link { display: inline-block; margin-top: 4px; margin-inline-start: 30px; font-size: 0.82rem; font-weight: 700; color: var(--blue); }
 .on-invite { display: flex; flex-direction: column; gap: 6px; }
 /* 🔎 Résultats de la recherche d'amis */
 .fr-results { margin-top: -2px; padding: 6px; border-radius: 16px; background: var(--sky); border: 1px solid rgba(var(--blue-rgb), 0.18); }

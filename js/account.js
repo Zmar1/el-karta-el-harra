@@ -165,6 +165,12 @@ const Account = (() => {
     return request(`/rest/v1/rpc/${name}`, { body, token });
   }
 
+  // Fonction SQL ouverte à tous : avec le compte si connecté, sinon en anonyme (ex. 🚩 signaler un joueur)
+  async function call(name, body = {}) {
+    const token = session() ? await accessToken() : null;
+    return request(`/rest/v1/rpc/${name}`, { body, token });
+  }
+
   /* ---------- Profil & niveaux ---------- */
   function profile() {
     const s = session();
@@ -439,6 +445,7 @@ const Account = (() => {
     token: accessToken, // jeton à jour (canaux privés du multijoueur en ligne : js/realtime.js)
     userId: () => (session() ? session().user.id : null),
     rpc, // fonctions SQL du joueur connecté (amis & invitations : js/friends.js)
+    call, // fonctions SQL ouvertes aussi sans compte (signalements : js/moderation.js)
   };
 })();
 

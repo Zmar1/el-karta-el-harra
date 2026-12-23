@@ -46,6 +46,10 @@ const Social = (() => {
     govLabel: $('#acc-gov-label'),
     gov: $('#acc-gov'),
     save: $('#acc-save'),
+    termsBox: $('#acc-terms-box'),
+    terms: $('#acc-terms'),
+    termsLabel: $('#acc-terms-label'),
+    termsLink: $('#acc-terms-link'),
     meAvatar: $('#acc-me-avatar'),
     mePseudo: $('#acc-me-pseudo'),
     meSub: $('#acc-me-sub'),
@@ -252,6 +256,9 @@ const Social = (() => {
       .concat([['abroad', L.governorates.abroad]])
       .forEach(([id, name]) => el.gov.add(new Option(name, id)));
     el.gov.value = p && p.governorate ? p.governorate : '';
+    // Création du profil : les règles de conduite sont à accepter (Apple 1.2 / Google)
+    el.termsBox.hidden = !!p;
+    el.terms.checked = false;
   }
 
   function renderMe() {
@@ -370,6 +377,11 @@ const Social = (() => {
       return;
     }
     const first = !Account.state().profile;
+    if (first && !el.terms.checked) {
+      el.error.textContent = L.account.errors.terms;
+      el.terms.focus();
+      return;
+    }
     busy(el.save, true);
     try {
       const p = await Account.saveProfile({ pseudo, avatar, governorate: el.gov.value });
@@ -465,6 +477,7 @@ const Social = (() => {
   async function loadRanking() {
     const id = ++loadId;
     const key = Core.dayKey();
+    lastRanking = null;
     el.tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
     el.sub.textContent = tab === 'daily' ? L.ranking.sub.daily(Core.dayNumber(key)) : L.ranking.sub[tab];
     el.list.replaceChildren(message(L.ranking.loading));
@@ -478,7 +491,7 @@ const Social = (() => {
     }
   }
 
-  function row(x, { mine, who, sub, points, small }) {
+  function row(x, { mine, who, sub, points, small, user = null }) {
     const li = document.createElement('li');
     li.className = ['ranking-row', mine && 'me', x.rank <= 3 && `top${x.rank}`].filter(Boolean).join(' ');
     const id = span('id');
@@ -491,23 +504,30 @@ const Social = (() => {
     pts.append(span('val', L.points(points)));
     if (small) pts.append(span('small', small));
     li.append(span('rank', medal(x.rank)), person, pts);
+    // ⋯ = 🚩 signaler / 🚫 bloquer ce joueur (js/moderation.js)
+    if (user && typeof Moderation !== 'undefined') li.append(Moderation.button(user, { context: 'ranking' }));
     return li;
   }
 
+  let lastRanking = null; // dernier classement affiché (ré-affiché si un joueur est bloqué / débloqué)
+
   function renderRanking(data) {
+    lastRanking = data;
     const st = Account.state();
     const top = Array.isArray(data.top) ? data.top : [];
     const gov = (g) => (g ? L.governorates[g] || g : '');
+    const blocked = (x) => !!x.id && !x.me && typeof Moderation !== 'undefined' && Moderation.isBlocked(x.id);
     el.list.replaceChildren(...(top.length ? top.map((x) => (tab === 'gov'
       ? row(x, {
         mine: x.governorate === data.mine, who: gov(x.governorate), points: x.points, small: L.ranking.players(x.players),
       })
-      : row(x, {
+      : row(blocked(x) ? { ...x, avatar: '🚫' } : x, {
         mine: !!x.me,
-        who: x.pseudo,
-        sub: gov(x.governorate),
+        who: blocked(x) ? L.moderation.hidden : x.pseudo,
+        sub: blocked(x) ? '' : gov(x.governorate),
         points: tab === 'daily' ? x.score : x.points,
         small: tab === 'daily' ? '' : L.ranking.games(x.games),
+        user: x.id && !x.me ? { id: x.id, pseudo: x.pseudo, avatar: x.avatar } : null,
       }))) : [message(L.ranking.empty[tab])]));
 
     let me = '';
@@ -607,6 +627,12 @@ const Social = (() => {
     el.avatarLabel.textContent = L.account.avatar;
     el.govLabel.textContent = L.account.governorate;
     el.save.textContent = L.account.save;
+    el.termsLabel.textContent = L.account.terms;
+    el.termsLink.textContent = L.account.termsLink;
+    el.terms.addEventListener('change', () => { if (el.terms.checked) el.error.textContent = ''; });
+    if (typeof Moderation !== 'undefined') {
+      Moderation.onChange(() => { if (lastRanking && tab !== 'gov' && $('#screen-ranking').classList.contains('active')) renderRanking(lastRanking); });
+    }
     el.edit.textContent = L.account.edit;
     el.signout.textContent = L.account.signout;
     el.del.textContent = L.account.delete;

@@ -260,6 +260,14 @@ details[open] summary { margin-bottom: 10px; }
 /* Joueurs */
 .p-avatar { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: var(--bg); font-size: 1.6rem; }
 .rrow.banned { opacity: 0.65; border-style: dashed; }
+/* 🚩 Joueurs signalés */
+.pr-title { margin: 18px 0 4px; font-size: 1.15rem; }
+.pr-title:first-child { margin-top: 0; }
+.prow { border-inline-start: 4px solid var(--ko); }
+.prow.banned { opacity: 1; border-style: solid; border-inline-start-color: var(--muted); }
+.pr-items { margin: 6px 0 0; padding-inline-start: 18px; font-size: 0.88rem; }
+.pr-items li { margin: 2px 0; }
+.pr-items q { background: #FEF3C7; padding: 0 4px; border-radius: 4px; }
 
 /* Thèmes */
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }

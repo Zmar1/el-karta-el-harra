@@ -673,6 +673,11 @@
           <p id="acc-avatar-label" class="acc-label"></p>
           <div id="acc-avatars" class="avatar-grid" role="radiogroup" aria-labelledby="acc-avatar-label"></div>
           <label class="select-field"><span id="acc-gov-label"></span><select id="acc-gov"></select></label>
+          <!-- Règles de conduite (exigées par Apple / Google) : à accepter à la création du profil -->
+          <div id="acc-terms-box" class="acc-terms" hidden>
+            <label class="pl-check"><input type="checkbox" id="acc-terms"><span id="acc-terms-label"></span></label>
+            <a id="acc-terms-link" class="acc-terms-link" href="confidentialite.html#regles"></a>
+          </div>
           <button type="submit" id="acc-save" class="btn primary"></button>
         </form>
       </div>
@@ -698,6 +703,32 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- 🚩 Signaler / 🚫 bloquer un joueur (js/moderation.js) : depuis le classement, les amis, une salle en ligne -->
+  <div id="player" class="sheet ask player-sheet" hidden>
+    <div class="sheet-card ask-card" role="dialog" aria-modal="true" aria-labelledby="pl-title">
+      <button type="button" id="pl-close" class="icon-btn sheet-close">✕</button>
+      <div id="pl-av" class="ask-icon" aria-hidden="true"></div>
+      <h2 id="pl-title" class="sheet-title"></h2>
+      <div id="pl-main">
+        <p id="pl-lead" class="ask-text"></p>
+        <div class="ask-actions">
+          <button type="button" id="pl-report" class="btn primary"></button>
+          <button type="button" id="pl-block" class="btn ghost"></button>
+        </div>
+      </div>
+      <div id="pl-form" hidden>
+        <p id="pl-why" class="ask-text"></p>
+        <div id="pl-reasons" class="pl-reasons" role="radiogroup" aria-labelledby="pl-why"></div>
+        <label id="pl-also-box" class="pl-check"><input type="checkbox" id="pl-also" checked><span id="pl-also-label"></span></label>
+        <p id="pl-error" class="acc-error" role="alert"></p>
+        <div class="ask-actions">
+          <button type="button" id="pl-send" class="btn primary"></button>
+          <button type="button" id="pl-back" class="btn ghost"></button>
+        </div>
+      </div>
+      <p id="pl-contact" class="pl-contact"></p>
+    </div>
+  </div>
   <!-- 🎮 Invitation d'un ami reçue (js/friends.js) : visible sur tous les écrans -->
   <div id="invite" class="invite-banner" role="alertdialog" aria-labelledby="invite-title" hidden>
     <span id="invite-av" class="invite-av" aria-hidden="true"></span>
@@ -744,6 +775,8 @@
   <script src="js/core.js"></script>
   <!-- 🔔 Rappel du défi du jour (application seulement, avec accord) -->
   <script src="js/reminder.js"></script>
+  <!-- 🚩 Signaler / 🚫 bloquer un joueur (utilisé par le classement, les amis et le jeu en ligne) -->
+  <script src="js/moderation.js"></script>
   <script src="js/modes/duel.js"></script>
   <script src="js/modes/single.js"></script>
   <!-- Rubrique « 🔐 كلمة السرّ » (jeu ; les mots sont dans js/words.js, chargé plus haut) -->

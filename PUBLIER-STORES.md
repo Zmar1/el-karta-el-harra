@@ -3,6 +3,10 @@
 > Ordre conseillé : **Google Play d'abord** (Windows suffit, 25 $ une seule fois), **App Store ensuite** (Mac obligatoire,
 > 99 $ par an). Les questions se mettent à jour toutes seules depuis la base : on ne republie l'appli que si le code change.
 
+> ⚠️ **Avant la 1ʳᵉ publication** : Supabase → SQL Editor → exécuter `supabase/maj/52-signaler-bloquer.sql`
+> (🚩 signaler / 🚫 bloquer un joueur, exigé par Apple et Google). Ensuite, **chaque jour** : page admin →
+> **👥 Joueurs → 🚩 Joueurs signalés** (pastille rouge sur l'onglet) → traiter en **moins de 24 h**.
+
 ---
 
 ## 🤖 PARTIE 1 — Google Play (Android)
@@ -41,12 +45,12 @@
 | Règles de confidentialité | `https://zmar1.github.io/el-karta-el-harra/confidentialite.html` |
 | Accès à l'application | **Certaines fonctionnalités sont limitées** → *Ajouter des instructions* : nom « Compte facultatif », identifiant/mot de passe : laisser vide, autres infos : `No account needed to play. Online play (🌐), friends (👥) and leaderboards need a free sign-in: tap 👤, enter ANY e-mail address you own and type the code received (sign-up is open).` |
 | Annonces | **Non**, pas de publicité |
-| Classification du contenu | Catégorie **Jeu** → questionnaire : pas de violence, pas de sexe, pas de jeux d'argent, pas de drogue ; **interaction entre utilisateurs : Oui** (jeu en ligne 🌐, amis 👥, pseudos dans les classements) mais **pas de chat / messages libres**, pas de partage de position, pas d'achats → tout public. Pseudos filtrés (mots grossiers refusés, `maj/42`), avatars = emojis imposés, bannissement depuis l'admin |
+| Classification du contenu | Catégorie **Jeu** → questionnaire : pas de violence, pas de sexe, pas de jeux d'argent, pas de drogue ; **interaction entre utilisateurs : Oui** (jeu en ligne 🌐, amis 👥, pseudos dans les classements) mais **pas de chat / messages libres**, pas de partage de position, pas d'achats → tout public. Pseudos filtrés (mots grossiers refusés, `maj/42`), avatars = emojis imposés, **signaler / bloquer un joueur** (bouton « ⋯ », `maj/52`), règles de conduite acceptées à la création du compte, bannissement depuis l'admin |
 | Public cible | **13 ans et plus** (évite le programme « Familles ») · l'appli n'est pas destinée aux enfants |
 | Sécurité des données | Collecte : **Infos personnelles → Adresse e-mail** (gestion du compte), **Nom** (le pseudo) et **ID utilisateur** + **Activité dans l'application → Autres contenus générés par l'utilisateur** (réponse signalée 📮) et **Autres actions** (scores, liste d'amis). Toutes : non partagées · chiffrées en transit · **suppression possible** · collecte **facultative** · finalité **Fonctionnement de l'appli** / **Gestion du compte**. Le rappel 🔔 est une notification **locale** : aucune donnée envoyée, rien à déclarer |
 | Suppression du compte | Lien : la page de confidentialité (section 5) — et c'est possible dans l'appli (👤 حسابي → 🗑️) |
 | Applis gouvernementales / financières / santé | Non |
-| Catégorie | **Jeux → Quiz** · e-mail de contact : marwen1.zarrouki@gmail.com |
+| Catégorie | **Jeux → Quiz** · e-mail de contact : qallebellaaba@gmail.com |
 
 ### Étape 6 · Fiche du Play Store (Croissance → Présence sur le Play Store → Fiche principale)
 Images : `npm run store:assets` les fabrique dans `store/` :
@@ -207,6 +211,10 @@ Puis remplis :
    > The app is a Tunisian-dialect (Arabic) quiz game with offline content, native sharing and local multiplayer modes.
    > Notifications are optional: a daily-challenge reminder (local notification, no server) is offered only after
    > the first daily challenge is completed. Nicknames shown in leaderboards are filtered and can be banned by the admin.
+   > User safety (guideline 1.2): users accept the community rules (zero tolerance) when creating their profile; the
+   > "⋯" button next to any other player (leaderboards, friends, online rooms) lets you REPORT or BLOCK that player.
+   > Reports are reviewed within 24 hours (rename / suspension / ban); a player reported by 3 users is suspended
+   > automatically. Rules and contact: https://zmar1.github.io/el-karta-el-harra/confidentialite.html#regles
 6. **Soumettre pour examen** → réponse en général sous 24 à 48 h.
 
 ### Points qu'Apple vérifie (déjà prêts)
@@ -215,8 +223,12 @@ Puis remplis :
   « Sign in with Apple ».
 - ✅ Contenu jouable **hors ligne**, partage natif, modes multijoueur, rappel quotidien : l'appli n'est pas « un simple
   site web emballé » (règle 4.2). En cas de refus sur ce point, réponds poliment dans le *Resolution Center* en listant ces fonctions.
-- ✅ **Contenu généré par les joueurs** (règle 1.2 : les pseudos) : filtre des mots grossiers (`maj/42`), bannissement
-  dans l'admin (👥 Joueurs), e-mail de contact dans la politique de confidentialité.
+- ✅ **Contenu généré par les joueurs** (règle 1.2 : pseudos, réponses écrites en ligne) — les 4 points exigés :
+  1. **règles acceptées** à la création du profil (case « قواعد اللعب », page `confidentialite.html#regles`, aucune tolérance) ;
+  2. **filtre** des pseudos grossiers (`maj/42`) ;
+  3. **signaler** et **bloquer** un joueur : bouton « ⋯ » (classements, amis, salle en ligne) → `maj/52` ;
+  4. **réaction sous 24 h** : page admin → 👥 Joueurs → 🚩 (bannir / renommer) + suspension automatique à 3 signalements ;
+     **e-mail de contact** dans l'appli (fenêtre de signalement) et dans la politique de confidentialité.
 - ✅ **Notifications demandées au bon moment** (après le 1ᵉʳ défi du jour, avec une explication), jamais au lancement.
 - ✅ **Manifeste de confidentialité** (`PrivacyInfo.xcprivacy`, étape 2) cohérent avec la rubrique « Confidentialité de l'app ».
 

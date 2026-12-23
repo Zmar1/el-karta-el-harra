@@ -131,6 +131,21 @@ async function main() {
     if (write.ok) fail('Une partie a pu être envoyée SANS compte ! Ré-exécute supabase/maj/02-comptes-classements.sql');
     else ok('Envoi de parties et profils : réservés aux joueurs connectés');
     await peek('Profils des joueurs, pour un visiteur anonyme', 'profiles?select=pseudo&limit=1');
+
+    // 🚩 / 🚫 Signaler et bloquer un joueur (exigé par Apple et Google) : motif invalide → refus, rien n'est enregistré
+    const probe = await call(`${base}/rest/v1/rpc/report_player`, {
+      method: 'POST', headers: headers(key),
+      body: JSON.stringify({ p_user: '00000000-0000-0000-0000-000000000000', p_reason: '__diagnostic__' }),
+    });
+    if (probe.status === 404 && !/report_invalid/.test(probe.text)) {
+      fail('Signaler / bloquer un joueur PAS installé (exigé par les stores) : exécute supabase/maj/52-signaler-bloquer.sql');
+    } else if (/report_invalid/.test(probe.text)) {
+      ok('Signaler / bloquer un joueur : installé (maj/52)');
+      if (week.json.top[0] && !week.json.top[0].id) warn('Classements sans identifiant de joueur : ré-exécute supabase/maj/52-signaler-bloquer.sql');
+      await peek('Signalements de joueurs, pour un visiteur anonyme', 'player_reports?select=id&limit=1');
+    } else {
+      warn(`Signaler un joueur : réponse inattendue (HTTP ${probe.status}) ${short(probe.text, 120)}`);
+    }
   } else {
     warn(`Classements : réponse inattendue (HTTP ${week.status}) ${short(week.text, 120)}`);
   }

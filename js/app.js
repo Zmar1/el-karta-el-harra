@@ -575,6 +575,7 @@ const App = (() => {
   // true = le retour a servi dans l'appli ; false = accueil sans fenêtre ouverte (on peut quitter)
   function goBack() {
     if (Core.askOpen()) { Core.closeAsk(); return true; }
+    if (Moderation.isOpen()) { Moderation.close(); return true; }
     if (Friends.bannerOpen()) { Friends.closeBanner(); return true; }
     if (isShown(el.help)) { closeHelp(); return true; }
     if (isShown(accountSheet)) { $('#acc-close').click(); return true; }
@@ -594,7 +595,7 @@ const App = (() => {
     let skipPop = false;
     const guarded = () => !!(history.state && history.state[KEY]);
     const idle = () => el.home.classList.contains('active')
-      && !Core.askOpen() && !isShown(el.help) && !isShown(accountSheet) && !isShown($('#ask'));
+      && !Core.askOpen() && !Moderation.isOpen() && !isShown(el.help) && !isShown(accountSheet) && !isShown($('#ask'));
     function syncBack() {
       if (!idle()) {
         if (!guarded()) history.pushState({ [KEY]: true }, '');
@@ -611,7 +612,7 @@ const App = (() => {
     let syncId = null;
     const watch = new MutationObserver(() => { clearTimeout(syncId); syncId = setTimeout(syncBack, 0); });
     $$('.screen').forEach((s) => watch.observe(s, { attributes: true, attributeFilter: ['class'] }));
-    [el.help, accountSheet, $('#ask')].forEach((n) => n && watch.observe(n, { attributes: true, attributeFilter: ['hidden'] }));
+    [el.help, accountSheet, $('#ask'), $('#player')].forEach((n) => n && watch.observe(n, { attributes: true, attributeFilter: ['hidden'] }));
   }
 
   /* ---------- Liens partagés ---------- */
@@ -646,6 +647,7 @@ const App = (() => {
   renderHelp();
   renderPartners();
   Core.updateSoundButtons();
+  Moderation.init(); // 🚩 / 🚫 : liste des joueurs bloqués (avant les écrans qui l'utilisent)
   Social.init(); // avant handleLink : récupère d'abord le retour de Google (#access_token=…)
   Friends.init(); // 👥 amis : demandes et invitations reçues (bandeau / notification)
 

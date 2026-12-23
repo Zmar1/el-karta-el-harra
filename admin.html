@@ -23,7 +23,7 @@
       <button type="button" data-tab="reports">📮 Signalements <span id="reports-badge" class="badge" hidden></span></button>
       <button type="button" data-tab="topics">🎨 Thèmes</button>
       <button type="button" data-tab="kelma">🔐 Mots</button>
-      <button type="button" data-tab="players">👥 Joueurs</button>
+      <button type="button" data-tab="players">👥 Joueurs <span id="players-badge" class="badge" hidden></span></button>
     </nav>
     <div id="me" class="me" hidden>
       <span id="me-email"></span>
@@ -186,6 +186,23 @@
 
     <!-- ================= Joueurs (modération) ================= -->
     <section id="view-players" class="view" hidden>
+      <!-- 🚩 Joueurs signalés depuis le jeu (supabase/maj/52-signaler-bloquer.sql) : à traiter en moins de 24 h -->
+      <h2 class="pr-title">🚩 Joueurs signalés</h2>
+      <p class="muted">Apple et Google exigent une réaction <b>en moins de 24 h</b> : bannir (ou renommer) le joueur,
+        ou classer sans suite. Dès <b>3 joueurs différents</b> en 7 jours, le compte est suspendu automatiquement
+        (🤖) en attendant ta décision.</p>
+      <div class="toolbar">
+        <select id="pr-status" aria-label="Statut des signalements">
+          <option value="pending">⏳ À traiter</option>
+          <option value="done">✅ Traités</option>
+          <option value="dismissed">❌ Sans suite</option>
+        </select>
+        <button type="button" id="pr-reload" class="btn">🔄 Actualiser</button>
+      </div>
+      <p id="pr-summary" class="summary"></p>
+      <div id="pr-list" class="list"></div>
+
+      <h2 class="pr-title">👥 Tous les joueurs</h2>
       <p class="muted">Joueurs inscrits (pseudo visible dans les classements). Un joueur <b>banni</b> disparaît des
         classements et ses nouvelles parties ne comptent plus. Les e-mails ne sont jamais affichés ici.</p>
       <div class="toolbar">

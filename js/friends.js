@@ -7,6 +7,7 @@
  *      ➕ recherche dès 2 lettres → on choisit son ami dans la liste
  *      👥 mes amis : « 🎮 العب » = salle en ligne créée + invitation envoyée · demandes envoyées
  *  - Dans une salle en ligne : « 📨 ادعيه » pour les amis absents, « ➕ » pour devenir ami avec un joueur.
+ *  - « ⋯ » sur chaque joueur : 🚩 signaler / 🚫 bloquer (js/moderation.js) ; section « 🚫 » pour débloquer.
  *  - Invitation reçue : bandeau « X يستدعيك » sur n'importe quel écran (notification Android si l'appli est
  *    en arrière-plan) → « يلّا ندخل » = on entre directement dans la salle.
  *  - Réception : canal Realtime privé « user:<mon id> » (seul le serveur y écrit) + vérification de la boîte
@@ -135,6 +136,7 @@ const Friends = (() => {
     try {
       const data = await Account.rpc('friends_list');
       list = Array.isArray(data) ? data.map(cleanFriend).filter(Boolean) : [];
+      if (typeof Moderation !== 'undefined') list = list.filter((f) => !Moderation.isBlocked(f.id)); // ancienne base
       requests = list.filter((f) => f.status === 'incoming').length;
       detectChanges(list);
     } catch (_) { /* hors ligne / SQL pas encore exécuté : on garde la dernière liste */ }
@@ -194,6 +196,10 @@ const Friends = (() => {
     const inv = cleanInvite(p);
     if (!inv || seen.has(inv.id)) return;
     seen.add(inv.id);
+    if (typeof Moderation !== 'undefined' && Moderation.isBlocked(inv.from)) { // joueur bloqué : ignorée
+      dismiss(inv);
+      return;
+    }
     if (typeof Online !== 'undefined' && Online.room() === inv.room) { // déjà dans cette salle
       dismiss(inv);
       return;
@@ -376,7 +382,7 @@ const Friends = (() => {
       if (r.status === 'none') action = button(T.addOne, 'play', () => addResult(r), `${T.addOne} ${r.pseudo}`);
       else if (r.status === 'incoming') action = button(T.accept, 'yes', () => respond(r, true).then(() => markResult(r, 'friend')));
       else action = node('span', 'fr-state', r.status === 'friend' ? T.already : T.pending);
-      const li = row(r, [action]);
+      const li = row(r, [action], r, 'search');
       const gov = r.governorate && L.governorates[r.governorate];
       if (gov) li.querySelector('.nm').append(node('small', 'fr-sub', `📍 ${gov}`));
       return li;
@@ -522,9 +528,11 @@ const Friends = (() => {
     return b;
   }
 
-  function row(f, actions) {
+  function row(f, actions, user = f, context = 'friends') {
     const li = node('li', 'on-pl fr-row');
     li.append(node('span', 'av', f.avatar), node('span', 'nm', f.pseudo), ...actions);
+    // ⋯ = 🚩 signaler / 🚫 bloquer (js/moderation.js)
+    if (user && user.id && typeof Moderation !== 'undefined') li.append(Moderation.button(user, { context }));
     return li;
   }
 
@@ -555,7 +563,7 @@ const Friends = (() => {
       top.push(section(T.invitesTitle, invites.map((inv) => row(inv, [
         button(T.join, 'play', () => accept(inv)),
         button('✕', 'no', () => dismiss(inv), T.later),
-      ]))));
+      ], inv.from ? { id: inv.from, pseudo: inv.pseudo, avatar: inv.avatar } : null, 'invite'))));
     }
     if (incoming.length) {
       top.push(section(T.requests, incoming.map((f) => row(f, [
@@ -591,6 +599,17 @@ const Friends = (() => {
       parts.push(section(T.outgoing, outgoing.map((f) => row(f, [
         button('✕', 'no', () => remove(f), `${T.remove} ${f.pseudo}`),
       ]))));
+    }
+    // 🚫 Joueurs bloqués : on peut retirer le blocage
+    const blockedList = typeof Moderation !== 'undefined' ? Moderation.list() : [];
+    if (blockedList.length) {
+      const M = L.moderation;
+      parts.push(section(M.listTitle, blockedList.map((b) => {
+        const li = node('li', 'on-pl fr-row fr-blocked');
+        li.append(node('span', 'av', '🚫'), node('span', 'nm', b.pseudo),
+          button(M.unblockShort, '', () => Moderation.unblock(b), `${M.unblock} · ${b.pseudo}`));
+        return li;
+      })));
     }
     el.lists.replaceChildren(...parts);
   }
@@ -674,6 +693,20 @@ const Friends = (() => {
     });
     started = true;
     renderBadge();
+    // Joueur bloqué / débloqué : listes à jour, invitation de ce joueur retirée
+    if (typeof Moderation !== 'undefined') {
+      Moderation.onChange(() => {
+        invites.filter((x) => Moderation.isBlocked(x.from)).forEach((x) => {
+          if (shown && shown.id === x.id) hideBanner();
+          dismiss(x);
+        });
+        if (results.length) {
+          results = results.filter((r) => !Moderation.isBlocked(r.id));
+          renderResults();
+        }
+        render();
+      });
+    }
     if (!enabled()) return;
 
     // Connexion / déconnexion / autre compte : on recharge (pas à chaque partie envoyée)
