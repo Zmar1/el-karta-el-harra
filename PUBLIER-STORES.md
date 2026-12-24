@@ -172,6 +172,8 @@ Nouvelle release → envoyer.
 - **Supported Destinations** : garde **iPhone** seulement (retire iPad et Mac) → pas de captures iPad à fournir.
 - **Signing & Capabilities** → coche *Automatically manage signing* → *Team* : ton compte développeur.
 - **Info** → ajoute la clé `App Uses Non-Exempt Encryption` = **NO** (l'appli n'utilise que le HTTPS standard).
+- **Info → URL Types → +** : *Identifier* `tn.kartaharra.app`, *URL Schemes* `kartaharra` (les liens partagés et le
+  lien de connexion de l'e-mail ouvrent l'appli, comme sur Android).
 - **Manifeste de confidentialité** (exigé par Apple depuis 2024) : si `App/App/PrivacyInfo.xcprivacy` n'existe pas,
   **File → New → File… → App Privacy** (cible *App*), puis ouvre-le en *Source Code* et colle :
   ```xml
@@ -254,4 +256,34 @@ Puis remplis :
 ### Mises à jour iOS
 *Version* (1.2…) et/ou *Build* +1 dans Xcode → `npm run ios` → **Product → Archive** → Upload → nouvelle version dans
 App Store Connect → Soumettre.
+
+---
+
+## 📵 PARTIE 3 — Après les stores : « application seulement » (plus de version web)
+
+Le site `https://zmar1.github.io/el-karta-el-harra/` reste en ligne, mais ne montre plus le jeu : il affiche la page
+**« 📲 حمّل التطبيق »** (`telecharger.html`) avec les boutons Google Play / App Store.
+
+**Ce qui reste en ligne (obligatoire)** : la **page de confidentialité** (exigée par les stores), la **page admin**, et
+le site lui-même, qui sert de « relais » : un **lien partagé** depuis l'appli (🤝 défi, 🌐 invitation à une salle,
+🗓️ défi du jour) ou le **lien de connexion reçu par e-mail** ouvre directement l'appli (`kartaharra://`) ; si l'appli
+n'est pas installée, Android envoie vers Google Play.
+
+### Quand ?
+Quand l'appli est **en production** sur Google Play (et sur l'App Store si tu veux aussi les iPhone). Tant que
+l'iPhone n'est pas publié, les joueurs iPhone n'auront plus rien : attends idéalement les deux.
+
+### Comment (2 minutes)
+1. `js/config.js` :
+   - `webGame: false`
+   - `playStoreUrl` : déjà rempli (`https://play.google.com/store/apps/details?id=tn.kartaharra.app`)
+   - `appStoreUrl` : colle l'adresse de la fiche App Store (App Store Connect → ta fiche → *Afficher sur l'App Store*)
+2. Double-clique sur `publier.bat`. C'est tout : pas besoin de republier l'appli (le réglage n'a aucun effet dedans).
+3. Vérifie sur un téléphone : `https://zmar1.github.io/el-karta-el-harra/` → page « 📲 حمّل التطبيق ».
+
+Revenir en arrière : `webGame: true` puis `publier.bat`.
+
+⚠️ Ne supprime **pas** le dépôt GitHub ni GitHub Pages : la page de confidentialité, l'admin et les liens partagés en
+dépendent. (Le dépôt peut rester public ; pour le rendre privé, voir la discussion « dépôt privé » : il faut alors un
+dépôt public séparé pour le site, ou GitHub Pro.)
 

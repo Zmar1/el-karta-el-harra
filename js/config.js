@@ -21,6 +21,13 @@ const CONFIG = {
   googleLogin: false,
   // Adresse publique du jeu : utilisée dans les liens partagés depuis l'application Android
   siteUrl: 'https://zmar1.github.io/el-karta-el-harra/',
+  // 🌐 Version web jouable dans le navigateur. false = « application seulement » : le site montre la page
+  //    telecharger.html (liens vers les stores ; un lien partagé ou de connexion ouvre directement l'application).
+  //    La page de confidentialité et la page admin restent en ligne. (Sans effet dans l'application elle-même.)
+  webGame: true,
+  // Pages des stores (page « 📲 حمّل التطبيق ») ; vide = bouton masqué
+  playStoreUrl: 'https://play.google.com/store/apps/details?id=tn.kartaharra.app',
+  appStoreUrl: '',
   // Lien « 📣 أعلن معانا » en bas de l'accueil (annonceurs) ; vide = lien masqué
   contactEmail: 'qallebellaaba@gmail.com',
   // Carte partenaire sur l'accueil (une seule, discrète, marquée « إشهار », aucun pistage) ; null = masquée.

@@ -616,10 +616,11 @@ const App = (() => {
   }
 
   /* ---------- Liens partagés ---------- */
-  function handleLink() {
-    const { hash } = location;
+  // fromApp : lien reçu par l'application (kartaharra://open?h=…) ; sinon l'adresse de la page (#…)
+  function handleLink(fromApp = null) {
+    const hash = fromApp !== null ? `#${String(fromApp).replace(/^#/, '')}` : location.hash;
     if (!hash || hash.length < 2) return false;
-    history.replaceState(null, '', location.href.split('#')[0]);
+    if (fromApp === null) history.replaceState(null, '', location.href.split('#')[0]);
     if (hash === '#daily') {
       openDaily();
       return true;
@@ -656,6 +657,31 @@ const App = (() => {
   if (!linked && !store.get('helpSeen', false)) {
     store.set('helpSeen', true);
     setTimeout(() => Core.toast(L.welcome), 600);
+  }
+
+  /* ---------- 📲 Liens kartaharra://open?h=… (page telecharger.html du site, version web désactivée) ---------- */
+  // h = « c=… » (défi), « room=… » (salle en ligne), « daily », « rank », ou « access_token=… » (lien de l'e-mail)
+  async function openAppUrl(url) {
+    let h = '';
+    try {
+      const u = new URL(String(url || ''));
+      h = (u.searchParams.get('h') || u.hash || '').replace(/^#/, '');
+    } catch (_) { return; }
+    if (!h) return;
+    if (/(^|&)(access_token|error)=/.test(h)) { // connexion par le lien reçu par e-mail
+      Social.onRedirect(await Account.acceptRedirect(h), true);
+      return;
+    }
+    const active = $('.screen.active');
+    const playing = active && ['screen-single', 'screen-duel', 'screen-kelma', 'screen-online'].includes(active.id);
+    if (playing && !(await Core.ask(L.friends.joinAsk))) return; // une partie en cours n'est jamais coupée sans accord
+    if (playing) home();
+    handleLink(h);
+  }
+  if (NativeApp) {
+    NativeApp.addListener('appUrlOpen', (e) => { openAppUrl(e && e.url); });
+    // Appli lancée par le lien (elle était fermée)
+    NativeApp.getLaunchUrl().then((r) => { if (r && r.url) openAppUrl(r.url); }).catch(() => { /* ignoré */ });
   }
 
   /* ---------- Questions de la base de données (js/data.js) ---------- */

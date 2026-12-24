@@ -251,6 +251,10 @@ const Account = (() => {
     if (!fromHash && !fromQuery) return null;
     const p = new URLSearchParams(fromHash ? hash.slice(1) : query.slice(1));
     history.replaceState(null, '', `${location.origin}${location.pathname}`);
+    return applyRedirect(p);
+  }
+
+  function applyRedirect(p) {
     if (p.get('error')) return { error: p.get('error_description') || p.get('error') };
     const s = saveSession({
       access_token: p.get('access_token'),
@@ -259,6 +263,16 @@ const Account = (() => {
       expires_in: p.get('expires_in'),
     });
     return s ? { signedIn: true } : { error: 'session' };
+  }
+
+  // Lien de connexion reçu par l'application (kartaharra://open?h=access_token=…, via la page telecharger.html)
+  async function acceptRedirect(raw) {
+    if (!enabled) return null;
+    const p = new URLSearchParams(String(raw || '').replace(/^[#?]/, ''));
+    if (!p.get('access_token') && !p.get('error')) return null;
+    const r = applyRedirect(p);
+    if (r.signedIn) await afterSignIn();
+    return r;
   }
 
   async function afterSignIn() {
@@ -432,6 +446,7 @@ const Account = (() => {
     sendCode,
     verifyCode,
     signInWithGoogle,
+    acceptRedirect,
     signOut,
     deleteAccount,
     saveProfile,

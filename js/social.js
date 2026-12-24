@@ -674,23 +674,32 @@ const Social = (() => {
 
     const redirect = await Account.init(); // lit d'abord le retour de Google dans l'adresse
     renderHome();
-    if (redirect && redirect.error) {
-      Core.toast(L.account.errors.google);
-    } else if (redirect && redirect.signedIn) {
-      const st = Account.state();
-      if (st.profile) {
-        Core.toast(L.account.welcome(st.profile.pseudo));
-        afterSignIn();
-      } else {
-        openAccount('profile');
-      }
+    if (redirect) onRedirect(redirect);
+    else syncDaily();
+  }
+
+  // Retour d'une connexion par lien (Google, ou lien de l'e-mail ouvert dans l'application) : bienvenue ou profil à créer
+  function onRedirect(redirect, fromEmail = false) {
+    if (!redirect) return;
+    if (redirect.error) {
+      Core.toast(fromEmail ? L.account.errors.code : L.account.errors.google);
+      return;
+    }
+    if (!redirect.signedIn) return;
+    if (!el.sheet.hidden) closeAccount();
+    setPending('');
+    const st = Account.state();
+    if (st.profile) {
+      Core.toast(L.account.welcome(st.profile.pseudo));
+      renderHome();
+      afterSignIn();
     } else {
-      syncDaily();
+      openAccount('profile');
     }
   }
 
   return {
-    init, renderHome, openAccount, openProfile, renderProfile, openRanking, afterGame, clearEnd, syncDaily,
+    init, renderHome, openAccount, openProfile, renderProfile, openRanking, afterGame, clearEnd, syncDaily, onRedirect,
   };
 })();
 
