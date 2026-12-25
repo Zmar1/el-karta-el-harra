@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
   <!-- Calligraphie du titre : uniquement les lettres de « الكارطة الحارّة » (quelques Ko au lieu de la police entière) -->
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&text=%D8%A7%D9%84%D9%83%D8%A7%D8%B1%D8%B7%D8%A9%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B1%D9%91%D8%A9&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=29">
+  <link rel="stylesheet" href="css/style.css?v=30">
 
 </head>
 <body>
@@ -52,7 +52,9 @@
             <linearGradient id="hs-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A7BD0"/><stop offset="1" stop-color="#083D77"/></linearGradient>
           </defs>
           <rect width="360" height="130" fill="url(#hs-sky)"/>
+          <circle class="sun-glow" cx="292" cy="34" r="26" fill="#F2C14E"/>
           <circle class="sun" cx="292" cy="34" r="17" fill="#F2C14E"/>
+          <g class="cloud"><ellipse cx="60" cy="22" rx="18" ry="6"/><ellipse cx="72" cy="18" rx="12" ry="7"/><ellipse cx="50" cy="19" rx="9" ry="5"/></g>
           <path class="gull" d="M40 34q6-7 12 0q6-7 12 0"/>
           <path class="gull g2" d="M96 50q4-5 8 0q4-5 8 0"/>
           <g class="town">
@@ -75,6 +77,9 @@
             <circle cx="238" cy="60" r="7"/><circle cx="246" cy="56" r="5"/><circle cx="231" cy="55" r="4"/>
           </g>
           <path class="sea" fill="url(#hs-sea)" d="M-40 112q15-6 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V130H-40z"/>
+          <!-- Felouque qui traverse la baie -->
+          <g class="boat"><path d="M0 111h22l-4 6H4z" fill="#FFFDF8"/><path d="M11 110V92l9 16z" fill="#E70013"/><path d="M10 110V96l-7 12z" fill="#FFFDF8"/></g>
+          <path class="sea sea2" fill="#1C66B8" fill-opacity=".55" d="M-40 118q15-5 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V130H-40z"/>
         </svg>
         <div class="hero-top">
           <button type="button" id="home-brand" class="hero-brand">
@@ -82,6 +87,17 @@
             <h1>الكارطة <span class="accent">الحارّة</span></h1>
           </button>
           <p class="tagline"><img src="img/flag-tn.svg" alt="" width="16" height="16"> لعبة أسئلة 100% تونسية</p>
+          <!-- 📲 Version web : l'appli se télécharge (Android / App Store) -->
+          <div id="home-stores" class="home-stores" hidden>
+            <a id="store-android" class="store-badge" href="telecharger.html" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3DDC84" d="M3.5 18a8.5 8.5 0 0 1 17 0z"/><path d="M7.2 10.6 5.6 8M16.8 10.6 18.4 8" stroke="#3DDC84" stroke-width="1.7" stroke-linecap="round"/><circle cx="8.8" cy="14.6" r="1.1" fill="#fff"/><circle cx="15.2" cy="14.6" r="1.1" fill="#fff"/></svg>
+              <span><small id="store-android-sub"></small><b>Android</b></span>
+            </a>
+            <a id="store-ios" class="store-badge" href="telecharger.html" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="as-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1AC8FC"/><stop offset="1" stop-color="#1D6FF2"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#as-g)"/><path d="M8.2 17.4 12 9.6M15.8 17.4 12 9.6M7.4 14.6h9.2" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>
+              <span><small id="store-ios-sub"></small><b>App Store</b></span>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -327,7 +343,7 @@
       <div id="kelma-setup" class="kelma-view panel kelma-panel">
         <div class="hero-emoji" aria-hidden="true">🔐</div>
         <h1 id="kelma-title"></h1>
-        <!-- Règles repliées : ouvertes automatiquement la 1ʳᵉ fois seulement, puis via « ℹ️ » -->
+        <!-- Règles repliées : affichées seulement si on touche « ℹ️ كيفاش نلعبو؟ » -->
         <details id="kelma-howto" class="kelma-howto">
           <summary id="kelma-howto-label"></summary>
           <p id="kelma-lead" class="subtitle"></p>

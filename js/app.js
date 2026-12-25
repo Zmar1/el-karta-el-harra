@@ -854,6 +854,14 @@ const App = (() => {
       Sound.play('pick');
       openStore();
     });
+    // 📲 Badges Android / App Store sous le slogan (version web) : l'appli se télécharge
+    const cfg = typeof CONFIG === 'object' && CONFIG ? CONFIG : {};
+    const android = cfg.apkUrl || cfg.playStoreUrl;
+    $('#store-android').href = android || 'telecharger.html';
+    $('#store-android-sub').textContent = android ? L.home.storeGet : L.home.storeSoon;
+    $('#store-ios').href = cfg.appStoreUrl || 'telecharger.html';
+    $('#store-ios-sub').textContent = cfg.appStoreUrl ? L.home.storeGet : L.home.storeSoon;
+    $('#home-stores').hidden = false;
   }
 
   // Barre du bas (avec les comptes) : 🏠 · 🏆 الترتيب · 👥 صحابي · 👤 حسابي (bouton #home-avatar : js/social.js)

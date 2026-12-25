@@ -12,7 +12,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'www');
-const INCLUDE = ['index.html', 'confidentialite.html', 'manifest.webmanifest', 'icon.svg', 'css/style.css', 'img', 'js'];
+const INCLUDE = ['index.html', 'confidentialite.html', 'telecharger.html', 'manifest.webmanifest', 'icon.svg', 'css/style.css', 'img', 'js'];
 const EXCLUDE = new Set(['js/admin.js']);
 
 function main() {

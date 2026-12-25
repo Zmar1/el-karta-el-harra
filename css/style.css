@@ -2475,6 +2475,40 @@ body {
 .kelma-teams > .kelma-team { min-width: 0; }
 .kelma-team input::placeholder { color: #A8A29A; font-weight: 600; font-size: 0.85rem; }
 .kelma-len { grid-template-columns: repeat(3, 1fr); }
+/* Sujets : grille régulière (emoji au-dessus, nom en dessous) ; « 🎲 الكل » en tête sur toute la largeur */
+.kelma-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 7px; }
+.kelma-cats .kcat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 62px;
+  padding: 7px 3px;
+  border-radius: 14px;
+  color: var(--ink);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: center;
+}
+.kelma-cats .kcat.all { grid-column: 1 / -1; flex-direction: row; min-height: 0; padding: 10px; font-size: 0.92rem; }
+.kelma-cats .kcat[aria-pressed="true"] { color: #fff; }
+.kelma-cats .kcat.all[aria-pressed="true"] { color: var(--ink); }
+.kcat-ico { font-size: 1.35rem; line-height: 1; }
+.kcat-name { font-weight: 800; overflow-wrap: anywhere; }
+.kelma-cats .kcat[data-cat][aria-pressed="true"]::before {
+  content: '✓';
+  position: absolute;
+  top: 5px;
+  inset-inline-start: 7px;
+  font-size: 0.75rem;
+  font-weight: 900;
+}
+/* Consignes repliées, courtes */
+.kelma-howto { margin: 0 0 4px; text-align: center; }
+.kelma-howto .subtitle { margin: 0 0 6px; font-size: 0.88rem; }
+.kelma-rules { font-size: 0.84rem; line-height: 1.5; gap: 4px; padding: 10px 12px; }
 
 /* Partie : scores des 2 équipes */
 .kelma-score { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -3653,6 +3687,93 @@ body {
 .ladder-step.reached .lad-state { color: var(--ok); }
 .ladder-step.current { background: #fff; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(242, 193, 78, 0.35); }
 .ladder-step.current .lad-state { color: #8A6200; }
+
+/* =====================================================================
+   Bandeau animé v2 : vagues qui bougent, felouque, soleil qui brille, nuage — + badges des stores (web)
+   ===================================================================== */
+.home-hero .hero-art { height: 200px; }
+.hero-art .sea { animation: sea-move 7s linear infinite; }
+.hero-art .sea2 { animation: sea-move-back 5s linear infinite; }
+@keyframes sea-move { from { transform: translateX(0); } to { transform: translateX(30px); } }
+@keyframes sea-move-back { from { transform: translateX(0); } to { transform: translateX(-30px); } }
+.hero-art .boat { animation: boat-sail 32s linear infinite; }
+@keyframes boat-sail {
+  0% { transform: translate(-30px, 0) rotate(0deg); }
+  25% { transform: translate(70px, 1px) rotate(-2deg); }
+  50% { transform: translate(170px, 0) rotate(1.5deg); }
+  75% { transform: translate(270px, 1px) rotate(-2deg); }
+  100% { transform: translate(390px, 0) rotate(0deg); }
+}
+.hero-art .sun-glow { opacity: 0.25; transform-box: fill-box; transform-origin: center; animation: sun-glow 4s ease-in-out infinite; }
+@keyframes sun-glow { 50% { opacity: 0.45; transform: scale(1.15); } }
+.hero-art .cloud { fill: #fff; opacity: 0.85; animation: cloud-drift 40s linear infinite; }
+@keyframes cloud-drift { from { transform: translateX(-80px); } to { transform: translateX(380px); } }
+.hero-top { justify-content: center; gap: 7px; }
+
+/* 📲 Badges Android / App Store (style « badge de store » : noir, logo + 2 lignes) */
+.home-stores { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.store-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px 5px 10px;
+  padding-inline-start: 10px;
+  padding-inline-end: 12px;
+  border-radius: 12px;
+  background: rgba(20, 22, 28, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  text-decoration: none;
+  direction: ltr;
+  box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.7);
+  transition: transform 0.15s var(--ease-back);
+}
+.store-badge:active { transform: scale(0.95); }
+.store-badge svg { flex: none; width: 22px; height: 22px; }
+.store-badge span { display: flex; flex-direction: column; line-height: 1.1; text-align: left; }
+.store-badge small { font-size: 0.6rem; font-weight: 700; opacity: 0.85; direction: rtl; text-align: left; }
+.store-badge b { font-size: 0.9rem; font-weight: 800; font-family: 'Segoe UI', var(--font); letter-spacing: 0.2px; }
+
+/* =====================================================================
+   Barre de navigation du bas v2 : pastille flottante, onglet actif en couleur
+   ===================================================================== */
+.home-nav {
+  gap: 2px;
+  padding: 6px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(var(--blue-rgb), 0.12);
+  box-shadow: 0 -2px 0 rgba(255, 255, 255, 0.6) inset, 0 20px 40px -16px rgba(14, 50, 100, 0.45), 0 2px 6px rgba(20, 33, 61, 0.06);
+}
+.nav-item {
+  gap: 2px;
+  padding: 7px 4px 6px;
+  border-radius: 22px;
+  color: #7A8697;
+  transition: background 0.25s, color 0.25s, transform 0.2s var(--ease-back), box-shadow 0.25s;
+}
+.nav-item .nav-ico {
+  width: 34px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  line-height: 1;
+  filter: grayscale(0.35);
+  transition: transform 0.25s var(--ease-back), filter 0.25s;
+}
+.nav-item b { font-size: 0.7rem; letter-spacing: 0.1px; }
+.nav-item.active {
+  background: linear-gradient(160deg, #2A7BD0, var(--blue) 60%, var(--blue-dark));
+  color: #fff;
+  box-shadow: 0 10px 18px -10px rgba(14, 90, 167, 0.9);
+}
+.nav-item.active .nav-ico { filter: none; transform: translateY(-1px) scale(1.08); }
+@media (hover: hover) { .nav-item:not(.active):hover { background: var(--sky); color: var(--blue); } }
+.nav-item:not(.active):active .nav-ico { transform: scale(0.88); }
+/* Avatar du joueur dans « حسابي » : petite bulle ronde */
+.nav-me .nav-ico { width: 30px; height: 30px; border-radius: 50%; background: var(--sky); filter: none; font-size: 1.15rem; }
+.nav-me .social-badge { top: -5px; inset-inline-end: -8px; }
 
 /* ================= Accessibilité ================= */
 @media (prefers-reduced-motion: reduce) {

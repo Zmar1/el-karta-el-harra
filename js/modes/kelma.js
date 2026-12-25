@@ -118,8 +118,8 @@ const Kelma = (() => {
     $('#kelma-howto-label').textContent = T.howTo;
     $('#kelma-lead').textContent = T.lead;
     $('#kelma-rules').innerHTML = T.rules.map((r) => `<li>${r}</li>`).join('');
-    // Règles dépliées tant qu'on n'a jamais joué à cette version ; ensuite, un tap sur « ℹ️ » suffit
-    $('#kelma-howto').open = !store.get('kelma.rulesSeen2', false);
+    // Règles repliées : affichées seulement si on touche « ℹ️ كيفاش نلعبو؟ »
+    $('#kelma-howto').open = false;
     const names = store.get('kelma.teams', ['', '']);
     // Pas de nom imposé : le champ est vide (on écrit le nom), sinon « فريق 1 / فريق 2 »
     el.t1.value = names[0] && names[0] !== 'الياسمين' ? names[0] : '';
@@ -153,7 +153,15 @@ const Kelma = (() => {
       b.type = 'button';
       b.className = 'kcat';
       b.dataset.cat = c.id;
-      b.textContent = `${c.emoji} ${c.name}`;
+      // Tuile : emoji au-dessus, nom en dessous (grille régulière)
+      const ico = document.createElement('span');
+      ico.className = 'kcat-ico';
+      ico.textContent = c.emoji;
+      const nm = document.createElement('span');
+      nm.className = 'kcat-name';
+      nm.textContent = c.name;
+      b.append(ico, nm);
+      b.setAttribute('aria-label', c.name);
       b.setAttribute('aria-pressed', String(chosen.includes(c.id)));
       b.addEventListener('click', () => {
         b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
