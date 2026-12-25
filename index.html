@@ -26,25 +26,25 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
   <!-- Calligraphie du titre : uniquement les lettres de « الكارطة الحارّة » (quelques Ko au lieu de la police entière) -->
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&text=%D8%A7%D9%84%D9%83%D8%A7%D8%B1%D8%B7%D8%A9%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B1%D9%91%D8%A9&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=26">
+  <link rel="stylesheet" href="css/style.css?v=27">
 
 </head>
 <body>
   <!-- ================= Accueil ================= -->
   <section id="screen-home" class="screen active">
     <div class="home">
-      <!-- Barre du haut : logo + nom · aide · son -->
+      <!-- Barre du haut : 👤 mon avatar + ma médaille (→ « حسابي ») · aide · son -->
       <header class="home-bar">
-        <div class="home-brand">
-          <img class="home-logo" src="icon.svg" alt="" width="36" height="36">
-          <h1>الكارطة <span class="accent">الحارّة</span></h1>
-        </div>
+        <button type="button" id="home-me" class="home-me" hidden>
+          <span id="home-me-av" class="home-me-av" aria-hidden="true">👤</span>
+          <span class="home-me-text"><b id="home-me-name"></b><small id="home-me-badge"></small></span>
+        </button>
         <div class="home-tools">
           <button type="button" id="help-btn" class="icon-btn home-help" aria-label="كيفاش نلعبو؟">؟</button>
           <button type="button" class="icon-btn sound-toggle home-sound" aria-label="قصّ الصوت">🔊</button>
         </div>
       </header>
-      <!-- Bandeau d'accueil : panorama animé de Sidi Bou Saïd (SVG, aucune image à télécharger) + salutation -->
+      <!-- Bandeau d'accueil : panorama animé de Sidi Bou Saïd (SVG) + logo et nom du jeu (version web : → stores) -->
       <div class="home-hero">
         <svg class="hero-art" viewBox="0 0 360 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs>
@@ -76,6 +76,10 @@
           </g>
           <path class="sea" fill="url(#hs-sea)" d="M-40 112q15-6 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V130H-40z"/>
         </svg>
+        <button type="button" id="home-brand" class="hero-brand">
+          <img class="home-logo" src="icon.svg" alt="" width="34" height="34">
+          <h1>الكارطة <span class="accent">الحارّة</span></h1>
+        </button>
         <div class="hero-overlay">
           <p id="home-hello" class="home-hello"></p>
           <p class="tagline"><img src="img/flag-tn.svg" alt="" width="16" height="16"> لعبة أسئلة 100% تونسية</p>
@@ -131,7 +135,6 @@
       <!-- 🃏 Thèmes de questions (seul, à plusieurs, face à face) -->
       <section class="home-section" aria-labelledby="home-topics-title">
         <h2 id="home-topics-title" class="home-sec-title"></h2>
-        <p id="home-topics-label" class="home-hint"></p>
         <div id="topic-grid" class="topic-grid"></div>
       </section>
 
@@ -164,19 +167,15 @@
   <div id="play" class="sheet play-sheet" hidden>
     <div class="sheet-card play-card" role="dialog" aria-modal="true" aria-labelledby="play-title">
       <div class="play-head">
-        <button type="button" id="play-back" class="icon-btn play-nav">→</button>
-        <div id="play-dots" class="play-dots" aria-hidden="true"></div>
         <button type="button" id="play-close" class="icon-btn play-nav">✕</button>
+        <div id="play-dots" class="play-dots" aria-hidden="true"></div>
+        <button type="button" id="play-back" class="icon-btn play-nav">←</button>
       </div>
       <div id="play-medal" class="play-medal" aria-hidden="true"></div>
       <h2 id="play-title" class="sheet-title play-title"></h2>
       <p id="play-sub" class="play-sub"></p>
       <p id="play-tribute" class="tribute" hidden></p>
       <div id="play-options" class="play-options"></div>
-      <div id="play-timer" class="play-timer" hidden>
-        <p id="play-timer-label" class="play-timer-label"></p>
-        <div id="play-timer-opts" class="play-chips" role="group"></div>
-      </div>
       <form id="play-form" class="play-form" autocomplete="off" hidden>
         <p id="play-as" class="play-as" hidden></p>
         <div id="name-fields" class="name-fields"></div>
@@ -571,6 +570,8 @@
           <div class="level-head"><b id="acc-level"></b><small id="acc-xp"></small></div>
           <div class="xp-bar"><i id="acc-xp-bar"></i></div>
           <small id="acc-next" class="level-next"></small>
+          <p id="acc-ladder-title" class="ladder-title"></p>
+          <ol id="acc-ladder" class="level-ladder"></ol>
         </div>
       </div>
 

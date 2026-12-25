@@ -44,9 +44,6 @@ const App = (() => {
     playSub: $('#play-sub'),
     tribute: $('#play-tribute'),
     options: $('#play-options'),
-    timerBox: $('#play-timer'),
-    timerLabel: $('#play-timer-label'),
-    timerOpts: $('#play-timer-opts'),
     form: $('#play-form'),
     playAs: $('#play-as'),
     fields: $('#name-fields'),
@@ -154,7 +151,8 @@ const App = (() => {
     });
   }
 
-  // Bandeau d'accueil : salutation selon l'heure (+ pseudo), niveau et XP du compte
+  // Bandeau d'accueil : salutation selon l'heure (+ pseudo), niveau et XP du compte ;
+  // barre du haut : mon avatar + ma médaille (🥉 / 🥈 / 🥇) → menu « 👤 حسابي »
   function renderHello() {
     const st = typeof Account !== 'undefined' && Account.enabled ? Account.state() : null;
     const p = st && st.profile;
@@ -168,6 +166,23 @@ const App = (() => {
       s.textContent = c;
       return s;
     }));
+    const me = $('#home-me');
+    me.hidden = !st;
+    if (!st) return;
+    me.classList.toggle('guest', !p);
+    $('#home-me-av').textContent = p ? p.avatar : '👤';
+    $('#home-me-name').textContent = p ? p.pseudo : L.home.meGuest;
+    $('#home-me-badge').textContent = p && st.level ? L.home.level(st.level.icon, st.level.name) : L.home.meGuestSub;
+    me.setAttribute('aria-label', p ? `${L.profile.title} · ${p.pseudo}` : L.home.meGuest);
+  }
+
+  // Logo du jeu (bandeau) : dans la version web, il mène à l'application (Google Play / App Store / page de téléchargement)
+  function openStore() {
+    const cfg = typeof CONFIG === 'object' && CONFIG ? CONFIG : {};
+    const ua = navigator.userAgent || '';
+    const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const url = (/Android/i.test(ua) && (cfg.apkUrl || cfg.playStoreUrl)) || (ios && cfg.appStoreUrl) || 'telecharger.html';
+    window.open(url, '_blank', 'noopener');
   }
 
   // Cartes « طرق اللعب » : si leur nombre est impair, la première prend toute la largeur
@@ -272,6 +287,7 @@ const App = (() => {
     const love = topic.type === 'love';
     if (!love && !special) s.push('mode');
     if (!love && !special && !Core.isHardOnly(topic)) s.push('level'); // « كمّل المثل » : toujours صعيب
+    if (!love && !special && !Core.isThinkTopic(topic)) s.push('timer'); // « للفهايمية » : jamais de minuteur
     if (love || special || currentMode() !== 'solo' || !profileName()) s.push('names');
     return s;
   }
@@ -334,8 +350,8 @@ const App = (() => {
     return n;
   };
 
-  // Un choix (grande ligne) : icône · titre + précision · flèche
-  function option({ icon, medal, title, sub, pressed, cls, colors, onPick }) {
+  // Un choix (grande ligne) : icône · titre + précision · flèche. Rien n'est présélectionné : le joueur choisit.
+  function option({ icon, medal, title, sub, cls, colors, onPick }) {
     const b = node('button', `play-opt${cls ? ` ${cls}` : ''}`);
     b.type = 'button';
     if (colors) {
@@ -349,28 +365,11 @@ const App = (() => {
     txt.append(node('b', '', title));
     if (sub) txt.append(node('small', '', sub));
     b.append(ico, txt, node('span', 'po-go', '←'));
-    if (pressed) b.setAttribute('aria-pressed', 'true');
     b.addEventListener('click', () => {
       Sound.play('pick');
       onPick();
     });
     return b;
-  }
-
-  function renderTimer() {
-    const cur = savedTimer();
-    el.timerLabel.textContent = L.play.timer;
-    el.timerOpts.replaceChildren(...TIMES.map((s) => {
-      const b = node('button', 'play-chip', L.play.timers[s]);
-      b.type = 'button';
-      b.setAttribute('aria-pressed', String(s === cur));
-      b.addEventListener('click', () => {
-        store.set('timer', s);
-        Sound.play('pick');
-        renderTimer();
-      });
-      return b;
-    }));
   }
 
   function showStep(step) {
@@ -389,7 +388,11 @@ const App = (() => {
     el.playTitle.textContent = step === 'topic' ? wz.group.name : hero ? hero.name : (wz.group ? subLabel(topic) : topic.name);
     const m = currentMode();
     el.playSub.textContent = {
-      topic: L.play.pickTopic, mode: L.play.pickMode, level: L.play.pickLevel, names: hero ? hero.desc : L.play.names[m],
+      topic: L.play.pickTopic,
+      mode: L.play.pickMode,
+      level: L.play.pickLevel,
+      timer: L.play.pickTimer,
+      names: hero ? hero.desc : L.play.names[m],
     }[step];
     const tribute = step !== 'topic' && step === steps.find((x) => x !== 'topic') && !special && L.tributes && L.tributes[topic.id];
     el.tribute.textContent = tribute || '';
@@ -403,11 +406,10 @@ const App = (() => {
     el.options.replaceChildren();
     el.options.hidden = step === 'names';
     el.form.hidden = step !== 'names';
-    el.timerBox.hidden = true;
 
     if (step === 'topic') {
       el.options.append(...wz.group.members.map((x) => option({
-        medal: x, colors: x.colors, title: subLabel(x), sub: x.description, pressed: topic === x,
+        medal: x, colors: x.colors, title: subLabel(x), sub: x.description,
         onPick: () => {
           topic = x;
           draft = loadNames(false);
@@ -416,7 +418,7 @@ const App = (() => {
       })));
     } else if (step === 'mode') {
       el.options.append(...MODE_ORDER.map((x) => option({
-        icon: L.play.modes[x].icon, title: L.play.modes[x].title, sub: L.play.modes[x].sub, pressed: mode === x,
+        icon: L.play.modes[x].icon, title: L.play.modes[x].title, sub: L.play.modes[x].sub,
         onPick: () => {
           mode = x;
           store.set('mode', x);
@@ -424,12 +426,11 @@ const App = (() => {
         },
       })));
     } else if (step === 'level') {
-      const cur = Core.levelFor(topic, level);
       el.options.append(...LEVELS.map((x) => {
         const info = L.levels[x];
         const desc = (x === 'hard' && m === 'duel' ? info.duel : info.desc).replace(/^\S+\s+/, ''); // sans l'emoji du début
         return option({
-          icon: info.emoji, title: info.label, sub: desc, pressed: cur === x, cls: `lv-${x}`,
+          icon: info.emoji, title: info.label, sub: desc, cls: `lv-${x}`,
           onPick: () => {
             level = x;
             store.set('level', x);
@@ -437,10 +438,18 @@ const App = (() => {
           },
         });
       }));
-      if (!Core.isThinkTopic(topic)) { // « للفهايمية » : jamais de minuteur
-        renderTimer();
-        el.timerBox.hidden = false;
-      }
+    } else if (step === 'timer') {
+      // ⏱️ Fenêtre à part : « مدّة الإجابة »
+      el.options.append(...TIMES.map((s) => {
+        const o = L.play.timerOpts[s];
+        return option({
+          icon: o.icon, title: o.title, sub: o.sub,
+          onPick: () => {
+            store.set('timer', s);
+            nextStep();
+          },
+        });
+      }));
     } else {
       // Noms : connecté et seul (défi reçu) → pas de champ ; à plusieurs → 1ᵉʳ joueur = mon pseudo
       const me = profileName();
@@ -456,11 +465,6 @@ const App = (() => {
       }
       el.tip.hidden = m !== 'duel';
       el.startBtn.textContent = special ? L[special.kind].start : L.modes[m].start;
-      // Niveau imposé (« كمّل المثل ») : le minuteur se règle ici
-      if (!special && topic.type !== 'love' && Core.isHardOnly(topic) && !Core.isThinkTopic(topic)) {
-        renderTimer();
-        el.timerBox.hidden = false;
-      }
       const empty = $$('input', el.fields).find((i) => !i.value);
       if (empty) setTimeout(() => { try { empty.focus(); } catch (_) { /* ignoré */ } }, 320);
     }
@@ -748,7 +752,23 @@ const App = (() => {
   // Rubriques de l'accueil
   $('#home-modes-title').textContent = L.home.modes;
   $('#home-topics-title').textContent = L.home.topicsTitle;
-  $('#home-topics-label').textContent = L.home.topics;
+  $('#home-me').addEventListener('click', () => {
+    Sound.play('pick');
+    Social.openProfile();
+  });
+  // Logo du bandeau : cliquable seulement dans la version web (→ télécharger l'application)
+  const brand = $('#home-brand');
+  if (Core.isNative()) {
+    brand.disabled = true;
+    brand.classList.add('static');
+  } else {
+    brand.setAttribute('aria-label', L.home.getApp);
+    brand.title = L.home.getApp;
+    brand.addEventListener('click', () => {
+      Sound.play('pick');
+      openStore();
+    });
+  }
 
   // Barre du bas (avec les comptes) : 🏠 · 🏆 الترتيب · 👥 صحابي · 👤 حسابي (bouton #home-avatar : js/social.js)
   const nav = $('#home-nav');

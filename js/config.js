@@ -25,9 +25,11 @@ const CONFIG = {
   //    telecharger.html (liens vers les stores ; un lien partagé ou de connexion ouvre directement l'application).
   //    La page de confidentialité et la page admin restent en ligne. (Sans effet dans l'application elle-même.)
   webGame: true,
-  // Pages des stores (page « 📲 حمّل التطبيق ») ; vide = bouton masqué
+  // Pages des stores (page « 📲 حمّل التطبيق » et logo du jeu sur le site) ; vide = bouton masqué
   playStoreUrl: 'https://play.google.com/store/apps/details?id=tn.kartaharra.app',
   appStoreUrl: '',
+  // (facultatif) lien direct vers un fichier .apk : prioritaire sur Google Play pour le logo du site sur Android
+  apkUrl: '',
   // Lien « 📣 أعلن معانا » en bas de l'accueil (annonceurs) ; vide = lien masqué
   contactEmail: 'qallebellaaba@gmail.com',
   // Carte partenaire sur l'accueil (une seule, discrète, marquée « إشهار », aucun pistage) ; null = masquée.

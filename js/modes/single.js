@@ -275,6 +275,7 @@ const Single = (() => {
         el.special.textContent = L.special[card.special];
         el.special.classList.add(card.special);
         Sound.play('special');
+        if (card.special === 'hot') Core.pepperBurst(); // 🌶️ surprise : elle était cachée parmi les autres
       }, FLIP_DELAY + SPECIAL_DELAY);
     }
 

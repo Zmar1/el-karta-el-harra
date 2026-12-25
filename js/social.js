@@ -272,6 +272,18 @@ const Social = (() => {
     el.xp.textContent = L.account.xp(p.xp);
     el.xpBar.style.width = `${Math.round(st.level.progress * 100)}%`;
     el.next.textContent = st.level.next ? L.account.next(st.level.next.xp - p.xp, st.level.next) : L.account.maxLevel;
+    // Échelle des niveaux : 🥉 برونزي · 🥈 فضّي · 🥇 ذهبي, avec les points qui restent pour chacun
+    const A = L.account;
+    $('#acc-ladder-title').textContent = A.ladderTitle;
+    $('#acc-ladder').replaceChildren(...L.levelsXp.map((lvl, i) => {
+      const li = document.createElement('li');
+      const reached = p.xp >= lvl.xp;
+      const current = i === st.level.index;
+      li.className = ['ladder-step', reached && 'reached', current && 'current'].filter(Boolean).join(' ');
+      li.append(span('lad-ico', lvl.icon), span('lad-name', lvl.name), span('lad-from', A.ladder.from(lvl.xp)),
+        span('lad-state', current ? A.ladder.here : reached ? A.ladder.done : A.ladder.left(lvl.xp - p.xp)));
+      return li;
+    }));
   }
 
   // Juste après la connexion / création du profil : la partie et le défi du jour déjà joués comptent

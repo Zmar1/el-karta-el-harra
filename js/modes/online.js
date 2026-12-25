@@ -870,6 +870,7 @@ const Online = (() => {
     P.count.textContent = T.count(game.i + 1, game.qs.length);
     P.special.textContent = hot ? L.special.hot : '';
     P.special.className = hot ? 'special-banner hot' : 'special-banner';
+    if (hot && live) Core.pepperBurst(); // 🌶️ la carte حارّة de la partie
     Core.fillFigure(P.figure, q);
     P.question.textContent = q.question;
     P.feedback.textContent = '';

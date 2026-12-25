@@ -1226,6 +1226,23 @@ h1 {
 }
 .confetti i.heart { width: auto; height: auto; font-size: 24px; }
 @keyframes fall { to { transform: translateY(115vh) rotate(720deg); } }
+/* 🌶️ La carte حارّة sort : les piments jaillissent du centre puis retombent en s'effaçant */
+.confetti i.pepper {
+  top: 45%;
+  left: 50%;
+  width: auto;
+  height: auto;
+  margin: -18px 0 0 -18px;
+  font-size: 2.1rem;
+  line-height: 1;
+  animation: pepper-pop 1.25s cubic-bezier(0.15, 0.8, 0.3, 1) both;
+}
+@keyframes pepper-pop {
+  0% { transform: translate(0, 0) scale(0.2) rotate(0deg); opacity: 0; }
+  15% { opacity: 1; }
+  60% { transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(var(--rot)); opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) + 90px)) scale(0.9) rotate(var(--rot)); opacity: 0; }
+}
 
 /* ================= Niveaux ================= */
 .level-switch {
@@ -3469,6 +3486,109 @@ body {
 .play-form:not([data-mode="duel"]) .seat { display: none; }
 .play-form .tip { margin-top: 0; }
 .play-as { text-align: center; font-weight: 800; color: var(--blue-dark); padding: 10px; border-radius: 14px; background: var(--sky); }
+
+/* ---- Barre du haut : mon avatar + ma médaille (→ حسابي) ---- */
+.home-me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 70%;
+  padding: 4px 6px 4px 14px;
+  padding-inline-start: 4px;
+  padding-inline-end: 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  box-shadow: 0 8px 18px -12px rgba(20, 33, 61, 0.55);
+  transition: transform 0.12s;
+}
+.home-me:active { transform: scale(0.96); }
+.home-me-av {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sky);
+  font-size: 1.45rem;
+  line-height: 1;
+}
+.home-me-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.home-me-text b { font-size: 0.95rem; font-weight: 800; color: var(--blue-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-me-text small { font-size: 0.75rem; font-weight: 800; color: #8A6200; }
+.home-me.guest .home-me-text small { color: var(--muted); font-weight: 700; }
+
+/* ---- Logo + nom du jeu dans le bandeau (version web : bouton vers l'application) ---- */
+.home-hero .hero-brand {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 6px 16px 6px 8px;
+  padding-inline-start: 8px;
+  padding-inline-end: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.92);
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 12px 26px -16px rgba(20, 33, 61, 0.6);
+  transition: transform 0.15s var(--ease-back);
+}
+.home-hero .hero-brand:not(.static):active { transform: translateX(-50%) scale(0.96); }
+.home-hero .hero-brand.static { cursor: default; }
+.hero-brand .home-logo { width: 34px; height: 34px; }
+.hero-brand h1 {
+  font-family: 'Aref Ruqaa', var(--font-title);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  background: linear-gradient(100deg, var(--blue-dark), var(--blue) 60%, #2A7BD0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-brand .accent {
+  background: linear-gradient(100deg, var(--red), var(--pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.home-hero .hero-art { height: 196px; }
+
+/* ---- Profil : échelle des 3 niveaux 🥉 🥈 🥇 ---- */
+.ladder-title { margin: 12px 0 6px; font-size: 0.85rem; font-weight: 800; color: #8A6200; }
+.level-ladder { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.ladder-step {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: 'ico name state' 'ico from state';
+  align-items: center;
+  column-gap: 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid #F1E2B5;
+}
+.lad-ico { grid-area: ico; font-size: 1.6rem; line-height: 1; filter: grayscale(1); opacity: 0.55; }
+.lad-name { grid-area: name; font-weight: 800; color: var(--ink); }
+.lad-from { grid-area: from; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.lad-state { grid-area: state; font-size: 0.78rem; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.ladder-step.reached .lad-ico { filter: none; opacity: 1; }
+.ladder-step.reached .lad-state { color: var(--ok); }
+.ladder-step.current { background: #fff; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(242, 193, 78, 0.35); }
+.ladder-step.current .lad-state { color: #8A6200; }
 
 /* ================= Accessibilité ================= */
 @media (prefers-reduced-motion: reduce) {

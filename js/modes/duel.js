@@ -295,6 +295,7 @@ const Duel = (() => {
       Core.later(() => {
         setBanners(L.special.short[card.special], card.special);
         Sound.play('special');
+        if (card.special === 'hot') Core.pepperBurst(); // 🌶️ surprise : elle était cachée parmi les autres
       }, FLIP_DELAY + SPECIAL_DELAY);
     }
 

@@ -285,12 +285,11 @@ const Core = (() => {
   }
 
   /* ---------- Cartes spéciales ---------- */
-  // 🌶️ « حارّة » (visibles) : 2 points si bonne réponse ; 🧿 « خمسة » (cachée) : seconde chance
+  // UNE 🌶️ « حارّة » (cachée parmi les autres : 2× les points si bonne réponse) et UNE 🧿 « خمسة » (cachée : seconde chance)
   function randomLayout(count, rng = Math.random) {
     if (count < 6) return { hot: [], khamsa: -1 };
     const order = shuffle([...Array(count).keys()], rng);
-    const hotCount = count >= 12 ? 3 : 2;
-    return { hot: order.slice(0, hotCount), khamsa: order[hotCount] };
+    return { hot: [order[0]], khamsa: order[1] };
   }
 
   function cleanLayout(layout, count) {
@@ -471,17 +470,16 @@ const Core = (() => {
     return tag;
   }
 
+  // La 🌶️ n'est PAS visible sur le plateau : toutes les cartes se ressemblent, la surprise est au moment de la retourner
   function renderBoard(container, cards, onPick, { showTopic = false } = {}) {
     container.innerHTML = '';
     container.dataset.count = String(cards.length);
     cards.forEach((card) => {
-      const hot = card.special === 'hot';
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = hot ? 'card hot' : 'card';
+      btn.className = 'card';
       btn.style.animationDelay = `${card.index * 60}ms`;
       const label = [L.card(card.index + 1)];
-      if (hot) label.push(L.special.hotLabel);
       if (showTopic) label.push(card.q.topic);
       btn.setAttribute('aria-label', label.join(' · '));
       btn.innerHTML = `
@@ -490,7 +488,6 @@ const Core = (() => {
           <div class="face back"><span class="result">?</span><span class="by"></span></div>
         </div>`;
       const front = $('.front', btn);
-      if (hot) front.appendChild(makeTag('hot', { emoji: '🌶️' }));
       // En « خلطة » : le thème est visible sur la carte → le choix devient stratégique
       if (showTopic) front.appendChild(makeTag('topic', { emoji: card.q.emoji, image: card.q.image }));
       btn.addEventListener('click', () => onPick(card));
@@ -506,9 +503,32 @@ const Core = (() => {
     c.classList.remove('picked');
     c.classList.add('played', ...classes);
     if (card.special === 'khamsa') c.classList.add('khamsa');
+    if (card.special === 'hot') c.classList.add('hot'); // révélée après coup (trace 🌶️ sur le plateau)
     c.querySelector('.result').textContent = symbol;
     c.querySelector('.by').textContent = label || '';
     c.disabled = true;
+  }
+
+  // 🌶️ La carte حارّة vient de sortir : pluie de piments qui jaillit du centre de l'écran
+  function pepperBurst() {
+    if (!confettiEl) return;
+    const N = 16;
+    const made = [];
+    for (let i = 0; i < N; i++) {
+      const p = document.createElement('i');
+      p.className = 'pepper';
+      p.textContent = '🌶️';
+      const a = (Math.PI * 2 * i) / N + Math.random() * 0.4;
+      const r = 120 + Math.random() * 110;
+      p.style.setProperty('--dx', `${Math.round(Math.cos(a) * r)}px`);
+      p.style.setProperty('--dy', `${Math.round(Math.sin(a) * r)}px`);
+      p.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 540)}deg`);
+      p.style.animationDelay = `${Math.round(Math.random() * 120)}ms`;
+      confettiEl.appendChild(p);
+      made.push(p);
+    }
+    vibrate([30, 40, 30]);
+    later(() => made.forEach((p) => p.remove()), 1700);
   }
 
   // index = position d'origine de la réponse (pour la correction) ; pos = rang affiché (lettre أ ب ج)
@@ -683,7 +703,7 @@ const Core = (() => {
     ask, askOpen, closeAsk,
     isNew, questionById,
     LEVELS, isLevel, timeFor, secondsFor, isThinkTopic, isHardOnly, levelFor, choicesFor, fillFigure,
-    randomLayout, layoutOf, pointsFor, praise, gridOf,
+    randomLayout, layoutOf, pointsFor, praise, gridOf, pepperBurst,
     dayKey, dayNumber, timeToMidnight, dailyDeck, deckFromIds, saveDaily, dailyStreak,
     encode, decode, link, share, isNative,
     launchConfetti, clearConfetti, updateSoundButtons,
