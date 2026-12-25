@@ -93,7 +93,7 @@ const Social = (() => {
   let resendAt = 0;
   let resendTimer = null;
   let avatar = L.avatars[0];
-  let tab = 'daily';
+  let tab = 'week';
   let back = 'screen-home';
   let loadId = 0;
   let unsent = null; // partie solo finie sans compte : comptée si on se connecte dans la foulée
@@ -444,7 +444,7 @@ const Social = (() => {
   });
   el.pfRanking.addEventListener('click', () => {
     Sound.play('pick');
-    openRanking('daily');
+    openRanking('week');
   });
 
   /* ---------- Écran « 🏆 الترتيب » ---------- */
@@ -454,7 +454,7 @@ const Social = (() => {
     if (!Account.enabled) return;
     const active = $('.screen.active');
     back = active && active.id !== 'screen-ranking' ? active.id : back;
-    tab = which;
+    tab = which === 'gov' ? 'gov' : 'week'; // (onglet « اليوم » supprimé avec le défi du jour)
     Core.showScreen('screen-ranking');
     loadRanking();
   }
@@ -576,7 +576,7 @@ const Social = (() => {
       return;
     }
     el.endSocial.textContent = L.endRank.view;
-    el.endSocial.onclick = () => openRanking(hint === 'daily' ? 'daily' : 'week');
+    el.endSocial.onclick = () => openRanking('week');
     if (!play) return;
     el.endRank.hidden = false;
     el.endRank.textContent = L.endRank.sending;

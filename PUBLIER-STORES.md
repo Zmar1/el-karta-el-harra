@@ -66,7 +66,7 @@
 | Annonces | **Non**, pas de publicité |
 | Classification du contenu | Catégorie **Jeu** → questionnaire : pas de violence, pas de sexe, pas de jeux d'argent, pas de drogue ; **interaction entre utilisateurs : Oui** (jeu en ligne 🌐, amis 👥, pseudos dans les classements) mais **pas de chat / messages libres**, pas de partage de position, pas d'achats → tout public. Pseudos filtrés (mots grossiers refusés, `maj/42`), avatars = emojis imposés, **signaler / bloquer un joueur** (bouton « ⋯ », `maj/52`), règles de conduite acceptées à la création du compte, bannissement depuis l'admin |
 | Public cible | **13 ans et plus** (évite le programme « Familles ») · l'appli n'est pas destinée aux enfants |
-| Sécurité des données | Collecte : **Infos personnelles → Adresse e-mail** (gestion du compte), **Nom** (le pseudo) et **ID utilisateur** + **Activité dans l'application → Autres contenus générés par l'utilisateur** (réponse signalée 📮) et **Autres actions** (scores, liste d'amis). Toutes : non partagées · chiffrées en transit · **suppression possible** · collecte **facultative** · finalité **Fonctionnement de l'appli** / **Gestion du compte**. Le rappel 🔔 est une notification **locale** : aucune donnée envoyée, rien à déclarer |
+| Sécurité des données | Collecte : **Infos personnelles → Adresse e-mail** (gestion du compte), **Nom** (le pseudo) et **ID utilisateur** + **Activité dans l'application → Autres contenus générés par l'utilisateur** (réponse signalée 📮) et **Autres actions** (scores, liste d'amis). Toutes : non partagées · chiffrées en transit · **suppression possible** · collecte **facultative** · finalité **Fonctionnement de l'appli** / **Gestion du compte**. Le rappel 🔔 (invitation d'un ami) est une notification **locale** : rien à déclarer en plus |
 | Suppression du compte | Lien : la page de confidentialité (section 5) — et c'est possible dans l'appli (👤 حسابي → 🗑️) |
 | Applis gouvernementales / financières / santé | Non |
 | Catégorie | **Jeux → Quiz** · e-mail de contact : qallebellaaba@gmail.com |
@@ -97,7 +97,6 @@ Textes (copier-coller) — ajoute aussi la **traduction française** (« Gérer 
 
 🎚️ 3 مستويات: ساهل، متوسّط و صعيب (تكتب الجواب بالعربي ولا بالفرنسي)
 🌶️ كارطات حارّة: النقاط بزوز! · 🧿 خمسة مخبّية: فرصة ثانية
-🗓️ تحدّي اليوم: نفس الـ10 أسئلة لكل التوانسة، شارك نتيجتك
 🤝 تحدّى صحابك برابط · 👥 من 2 لـ 6 على نفس التليفون · ⚔️ وجه لوجه
 🏆 ترتيب اليوم، الجمعة و الولايات (حساب اختياري)
 📴 تخدم بلاش إنترنت · بلاش · بلا إشهار
@@ -117,7 +116,6 @@ Retourne une carte, lis la question et réponds avant la fin du temps ⏱️
 
 🎚️ 3 niveaux : facile, moyen, difficile (réponse écrite en arabe ou en français)
 🌶️ Cartes piquantes : points doublés · 🧿 Khamsa cachée : seconde chance
-🗓️ Défi du jour : les mêmes 10 questions pour tous, partage ton score
 🤝 Défie tes amis par lien · 👥 de 2 à 6 sur le même téléphone · ⚔️ face à face
 🏆 Classements du jour, de la semaine et des gouvernorats (compte facultatif)
 📴 Fonctionne sans Internet · gratuit · sans publicité
@@ -230,8 +228,8 @@ Puis remplis :
    > Online play, friends and leaderboards need a free sign-in: tap 👤, enter any e-mail address and the code
    > received (sign-up is open, so you can use your own address). There is no free text chat between players.
    > The app is a Tunisian-dialect (Arabic) quiz game with offline content, native sharing and local multiplayer modes.
-   > Notifications are optional: a daily-challenge reminder (local notification, no server) is offered only after
-   > the first daily challenge is completed. Nicknames shown in leaderboards are filtered and can be banned by the admin.
+   > Notifications are optional: they are only used when a friend invites you to play (local notification), and
+   > are asked for only after you add a first friend. Nicknames shown in leaderboards are filtered and can be banned by the admin.
    > User safety (guideline 1.2): users accept the community rules (zero tolerance) when creating their profile; the
    > "⋯" button next to any other player (leaderboards, friends, online rooms) lets you REPORT or BLOCK that player.
    > Reports are reviewed within 24 hours (rename / suspension / ban); a player reported by 3 users is suspended
@@ -242,7 +240,7 @@ Puis remplis :
 - ✅ **Suppression du compte dans l'appli** (👤 حسابي → 🗑️) — obligatoire chez Apple.
 - ✅ **Pas de connexion Google dans l'appli** (seulement le code par e-mail) : sinon Apple exigerait aussi
   « Sign in with Apple ».
-- ✅ Contenu jouable **hors ligne**, partage natif, modes multijoueur, rappel quotidien : l'appli n'est pas « un simple
+- ✅ Contenu jouable **hors ligne**, partage natif, modes multijoueur, invitations d'amis : l'appli n'est pas « un simple
   site web emballé » (règle 4.2). En cas de refus sur ce point, réponds poliment dans le *Resolution Center* en listant ces fonctions.
 - ✅ **Contenu généré par les joueurs** (règle 1.2 : pseudos, réponses écrites en ligne) — les 4 points exigés :
   1. **règles acceptées** à la création du profil (case « قواعد اللعب », page `confidentialite.html#regles`, aucune tolérance) ;
@@ -250,7 +248,7 @@ Puis remplis :
   3. **signaler** et **bloquer** un joueur : bouton « ⋯ » (classements, amis, salle en ligne) → `maj/52` ;
   4. **réaction sous 24 h** : page admin → 👥 Joueurs → 🚩 (bannir / renommer) + suspension automatique à 3 signalements ;
      **e-mail de contact** dans l'appli (fenêtre de signalement) et dans la politique de confidentialité.
-- ✅ **Notifications demandées au bon moment** (après le 1ᵉʳ défi du jour, avec une explication), jamais au lancement.
+- ✅ **Notifications demandées au bon moment** (après le 1ᵉʳ ami ajouté, avec une explication), jamais au lancement.
 - ✅ **Manifeste de confidentialité** (`PrivacyInfo.xcprivacy`, étape 2) cohérent avec la rubrique « Confidentialité de l'app ».
 
 ### Mises à jour iOS
@@ -265,8 +263,8 @@ Le site `https://zmar1.github.io/el-karta-el-harra/` reste en ligne, mais ne mon
 **« 📲 حمّل التطبيق »** (`telecharger.html`) avec les boutons Google Play / App Store.
 
 **Ce qui reste en ligne (obligatoire)** : la **page de confidentialité** (exigée par les stores), la **page admin**, et
-le site lui-même, qui sert de « relais » : un **lien partagé** depuis l'appli (🤝 défi, 🌐 invitation à une salle,
-🗓️ défi du jour) ou le **lien de connexion reçu par e-mail** ouvre directement l'appli (`kartaharra://`) ; si l'appli
+le site lui-même, qui sert de « relais » : un **lien partagé** depuis l'appli (🤝 défi, 🌐 invitation à une salle)
+ou le **lien de connexion reçu par e-mail** ouvre directement l'appli (`kartaharra://`) ; si l'appli
 n'est pas installée, Android envoie vers Google Play.
 
 ### Quand ?

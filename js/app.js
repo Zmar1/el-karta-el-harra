@@ -1,13 +1,12 @@
 /**
- * Navigation : accueil (défi du jour, partie rapide, thèmes) → configuration (mode + joueurs) → partie.
- * Gère aussi les liens partagés : « #daily » (défi du jour) et « #c=… » (défi d'un ami).
+ * Navigation : accueil (طرق اللعب, thèmes) → fenêtre pas à pas « avant de jouer » (mode → niveau → noms) → partie.
+ * Gère aussi les liens partagés : « #c=… » (défi d'un ami), « #room=… » (salle en ligne), « #rank ».
  */
 const App = (() => {
   'use strict';
 
   const { $, $$, store } = Core;
   const MAX_PLAYERS = 6;
-  const DAILY_TIME = 30;
   const TIMES = [0, 20, 30, 45];
   const MODES = ['solo', 'group', 'duel'];
 
@@ -27,10 +26,6 @@ const App = (() => {
     home: $('#screen-home'),
     grid: $('#topic-grid'),
     fhaymaBtn: $('#fhayma-btn'),
-    dailyBtn: $('#daily-btn'),
-    dailyTitle: $('#daily-title'),
-    dailyStatus: $('#daily-status'),
-    dailyStreak: $('#daily-streak'),
     sponsor: $('#sponsor'),
     adsLink: $('#ads-link'),
     installBtn: $('#install-btn'),
@@ -39,23 +34,23 @@ const App = (() => {
     helpTitle: $('#help-title'),
     helpSteps: $('#help-steps'),
     helpClose: $('#help-close'),
-    panel: $('#setup-panel'),
-    back: $('#setup-back'),
-    medal: $('#setup-medal'),
-    name: $('#setup-name'),
-    desc: $('#setup-desc'),
-    tribute: $('#setup-tribute'),
-    modeSwitch: $('#mode-switch'),
-    modeBtns: $$('#mode-switch button'),
-    modeDesc: $('#mode-desc'),
-    levelSwitch: $('#level-switch'),
-    levelBtns: $$('#level-switch button'),
-    levelDesc: $('#level-desc'),
-    form: $('#setup-form'),
+    // Fenêtre « avant de jouer » (pas à pas)
+    play: $('#play'),
+    playBack: $('#play-back'),
+    playClose: $('#play-close'),
+    playDots: $('#play-dots'),
+    playMedal: $('#play-medal'),
+    playTitle: $('#play-title'),
+    playSub: $('#play-sub'),
+    tribute: $('#play-tribute'),
+    options: $('#play-options'),
+    timerBox: $('#play-timer'),
+    timerLabel: $('#play-timer-label'),
+    timerOpts: $('#play-timer-opts'),
+    form: $('#play-form'),
+    playAs: $('#play-as'),
     fields: $('#name-fields'),
     addPlayer: $('#add-player'),
-    timerField: $('#timer-field'),
-    timerSelect: $('#timer-select'),
     tip: $('#setup-tip'),
     startBtn: $('#start-btn'),
   };
@@ -79,7 +74,7 @@ const App = (() => {
   };
 
   /* ---------- Accueil ---------- */
-  // « 🦉 للفهايمية » : hors de la grille, en bandeau (comme le défi du jour et « كلمة السرّ ») juste en dessous
+  // « 🦉 للفهايمية » : hors de la grille, en carte dans « طرق اللعب »
   const ENTRY_TOPIC = 'fhayma';
   const isPinned = (t) => t.id === ENTRY_TOPIC;
 
@@ -96,6 +91,40 @@ const App = (() => {
     el.fhaymaBtn.setAttribute('aria-label', `${t.name} — ${t.description}`);
   }
 
+  // Sujets regroupés sous une seule tuile (les sujets sont proposés dans la fenêtre « avant de jouer »)
+  const GROUPS = [{ id: 'tunisie', members: ['tunisie', 'choufli', 'amthal'] }];
+  const groupOf = (t) => GROUPS.find((g) => g.members.includes(t.id)) || null;
+  const subLabel = (t) => (L.play.subLabels && L.play.subLabels[t.id]) || t.name;
+
+  // Tuile = logo + titre en dessous, rien d'autre
+  function makeTile(t, name, i, onPick) {
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = ['tile', 'tile-simple', t.type === 'love' && 'love'].filter(Boolean).join(' ');
+    tile.style.setProperty('--c1', t.colors[0]);
+    tile.style.setProperty('--c2', t.colors[1]);
+    tile.style.animationDelay = `${Math.min(i, 8) * 35}ms`;
+    const medal = document.createElement('span');
+    medal.className = 'tile-medal';
+    Core.fillMedal(medal, t);
+    const label = document.createElement('span');
+    label.className = 'tile-name';
+    label.textContent = name;
+    tile.append(medal, label);
+    tile.setAttribute('aria-label', name);
+    tile.addEventListener('click', () => {
+      if (tile.classList.contains('picked')) return;
+      Sound.unlock();
+      Sound.play('pick');
+      tile.classList.add('picked');
+      Core.later(() => {
+        tile.classList.remove('picked');
+        onPick();
+      }, 180);
+    });
+    return tile;
+  }
+
   function renderTopics() {
     renderEntry();
     layoutModes();
@@ -107,98 +136,25 @@ const App = (() => {
       ...TOPICS.filter((t) => t.mix),
       ...TOPICS.filter((t) => t.type === 'love'),
     ];
-
-    const isWide = (t) => !!(t.featured || t.mix || t.type === 'love');
-    // Grille à 2 colonnes : si le nombre de petites tuiles est impair, la dernière prend toute la largeur
-    const small = ordered.filter((t) => !isWide(t));
-    const stretch = small.length % 2 === 1 ? small[small.length - 1] : null;
-
-    ordered.forEach((t, i) => {
-      const wide = isWide(t) || t === stretch;
-      const tile = document.createElement('button');
-      tile.type = 'button';
-      tile.className = ['tile', wide && 'wide', t.featured && 'featured', t.type === 'love' && 'love']
-        .filter(Boolean).join(' ');
-      if (t.ribbon) tile.dataset.ribbon = t.ribbon;
-      tile.style.setProperty('--c1', t.colors[0]);
-      tile.style.setProperty('--c2', t.colors[1]);
-      // Apparition en cascade courte : toute la grille est là en moins de 0,3 s
-      tile.style.animationDelay = `${Math.min(i, 6) * 40}ms`;
-
-      const span = (cls, txt) => {
-        const s = document.createElement('span');
-        s.className = cls;
-        if (txt !== undefined) s.textContent = txt;
-        return s;
-      };
-      const total = Core.countQuestions(t);
-      const seen = Core.seenCount(t);
-      const best = store.get(`best.${t.id}`, null);
-
-      const art = span('tile-art', t.emoji); // grand emoji en filigrane (décor)
-      art.setAttribute('aria-hidden', 'true');
-      const medal = span('tile-medal'); // emoji « autocollant » qui flotte sur la carte
-      Core.fillMedal(medal, t);
-      // Anneau de progression autour de l'emoji : part des questions déjà découvertes (sans chiffre)
-      const ring = span('tile-ring');
-      ring.style.setProperty('--p', `${Math.round((seen / Math.max(1, total)) * 100)}%`);
-      ring.appendChild(medal);
-      const go = span('tile-go', '←');
-      go.setAttribute('aria-hidden', 'true');
-      const top = span('tile-top');
-      top.append(ring, go);
-
-      // Pas de nombre de questions : seulement le meilleur score (si déjà joué)
-      const meta = span('tile-meta');
-      if (t.type === 'love') meta.append(span('tile-chip', L.loveBadge));
-      if (best !== null && t.type !== 'love') meta.append(span('tile-chip gold', L.tileBest(best)));
-
-      const text = span('tile-text');
-      text.append(span('tile-name', t.name), span('tile-desc', t.description), meta);
-      tile.append(art, top, text);
-      tile.setAttribute('aria-label', `${t.name} — ${t.description}`);
-
-      // Effet 3D : la carte s'incline et le reflet suit le doigt / la souris
-      if (window.matchMedia('(hover: hover)').matches) {
-        tile.addEventListener('pointermove', (e) => {
-          const r = tile.getBoundingClientRect();
-          const x = (e.clientX - r.left) / r.width;
-          const y = (e.clientY - r.top) / r.height;
-          tile.style.setProperty('--rx', `${((0.5 - y) * 14).toFixed(2)}deg`);
-          tile.style.setProperty('--ry', `${((x - 0.5) * 14).toFixed(2)}deg`);
-          tile.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
-          tile.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
-        });
-        tile.addEventListener('pointerleave', () => {
-          ['--rx', '--ry', '--mx', '--my'].forEach((p) => tile.style.removeProperty(p));
-        });
+    const done = new Set();
+    let i = 0;
+    ordered.forEach((t) => {
+      const g = groupOf(t);
+      if (!g) {
+        el.grid.appendChild(makeTile(t, t.name, i++, () => openSetup(t)));
+        return;
       }
-
-      tile.addEventListener('click', () => {
-        if (tile.classList.contains('picked')) return;
-        Sound.unlock();
-        Sound.play('pick');
-        tile.classList.add('picked'); // petite animation d'ouverture avant l'écran de réglages
-        Core.later(() => openSetup(t), 260);
-      });
-      el.grid.appendChild(tile);
+      // Groupe : une seule tuile, à la place du 1ᵉʳ sujet du groupe ; un seul sujet disponible → ouvert directement
+      if (done.has(g.id)) return;
+      done.add(g.id);
+      const members = g.members.map((id) => quiz.find((x) => x.id === id)).filter(Boolean);
+      const lead = members.find((x) => x.id === g.id) || members[0];
+      const name = L.play.groups[g.id] || lead.name;
+      el.grid.appendChild(makeTile(lead, name, i++, () => (members.length > 1 ? openGroup(name, lead, members) : openSetup(lead))));
     });
   }
 
-  function renderDaily() {
-    const key = Core.dayKey();
-    const done = store.get(`daily.${key}`, null);
-    const streak = Core.dailyStreak();
-    el.dailyTitle.textContent = L.daily.title(Core.dayNumber(key));
-    el.dailyStatus.textContent = done ? L.daily.done(done.score) : L.daily.todo;
-    el.dailyStreak.textContent = streak ? L.daily.streak(streak) : '';
-    el.dailyBtn.classList.toggle('done', !!done);
-    // Bouton d'action : « ابدا ← », ou compte à rebours jusqu'au prochain défi
-    $('#daily-cta').textContent = done ? L.daily.next(Core.timeToMidnight()) : L.home.dailyGo;
-    renderHello();
-  }
-
-  // Bandeau d'accueil : salutation selon l'heure (+ pseudo), niveau et XP du compte, série du défi du jour
+  // Bandeau d'accueil : salutation selon l'heure (+ pseudo), niveau et XP du compte
   function renderHello() {
     const st = typeof Account !== 'undefined' && Account.enabled ? Account.state() : null;
     const p = st && st.profile;
@@ -206,8 +162,6 @@ const App = (() => {
     $('#home-hello').textContent = p ? L.home.hello(part, p.pseudo) : L.home.helloGuest(part);
     const chips = [];
     if (p && st.level) chips.push(L.home.level(st.level.icon, st.level.name), L.home.xp(p.xp));
-    const streak = Core.dailyStreak();
-    if (streak) chips.push(L.home.streak(streak));
     $('#home-stats').replaceChildren(...chips.map((c) => {
       const s = document.createElement('span');
       s.className = 'home-chip';
@@ -222,17 +176,6 @@ const App = (() => {
     cards.forEach((c, i) => c.classList.toggle('wide', cards.length % 2 === 1 && i === 0));
   }
 
-  // ⚡ Partie rapide : 10 cartes « خلطة », seul, avec le niveau et le minuteur habituels — sans écran de réglages
-  function quickPlay() {
-    Sound.unlock();
-    Sound.play('pick');
-    topic = MIX;
-    special = null;
-    const st = typeof Account !== 'undefined' && Account.enabled ? Account.state() : null;
-    const name = (st && st.profile && st.profile.pseudo) || loadNames(false)[0] || defaultName('solo', 0);
-    Single.start({ mode: 'solo', topic: MIX, names: [name], timeLimit: savedTimer(), level: Core.levelFor(MIX, level) });
-  }
-
   function home() {
     Duel.stop();
     Single.stop();
@@ -241,39 +184,14 @@ const App = (() => {
     Core.clearLater();
     Core.clearConfetti();
     Core.releaseWake();
+    closePlay(true);
     special = null;
     renderTopics();
-    renderDaily();
+    renderHello();
     Social.renderHome();
-    Social.syncDaily(); // défi du jour (même abandonné en cours) → classement
     Core.showScreen('screen-home');
   }
 
-  /* ---------- Défi du jour ---------- */
-  function openDaily() {
-    const key = Core.dayKey();
-    const num = Core.dayNumber(key);
-    const done = store.get(`daily.${key}`, null);
-    if (done) {
-      Single.showDaily(done, num);
-      return;
-    }
-    const dailyTopic = {
-      id: 'daily',
-      name: L.daily.title(num),
-      emoji: '🗓️',
-      description: L.daily.desc,
-      colors: ['#F7A43B', '#C2410C'],
-      type: 'quiz',
-      mix: true,
-    };
-    openSetup(dailyTopic, {
-      kind: 'daily',
-      timeLimit: DAILY_TIME,
-      level: 'medium', // même niveau pour tout le monde → résultats comparables
-      context: { kind: 'daily', key, num, deck: Core.dailyDeck(key) },
-    });
-  }
 
   /* ---------- Défi reçu par lien ---------- */
   function openChallenge(code) {
@@ -335,55 +253,243 @@ const App = (() => {
     });
   }
 
+  /* ---------- Avant de jouer : fenêtre pas à pas ----------
+     [sujet du groupe] → mode (وحدي · وجه لوجه · جماعة) → niveau (+ minuteur) → noms.
+     Une seule question à la fois ; toucher un choix passe à l'étape suivante. Connecté et seul : pas de nom à saisir. */
+  let wz = null; // { group: { name, lead, members } | null, step }
+  const MODE_ORDER = ['solo', 'duel', 'group'];
+  const LEVELS = ['easy', 'medium', 'hard'];
+
+  const profileName = () => {
+    const st = typeof Account !== 'undefined' && Account.enabled ? Account.state() : null;
+    return (st && st.profile && st.profile.pseudo) || '';
+  };
+
+  function stepsFor() {
+    const s = [];
+    if (wz.group) s.push('topic');
+    if (!topic) return s;
+    const love = topic.type === 'love';
+    if (!love && !special) s.push('mode');
+    if (!love && !special && !Core.isHardOnly(topic)) s.push('level'); // « كمّل المثل » : toujours صعيب
+    if (love || special || currentMode() !== 'solo' || !profileName()) s.push('names');
+    return s;
+  }
+
   function openSetup(t, sp = null) {
     topic = t;
     special = sp;
-    const hero = (sp && sp.hero) || { name: t.name, desc: t.description };
+    wz = { group: null, step: null };
+    draft = loadNames(t.type === 'love');
+    firstStep();
+  }
 
-    el.panel.style.setProperty('--c1', t.colors[0]);
-    el.panel.style.setProperty('--c2', t.colors[1]);
-    if (hero.emoji) el.medal.textContent = hero.emoji;
-    else Core.fillMedal(el.medal, t);
-    el.name.textContent = hero.name;
-    el.desc.textContent = hero.desc;
-    const tribute = !sp && L.tributes && L.tributes[t.id];
+  function openGroup(name, lead, members) {
+    topic = null;
+    special = null;
+    wz = { group: { name, lead, members }, step: null };
+    firstStep();
+  }
+
+  function firstStep() {
+    const s = stepsFor();
+    if (!s.length) {
+      launch();
+      return;
+    }
+    showStep(s[0]);
+    el.play.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => el.play.classList.add('open')));
+  }
+
+  function nextStep() {
+    const s = stepsFor();
+    const n = s[s.indexOf(wz.step) + 1];
+    if (n) showStep(n);
+    else launch();
+  }
+
+  function prevStep() {
+    if (!wz) return;
+    const s = stepsFor();
+    const i = s.indexOf(wz.step);
+    if (i > 0) {
+      Sound.play('pick');
+      showStep(s[i - 1]);
+    } else closePlay();
+  }
+
+  function closePlay(instant = false) {
+    wz = null;
+    if (!el.play || el.play.hidden) return;
+    el.play.classList.remove('open');
+    if (instant) el.play.hidden = true;
+    else setTimeout(() => { if (!wz) el.play.hidden = true; }, 250);
+  }
+
+  const node = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+
+  // Un choix (grande ligne) : icône · titre + précision · flèche
+  function option({ icon, medal, title, sub, pressed, cls, colors, onPick }) {
+    const b = node('button', `play-opt${cls ? ` ${cls}` : ''}`);
+    b.type = 'button';
+    if (colors) {
+      b.style.setProperty('--c1', colors[0]);
+      b.style.setProperty('--c2', colors[1]);
+    }
+    const ico = node('span', `po-ico${medal ? ' medal' : ''}`);
+    if (medal) Core.fillMedal(ico, medal);
+    else ico.textContent = icon;
+    const txt = node('span', 'po-text');
+    txt.append(node('b', '', title));
+    if (sub) txt.append(node('small', '', sub));
+    b.append(ico, txt, node('span', 'po-go', '←'));
+    if (pressed) b.setAttribute('aria-pressed', 'true');
+    b.addEventListener('click', () => {
+      Sound.play('pick');
+      onPick();
+    });
+    return b;
+  }
+
+  function renderTimer() {
+    const cur = savedTimer();
+    el.timerLabel.textContent = L.play.timer;
+    el.timerOpts.replaceChildren(...TIMES.map((s) => {
+      const b = node('button', 'play-chip', L.play.timers[s]);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(s === cur));
+      b.addEventListener('click', () => {
+        store.set('timer', s);
+        Sound.play('pick');
+        renderTimer();
+      });
+      return b;
+    }));
+  }
+
+  function showStep(step) {
+    wz.step = step;
+    const steps = stepsFor();
+    const t = step === 'topic' ? wz.group.lead : topic;
+    const hero = special && special.hero;
+    const card = $('.play-card', el.play);
+    card.style.setProperty('--c1', t.colors[0]);
+    card.style.setProperty('--c2', t.colors[1]);
+    card.classList.toggle('theme-love', t.type === 'love');
+
+    // En-tête : logo + titre du sujet (ou du groupe, ou du défi reçu)
+    if (hero && hero.emoji) el.playMedal.textContent = hero.emoji;
+    else Core.fillMedal(el.playMedal, t);
+    el.playTitle.textContent = step === 'topic' ? wz.group.name : hero ? hero.name : (wz.group ? subLabel(topic) : topic.name);
+    const m = currentMode();
+    el.playSub.textContent = {
+      topic: L.play.pickTopic, mode: L.play.pickMode, level: L.play.pickLevel, names: hero ? hero.desc : L.play.names[m],
+    }[step];
+    const tribute = step !== 'topic' && step === steps.find((x) => x !== 'topic') && !special && L.tributes && L.tributes[topic.id];
     el.tribute.textContent = tribute || '';
     el.tribute.hidden = !tribute;
 
-    const love = t.type === 'love';
-    el.modeSwitch.hidden = love || !!sp;
-    el.timerField.hidden = love || !!sp || Core.isThinkTopic(t); // « للفهايمية » : jamais de minuteur
-    el.levelSwitch.hidden = love || !!sp || Core.isHardOnly(t); // « كمّل المثل » : toujours صعيب
-    el.levelDesc.hidden = love;
-    el.panel.classList.toggle('theme-love', love);
+    // Progression (points) et bouton retour (absent à la 1ʳᵉ étape)
+    el.playDots.replaceChildren(...(steps.length > 1 ? steps.map((x, i) => node('i', [
+      x === step && 'on', i < steps.indexOf(step) && 'done'].filter(Boolean).join(' '))) : []));
+    el.playBack.style.visibility = steps.indexOf(step) > 0 ? 'visible' : 'hidden';
 
-    draft = loadNames(love);
-    applyMode();
-    Core.showScreen('screen-setup');
+    el.options.replaceChildren();
+    el.options.hidden = step === 'names';
+    el.form.hidden = step !== 'names';
+    el.timerBox.hidden = true;
+
+    if (step === 'topic') {
+      el.options.append(...wz.group.members.map((x) => option({
+        medal: x, colors: x.colors, title: subLabel(x), sub: x.description, pressed: topic === x,
+        onPick: () => {
+          topic = x;
+          draft = loadNames(false);
+          nextStep();
+        },
+      })));
+    } else if (step === 'mode') {
+      el.options.append(...MODE_ORDER.map((x) => option({
+        icon: L.play.modes[x].icon, title: L.play.modes[x].title, sub: L.play.modes[x].sub, pressed: mode === x,
+        onPick: () => {
+          mode = x;
+          store.set('mode', x);
+          nextStep();
+        },
+      })));
+    } else if (step === 'level') {
+      const cur = Core.levelFor(topic, level);
+      el.options.append(...LEVELS.map((x) => {
+        const info = L.levels[x];
+        const desc = (x === 'hard' && m === 'duel' ? info.duel : info.desc).replace(/^\S+\s+/, ''); // sans l'emoji du début
+        return option({
+          icon: info.emoji, title: info.label, sub: desc, pressed: cur === x, cls: `lv-${x}`,
+          onPick: () => {
+            level = x;
+            store.set('level', x);
+            nextStep();
+          },
+        });
+      }));
+      if (!Core.isThinkTopic(topic)) { // « للفهايمية » : jamais de minuteur
+        renderTimer();
+        el.timerBox.hidden = false;
+      }
+    } else {
+      // Noms : connecté et seul (défi reçu) → pas de champ ; à plusieurs → 1ᵉʳ joueur = mon pseudo
+      const me = profileName();
+      el.form.dataset.mode = m;
+      el.playAs.hidden = !(me && m === 'solo');
+      el.playAs.textContent = me ? L.play.as(me) : '';
+      if (me && m === 'solo') {
+        el.fields.replaceChildren();
+        el.addPlayer.hidden = true;
+      } else {
+        if (me) draft[0] = me;
+        renderFields();
+      }
+      el.tip.hidden = m !== 'duel';
+      el.startBtn.textContent = special ? L[special.kind].start : L.modes[m].start;
+      // Niveau imposé (« كمّل المثل ») : le minuteur se règle ici
+      if (!special && topic.type !== 'love' && Core.isHardOnly(topic) && !Core.isThinkTopic(topic)) {
+        renderTimer();
+        el.timerBox.hidden = false;
+      }
+      const empty = $$('input', el.fields).find((i) => !i.value);
+      if (empty) setTimeout(() => { try { empty.focus(); } catch (_) { /* ignoré */ } }, 320);
+    }
   }
 
-  function applyMode() {
+  function launch() {
+    Sound.unlock();
     const m = currentMode();
-    const info = L.modes[m];
-    el.form.dataset.mode = m;
-    el.modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-    el.modeDesc.textContent = info.desc;
-    el.modeDesc.hidden = !!special;
-    el.tip.hidden = m !== 'duel';
-    el.startBtn.textContent = special ? L[special.kind].start : info.start;
-    applyLevel();
-    renderFields();
-  }
-
-  // Niveau : imposé par le défi du jour / le lien / le thème (« كمّل المثل » : صعيب), sinon choisi (et mémorisé)
-  function applyLevel() {
-    const lvl = special ? special.level : Core.levelFor(topic, level);
-    const info = L.levels[lvl];
-    const duel = lvl === 'hard' && currentMode() === 'duel';
-    el.levelBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === lvl)));
-    el.levelDesc.textContent = !special && Core.isHardOnly(topic)
-      ? (duel ? L.levels.hardOnly.duel : L.levels.hardOnly.desc)
-      : duel ? info.duel : info.desc;
+    const inputs = wz && wz.step === 'names' ? $$('input', el.fields) : [];
+    let names;
+    if (inputs.length) {
+      const raw = inputs.map((input) => input.value.trim());
+      names = uniqueNames(raw.map((r, i) => r || defaultName(m, i)));
+      saveNames(m === 'love', raw);
+    } else {
+      names = [profileName() || loadNames(false)[0] || defaultName(m, 0)];
+    }
+    closePlay(true);
+    if (special) {
+      Single.start({
+        mode: 'solo', topic, names, timeLimit: special.timeLimit, level: special.level, context: special.context,
+      });
+      return;
+    }
+    const timeLimit = savedTimer();
+    const lvl = Core.levelFor(topic, level); // le niveau mémorisé n'est pas modifié
+    if (m === 'love') Single.start({ mode: 'love', topic, names });
+    else if (m === 'duel') Duel.start({ topic, names, timeLimit, level: lvl });
+    else Single.start({ mode: m, topic, names, timeLimit, level: lvl });
   }
 
   function renderFields() {
@@ -446,52 +552,18 @@ const App = (() => {
     inputs[inputs.length - 1].focus();
   });
 
-  el.modeBtns.forEach((b) => b.addEventListener('click', () => {
-    mode = b.dataset.mode;
-    store.set('mode', mode);
-    Sound.play('pick');
-    applyMode();
-  }));
-
-  el.levelBtns.forEach((b) => b.addEventListener('click', () => {
-    level = b.dataset.level;
-    store.set('level', level);
-    Sound.play('pick');
-    applyLevel();
-  }));
-
-  el.back.addEventListener('click', home);
-
   el.form.addEventListener('submit', (e) => {
     e.preventDefault();
-    Sound.unlock();
-
-    const m = currentMode();
-    const raw = $$('input', el.fields).map((input) => input.value.trim());
-    const names = uniqueNames(raw.map((r, i) => r || defaultName(m, i)));
-    saveNames(m === 'love', raw);
-
-    if (special) {
-      Single.start({
-        mode: 'solo', topic, names, timeLimit: special.timeLimit, level: special.level, context: special.context,
-      });
-      return;
-    }
-    const timeLimit = parseInt(el.timerSelect.value, 10) || 0;
-    store.set('timer', timeLimit);
-    const lvl = Core.levelFor(topic, level); // le niveau mémorisé n'est pas modifié
-
-    if (m === 'love') Single.start({ mode: 'love', topic, names });
-    else if (m === 'duel') Duel.start({ topic, names, timeLimit, level: lvl });
-    else Single.start({ mode: m, topic, names, timeLimit, level: lvl });
+    launch();
   });
+  el.playBack.setAttribute('aria-label', L.play.back);
+  el.playClose.setAttribute('aria-label', L.play.close);
+  el.playBack.addEventListener('click', prevStep);
+  el.playClose.addEventListener('click', () => closePlay());
+  el.play.addEventListener('click', (e) => { if (e.target === el.play) closePlay(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && wz) closePlay(); });
 
   /* ---------- Raccourcis de l'accueil ---------- */
-  el.dailyBtn.addEventListener('click', () => {
-    Sound.unlock();
-    Sound.play('pick');
-    openDaily();
-  });
 
   el.fhaymaBtn.addEventListener('click', () => {
     const t = TOPICS.find((x) => x.id === ENTRY_TOPIC && x.type === 'quiz');
@@ -598,7 +670,6 @@ const App = (() => {
   // Ferme d'abord la fenêtre ouverte, puis revient à l'écran précédent de l'appli (avec la fenêtre
   // « تحبّ تخرج؟ » de l'appli pendant une partie) ; on ne quitte que depuis l'accueil.
   const BACK = {
-    'screen-setup': '#setup-back',
     'screen-single': '#single-quit',
     'screen-duel': '#duel-quit',
     'screen-end': '#end-menu',
@@ -618,6 +689,7 @@ const App = (() => {
     if (Friends.bannerOpen()) { Friends.closeBanner(); return true; }
     if (isShown(el.help)) { closeHelp(); return true; }
     if (isShown(accountSheet)) { $('#acc-close').click(); return true; }
+    if (wz && isShown(el.play)) { prevStep(); return true; } // fenêtre « avant de jouer » : étape précédente
     const active = $('.screen.active');
     const target = active && BACK[active.id] && $(BACK[active.id]);
     if (target) { target.click(); return true; }
@@ -633,7 +705,7 @@ const App = (() => {
     const KEY = 'kartaBack';
     let skipPop = false;
     const guarded = () => !!(history.state && history.state[KEY]);
-    const idle = () => el.home.classList.contains('active')
+    const idle = () => el.home.classList.contains('active') && !isShown(el.play)
       && !Core.askOpen() && !Moderation.isOpen() && !isShown(el.help) && !isShown(accountSheet) && !isShown($('#ask'));
     function syncBack() {
       if (!idle()) {
@@ -651,7 +723,7 @@ const App = (() => {
     let syncId = null;
     const watch = new MutationObserver(() => { clearTimeout(syncId); syncId = setTimeout(syncBack, 0); });
     $$('.screen').forEach((s) => watch.observe(s, { attributes: true, attributeFilter: ['class'] }));
-    [el.help, accountSheet, $('#ask'), $('#player')].forEach((n) => n && watch.observe(n, { attributes: true, attributeFilter: ['hidden'] }));
+    [el.help, accountSheet, $('#ask'), $('#player'), el.play].forEach((n) => n && watch.observe(n, { attributes: true, attributeFilter: ['hidden'] }));
   }
 
   /* ---------- Liens partagés ---------- */
@@ -660,20 +732,16 @@ const App = (() => {
     const hash = fromApp !== null ? `#${String(fromApp).replace(/^#/, '')}` : location.hash;
     if (!hash || hash.length < 2) return false;
     if (fromApp === null) history.replaceState(null, '', location.href.split('#')[0]);
-    if (hash === '#daily') {
-      openDaily();
-      return true;
-    }
     if (hash.startsWith('#c=')) {
       openChallenge(hash.slice(3));
       return true;
     }
     if (hash === '#rank') {
-      Social.openRanking('daily');
+      Social.openRanking('week');
       return true;
     }
     if (hash.startsWith('#room=')) return Online.openLink(hash.slice(6)); // 🌐 invitation à une salle en ligne
-    return false;
+    return false; // (ancien lien « #daily » du défi du jour supprimé : simple ouverture de l'accueil)
   }
 
   /* ---------- Initialisation ---------- */
@@ -681,9 +749,6 @@ const App = (() => {
   $('#home-modes-title').textContent = L.home.modes;
   $('#home-topics-title').textContent = L.home.topicsTitle;
   $('#home-topics-label').textContent = L.home.topics;
-  $('#quick-title').textContent = L.home.quick;
-  $('#quick-sub').textContent = L.home.quickSub;
-  $('#quick-btn').addEventListener('click', quickPlay);
 
   // Barre du bas (avec les comptes) : 🏠 · 🏆 الترتيب · 👥 صحابي · 👤 حسابي (bouton #home-avatar : js/social.js)
   const nav = $('#home-nav');
@@ -696,20 +761,15 @@ const App = (() => {
   $('#nav-home').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   $('#nav-rank').addEventListener('click', () => {
     Sound.play('pick');
-    Social.openRanking('daily');
+    Social.openRanking('week');
   });
   $('#nav-friends').addEventListener('click', () => {
     Sound.play('pick');
     Friends.open();
   });
   if (typeof Account !== 'undefined' && Account.enabled) Account.onChange(renderHello);
-  // Compte à rebours du prochain défi du jour : mis à jour chaque minute sur l'accueil
-  setInterval(() => {
-    if (el.home.classList.contains('active') && document.visibilityState === 'visible') renderDaily();
-  }, 60 * 1000);
-  el.timerSelect.value = String(savedTimer());
   renderTopics();
-  renderDaily();
+  renderHello();
   renderHelp();
   renderPartners();
   Core.updateSoundButtons();
@@ -754,22 +814,19 @@ const App = (() => {
   Data.onChange(({ added }) => {
     if (!el.home.classList.contains('active')) return;
     renderTopics();
-    renderDaily();
     if (added > 0) Core.toast(L.data.fresh(added));
   });
   Data.refresh({ force: true });
 
-  // 🔔 Rappels du défi du jour (appli) : reprogrammés à chaque ouverture ; la notification ouvre le défi
-  // (seulement depuis l'accueil : une partie en cours n'est jamais interrompue)
-  Reminder.onOpenDaily(() => { if (el.home.classList.contains('active')) openDaily(); });
+  // 🔔 Rappels du défi du jour : fonctionnalité supprimée → refresh() annule d'éventuels rappels déjà programmés
+  store.set('reminder', null);
   Reminder.refresh();
 
-  // La tuile du jour se met à jour quand on revient dans l'appli (ex. après minuit) ; nouvelles questions ?
+  // Nouvelles questions quand on revient dans l'appli ; salutation à jour (matin / soir)
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
-    if (el.home.classList.contains('active')) renderDaily();
+    if (el.home.classList.contains('active')) renderHello();
     Data.refresh();
-    Reminder.refresh();
   });
 
   return { home };
