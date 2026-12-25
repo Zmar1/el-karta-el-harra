@@ -98,6 +98,7 @@ const App = (() => {
 
   function renderTopics() {
     renderEntry();
+    layoutModes();
     el.grid.innerHTML = '';
     const quiz = TOPICS.filter((t) => t.type === 'quiz' && !t.mix && !isPinned(t));
     const ordered = [
@@ -192,6 +193,44 @@ const App = (() => {
     el.dailyStatus.textContent = done ? L.daily.done(done.score) : L.daily.todo;
     el.dailyStreak.textContent = streak ? L.daily.streak(streak) : '';
     el.dailyBtn.classList.toggle('done', !!done);
+    // Bouton d'action : « ابدا ← », ou compte à rebours jusqu'au prochain défi
+    $('#daily-cta').textContent = done ? L.daily.next(Core.timeToMidnight()) : L.home.dailyGo;
+    renderHello();
+  }
+
+  // Bandeau d'accueil : salutation selon l'heure (+ pseudo), niveau et XP du compte, série du défi du jour
+  function renderHello() {
+    const st = typeof Account !== 'undefined' && Account.enabled ? Account.state() : null;
+    const p = st && st.profile;
+    const part = L.home.greet(new Date().getHours());
+    $('#home-hello').textContent = p ? L.home.hello(part, p.pseudo) : L.home.helloGuest(part);
+    const chips = [];
+    if (p && st.level) chips.push(L.home.level(st.level.icon, st.level.name), L.home.xp(p.xp));
+    const streak = Core.dailyStreak();
+    if (streak) chips.push(L.home.streak(streak));
+    $('#home-stats').replaceChildren(...chips.map((c) => {
+      const s = document.createElement('span');
+      s.className = 'home-chip';
+      s.textContent = c;
+      return s;
+    }));
+  }
+
+  // Cartes « طرق اللعب » : si leur nombre est impair, la première prend toute la largeur
+  function layoutModes() {
+    const cards = $$('#home-modes .mode-card').filter((c) => !c.hidden && !c.closest('[hidden]'));
+    cards.forEach((c, i) => c.classList.toggle('wide', cards.length % 2 === 1 && i === 0));
+  }
+
+  // ⚡ Partie rapide : 10 cartes « خلطة », seul, avec le niveau et le minuteur habituels — sans écran de réglages
+  function quickPlay() {
+    Sound.unlock();
+    Sound.play('pick');
+    topic = MIX;
+    special = null;
+    const st = typeof Account !== 'undefined' && Account.enabled ? Account.state() : null;
+    const name = (st && st.profile && st.profile.pseudo) || loadNames(false)[0] || defaultName('solo', 0);
+    Single.start({ mode: 'solo', topic: MIX, names: [name], timeLimit: savedTimer(), level: Core.levelFor(MIX, level) });
   }
 
   function home() {
@@ -638,10 +677,36 @@ const App = (() => {
   }
 
   /* ---------- Initialisation ---------- */
-  // Rubriques de l'accueil : avec internet (أونلاين) / sur le téléphone, même sans internet
-  $('#home-online-label').textContent = L.home.online;
-  $('#home-offline-label').textContent = L.home.offline;
+  // Rubriques de l'accueil
+  $('#home-modes-title').textContent = L.home.modes;
+  $('#home-topics-title').textContent = L.home.topicsTitle;
   $('#home-topics-label').textContent = L.home.topics;
+  $('#quick-title').textContent = L.home.quick;
+  $('#quick-sub').textContent = L.home.quickSub;
+  $('#quick-btn').addEventListener('click', quickPlay);
+
+  // Barre du bas (avec les comptes) : 🏠 · 🏆 الترتيب · 👥 صحابي · 👤 حسابي (bouton #home-avatar : js/social.js)
+  const nav = $('#home-nav');
+  nav.hidden = !(typeof Account !== 'undefined' && Account.enabled);
+  $('#nav-home-label').textContent = L.home.nav.home;
+  $('#nav-rank-label').textContent = L.home.nav.rank;
+  $('#nav-friends-label').textContent = L.home.nav.friends;
+  $('#nav-me-label').textContent = L.home.nav.me;
+  $('#nav-friends').hidden = !(typeof Realtime !== 'undefined' && Realtime.enabled);
+  $('#nav-home').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  $('#nav-rank').addEventListener('click', () => {
+    Sound.play('pick');
+    Social.openRanking('daily');
+  });
+  $('#nav-friends').addEventListener('click', () => {
+    Sound.play('pick');
+    Friends.open();
+  });
+  if (typeof Account !== 'undefined' && Account.enabled) Account.onChange(renderHello);
+  // Compte à rebours du prochain défi du jour : mis à jour chaque minute sur l'accueil
+  setInterval(() => {
+    if (el.home.classList.contains('active') && document.visibilityState === 'visible') renderDaily();
+  }, 60 * 1000);
   el.timerSelect.value = String(savedTimer());
   renderTopics();
   renderDaily();

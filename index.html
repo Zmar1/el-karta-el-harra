@@ -26,21 +26,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
   <!-- Calligraphie du titre : uniquement les lettres de « الكارطة الحارّة » (quelques Ko au lieu de la police entière) -->
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&text=%D8%A7%D9%84%D9%83%D8%A7%D8%B1%D8%B7%D8%A9%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B1%D9%91%D8%A9&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=24">
+  <link rel="stylesheet" href="css/style.css?v=25">
 
 </head>
 <body>
   <!-- ================= Accueil ================= -->
   <section id="screen-home" class="screen active">
     <div class="home">
-      <!-- 👤 « حسابي » (en haut à droite) : profil, amis, classement et notifications — pastille rouge = à voir -->
-      <button type="button" id="home-avatar" class="icon-btn home-avatar" hidden>
-        <span id="home-avatar-ico" aria-hidden="true">👤</span>
-        <span id="profile-badge" class="social-badge" hidden></span>
-      </button>
-      <header class="home-head">
-        <!-- Panorama animé de Sidi Bou Saïd (dessiné en SVG, aucune image à télécharger) -->
-        <div class="hero-wrap">
+      <!-- Barre du haut : logo + nom · aide · son -->
+      <header class="home-bar">
+        <div class="home-brand">
+          <img class="home-logo" src="icon.svg" alt="" width="36" height="36">
+          <h1>الكارطة <span class="accent">الحارّة</span></h1>
+        </div>
+        <div class="home-tools">
+          <button type="button" id="help-btn" class="icon-btn home-help" aria-label="كيفاش نلعبو؟">؟</button>
+          <button type="button" class="icon-btn sound-toggle home-sound" aria-label="قصّ الصوت">🔊</button>
+        </div>
+      </header>
+      <!-- Bandeau d'accueil : panorama animé de Sidi Bou Saïd (SVG, aucune image à télécharger) + salutation -->
+      <div class="home-hero">
         <svg class="hero-art" viewBox="0 0 360 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs>
             <linearGradient id="hs-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD3FF"/><stop offset=".8" stop-color="#FFF6E8"/></linearGradient>
@@ -71,22 +76,18 @@
           </g>
           <path class="sea" fill="url(#hs-sea)" d="M-40 112q15-6 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V130H-40z"/>
         </svg>
-          <!-- Aide « ؟ » : coin haut de la photo (miroir du son) -->
-          <button type="button" id="help-btn" class="icon-btn home-help" aria-label="كيفاش نلعبو؟">؟</button>
-          <!-- Son : coin bas de la photo de couverture -->
-          <button type="button" class="icon-btn sound-toggle home-sound" aria-label="قصّ الصوت">🔊</button>
+        <div class="hero-overlay">
+          <p id="home-hello" class="home-hello"></p>
+          <p class="tagline"><img src="img/flag-tn.svg" alt="" width="16" height="16"> لعبة أسئلة 100% تونسية</p>
+          <div id="home-stats" class="home-stats"></div>
         </div>
-        <div class="home-title">
-          <h1>الكارطة <span class="accent">الحارّة</span></h1>
-          <p class="tagline"><img src="img/flag-tn.svg" alt="" width="18" height="18"> لعبة أسئلة 100% تونسية</p>
-        </div>
-      </header>
+      </div>
 
       <!-- 🔔 Notifications en attente (invitation à jouer, demande d'amitié, nouvelle) → menu « 👤 حسابي » -->
       <button type="button" id="home-notice" class="home-notice" hidden></button>
 
       <!-- 🗓️ Le rendez-vous de chaque jour : mêmes questions pour tout le monde -->
-      <button type="button" id="daily-btn" class="daily">
+      <button type="button" id="daily-btn" class="daily daily-hero">
         <span class="tile-art" aria-hidden="true">🗓️</span>
         <span class="daily-icon" aria-hidden="true">🗓️</span>
         <span class="daily-text">
@@ -94,54 +95,63 @@
           <span id="daily-status" class="daily-status"></span>
         </span>
         <span id="daily-streak" class="daily-streak"></span>
-        <span class="tile-go" aria-hidden="true">←</span>
+        <span id="daily-cta" class="daily-cta"></span>
+      </button>
+
+      <!-- ⚡ Partie rapide : 10 cartes « خلطة », seul, en un geste -->
+      <button type="button" id="quick-btn" class="quick-play">
+        <span class="qp-ico" aria-hidden="true">⚡</span>
+        <span class="qp-text"><b id="quick-title"></b><small id="quick-sub"></small></span>
+        <span class="qp-go" aria-hidden="true">▶</span>
       </button>
 
       <button type="button" id="install-btn" class="install-btn" hidden>📲 نزّل اللعبة على تليفونك · تخدم بلاش إنترنت</button>
 
-      <!-- 🌐 Avec internet : chacun sur son téléphone (masqué sans base de données) -->
-      <div id="home-online" class="home-group" hidden>
-        <p id="home-online-label" class="home-pick"></p>
-        <button type="button" id="online-btn" class="daily online-entry">
-          <span class="tile-art" aria-hidden="true">🌐</span>
-          <span class="daily-icon" aria-hidden="true">🌐</span>
-          <span class="daily-text">
-            <span id="online-entry-title" class="daily-title"></span>
-            <span id="online-entry-sub" class="daily-status"></span>
-          </span>
-          <span class="tile-go" aria-hidden="true">←</span>
-        </button>
-      </div>
+      <!-- 🎮 Façons de jouer : en ligne, كلمة السرّ, للفهايمية (cartes en grille) -->
+      <section class="home-section" aria-labelledby="home-modes-title">
+        <h2 id="home-modes-title" class="home-sec-title"></h2>
+        <div id="home-modes" class="home-modes">
+          <!-- 🌐 Avec internet : chacun sur son téléphone (masqué sans base de données) -->
+          <div id="home-online" class="home-group" hidden>
+            <button type="button" id="online-btn" class="mode-card online-entry">
+              <span class="tile-art" aria-hidden="true">🌐</span>
+              <span class="mc-ico" aria-hidden="true">🌐</span>
+              <span class="mc-text">
+                <span id="online-entry-title" class="mc-title"></span>
+                <span id="online-entry-sub" class="mc-sub"></span>
+              </span>
+              <span class="mc-tag mc-live">🟢 مباشر</span>
+            </button>
+          </div>
+          <!-- 🔐 كلمة السرّ : jeu de mots en équipes (principe de « Mot de passe ») -->
+          <button type="button" id="kelma-btn" class="mode-card kelma-entry">
+            <span class="tile-art" aria-hidden="true">🔐</span>
+            <span class="mc-ico" aria-hidden="true">🔐</span>
+            <span class="mc-text">
+              <span id="kelma-entry-title" class="mc-title"></span>
+              <span id="kelma-entry-sub" class="mc-sub"></span>
+            </span>
+            <span id="kelma-entry-tag" class="mc-tag"></span>
+          </button>
+          <!-- 🦉 للفهايمية : énigmes en image, sans minuteur -->
+          <button type="button" id="fhayma-btn" class="mode-card fhayma-entry" hidden>
+            <span id="fhayma-entry-art" class="tile-art" aria-hidden="true">🦉</span>
+            <span id="fhayma-entry-icon" class="mc-ico" aria-hidden="true">🦉</span>
+            <span class="mc-text">
+              <span id="fhayma-entry-title" class="mc-title"></span>
+              <span id="fhayma-entry-sub" class="mc-sub"></span>
+            </span>
+            <span id="fhayma-entry-tag" class="mc-tag"></span>
+          </button>
+        </div>
+      </section>
 
-      <!-- 📱 Sur le téléphone, même sans internet : jeux à plusieurs et thèmes de questions -->
-      <p id="home-offline-label" class="home-pick"></p>
-
-      <!-- Rubrique « 🔐 كلمة السرّ » : jeu de mots en équipes (principe de « Mot de passe ») -->
-      <button type="button" id="kelma-btn" class="daily kelma-entry">
-        <span class="tile-art" aria-hidden="true">🔐</span>
-        <span class="daily-icon" aria-hidden="true">🔐</span>
-        <span class="daily-text">
-          <span id="kelma-entry-title" class="daily-title"></span>
-          <span id="kelma-entry-sub" class="daily-status"></span>
-        </span>
-        <span id="kelma-entry-tag" class="daily-streak"></span>
-        <span class="tile-go" aria-hidden="true">←</span>
-      </button>
-
-      <!-- Rubrique « 🦉 للفهايمية » : énigmes en image, sans minuteur -->
-      <button type="button" id="fhayma-btn" class="daily fhayma-entry" hidden>
-        <span id="fhayma-entry-art" class="tile-art" aria-hidden="true">🦉</span>
-        <span id="fhayma-entry-icon" class="daily-icon" aria-hidden="true">🦉</span>
-        <span class="daily-text">
-          <span id="fhayma-entry-title" class="daily-title"></span>
-          <span id="fhayma-entry-sub" class="daily-status"></span>
-        </span>
-        <span id="fhayma-entry-tag" class="daily-streak"></span>
-        <span class="tile-go" aria-hidden="true">←</span>
-      </button>
-
-      <p id="home-topics-label" class="home-hint"></p>
-      <div id="topic-grid" class="topic-grid"></div>
+      <!-- 🃏 Thèmes de questions (seul, à plusieurs, face à face) -->
+      <section class="home-section" aria-labelledby="home-topics-title">
+        <h2 id="home-topics-title" class="home-sec-title"></h2>
+        <p id="home-topics-label" class="home-hint"></p>
+        <div id="topic-grid" class="topic-grid"></div>
+      </section>
 
       <!-- Espace partenaire (js/config.js → sponsor) : une seule carte discrète, sans pistage ; masqué si vide -->
       <a id="sponsor" class="sponsor" target="_blank" rel="noopener sponsored" hidden>
@@ -155,6 +165,17 @@
       </footer>
     </div>
   </section>
+  <!-- Barre de navigation de l'accueil (visible seulement sur l'accueil, avec les comptes) :
+       🏠 accueil · 🏆 classement · 👥 amis · 👤 حسابي (pastille rouge = notifications) -->
+  <nav id="home-nav" class="home-nav" aria-label="القائمة" hidden>
+    <button type="button" class="nav-item active" aria-current="page" id="nav-home"><span class="nav-ico" aria-hidden="true">🏠</span><b id="nav-home-label"></b></button>
+    <button type="button" class="nav-item" id="nav-rank"><span class="nav-ico" aria-hidden="true">🏆</span><b id="nav-rank-label"></b></button>
+    <button type="button" class="nav-item" id="nav-friends"><span class="nav-ico" aria-hidden="true">👥</span><b id="nav-friends-label"></b></button>
+    <button type="button" class="nav-item nav-me" id="home-avatar">
+      <span class="nav-ico"><span id="home-avatar-ico" aria-hidden="true">👤</span><span id="profile-badge" class="social-badge" hidden></span></span>
+      <b id="nav-me-label"></b>
+    </button>
+  </nav>
 
   <!-- ================= Configuration : mode + joueurs ================= -->
   <section id="screen-setup" class="screen">
