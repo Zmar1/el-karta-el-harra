@@ -55,12 +55,16 @@ const Core = (() => {
     window.scrollTo(0, 0);
   }
 
+  // Icônes dessinées dans le jeu, prioritaires sur l'emoji / l'image venus de la base
+  const LOCAL_ICONS = { fhayma: 'img/einstein.svg' }; // « إختبر ذكائك » : Einstein
+
   // Médaillon d'un thème : image (ex. drapeau) si fournie, sinon emoji
   function fillMedal(node, topic) {
     node.innerHTML = '';
-    if (topic.image) {
+    const src = (topic.id && LOCAL_ICONS[topic.id]) || topic.image;
+    if (src) {
       const img = document.createElement('img');
-      img.src = topic.image;
+      img.src = src;
       img.alt = '';
       node.appendChild(img);
     } else {

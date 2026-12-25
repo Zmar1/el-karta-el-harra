@@ -80,8 +80,8 @@ const App = (() => {
     el.fhaymaBtn.hidden = !t;
     if (!t) return;
     const best = store.get(`best.${t.id}`, null);
-    $('#fhayma-entry-art').textContent = t.emoji;
-    $('#fhayma-entry-icon').textContent = t.emoji;
+    Core.fillMedal($('#fhayma-entry-art'), t);
+    Core.fillMedal($('#fhayma-entry-icon'), t);
     $('#fhayma-entry-title').textContent = t.name;
     $('#fhayma-entry-sub').textContent = L.fhayma.entry;
     $('#fhayma-entry-tag').textContent = best !== null ? L.tileBest(best) : (t.ribbon || '');
@@ -151,21 +151,10 @@ const App = (() => {
     });
   }
 
-  // Bandeau d'accueil : salutation selon l'heure (+ pseudo), niveau et XP du compte ;
-  // barre du haut : mon avatar + ma médaille (🥉 / 🥈 / 🥇) → menu « 👤 حسابي »
+  // Barre du haut : mon avatar + mon pseudo + ma médaille (🥉 / 🥈 / 🥇) → menu « 👤 حسابي »
   function renderHello() {
     const st = typeof Account !== 'undefined' && Account.enabled ? Account.state() : null;
     const p = st && st.profile;
-    const part = L.home.greet(new Date().getHours());
-    $('#home-hello').textContent = p ? L.home.hello(part, p.pseudo) : L.home.helloGuest(part);
-    const chips = [];
-    if (p && st.level) chips.push(L.home.level(st.level.icon, st.level.name), L.home.xp(p.xp));
-    $('#home-stats').replaceChildren(...chips.map((c) => {
-      const s = document.createElement('span');
-      s.className = 'home-chip';
-      s.textContent = c;
-      return s;
-    }));
     const me = $('#home-me');
     me.hidden = !st;
     if (!st) return;
@@ -282,6 +271,16 @@ const App = (() => {
 
   function stepsFor() {
     const s = [];
+    if (wz.online) { // 🌐 en ligne : [اعمل بيت / ادخل بالكود] → (code) ou (sujet → niveau → temps)
+      if (!wz.invite) s.push('online');
+      if (wz.choice === 'join') return [...s, 'code'];
+      if (wz.choice !== 'create') return s;
+      s.push('topics');
+      if (!topic) return s;
+      if (!Core.isHardOnly(topic)) s.push('level');
+      if (!Core.isThinkTopic(topic)) s.push('timer');
+      return s;
+    }
     if (wz.group) s.push('topic');
     if (!topic) return s;
     const love = topic.type === 'love';
@@ -304,6 +303,20 @@ const App = (() => {
     topic = null;
     special = null;
     wz = { group: { name, lead, members }, step: null };
+    firstStep();
+  }
+
+  // 🌐 En ligne (compte obligatoire) ; invite = ami à inviter dès que la salle est créée (« 🎮 العب » d'un ami)
+  function openOnline({ invite = null } = {}) {
+    if (!Online.enabled()) return;
+    const st = typeof Account !== 'undefined' && Account.enabled ? Account.state() : {};
+    if (!st.profile || !Account.userId()) {
+      Online.open(); // demande de se connecter
+      return;
+    }
+    topic = null;
+    special = null;
+    wz = { online: true, choice: invite ? 'create' : null, invite, group: null, step: null };
     firstStep();
   }
 
@@ -372,29 +385,37 @@ const App = (() => {
     return b;
   }
 
+  const ONLINE_T = { id: 'online', emoji: '🌐', colors: ['#1FB5B0', '#0B4F4A'] };
+  const ONLINE_STEPS = ['online', 'code', 'topics'];
+
   function showStep(step) {
     wz.step = step;
     const steps = stepsFor();
-    const t = step === 'topic' ? wz.group.lead : topic;
+    const t = step === 'topic' ? wz.group.lead : (ONLINE_STEPS.includes(step) || !topic ? ONLINE_T : topic);
     const hero = special && special.hero;
     const card = $('.play-card', el.play);
     card.style.setProperty('--c1', t.colors[0]);
     card.style.setProperty('--c2', t.colors[1]);
     card.classList.toggle('theme-love', t.type === 'love');
 
-    // En-tête : logo + titre du sujet (ou du groupe, ou du défi reçu)
+    // En-tête : logo + titre du sujet (ou du groupe, du défi reçu, du mode en ligne)
     if (hero && hero.emoji) el.playMedal.textContent = hero.emoji;
     else Core.fillMedal(el.playMedal, t);
-    el.playTitle.textContent = step === 'topic' ? wz.group.name : hero ? hero.name : (wz.group ? subLabel(topic) : topic.name);
-    const m = currentMode();
+    el.playTitle.textContent = ONLINE_STEPS.includes(step) ? L.play.online.title
+      : step === 'topic' ? wz.group.name : hero ? hero.name : (wz.group || wz.online ? subLabel(topic) : topic.name);
+    const m = wz.online ? 'solo' : currentMode();
     el.playSub.textContent = {
+      online: L.play.online.pick,
+      code: L.play.online.codeSub,
+      topics: L.play.pickTopic,
       topic: L.play.pickTopic,
       mode: L.play.pickMode,
       level: L.play.pickLevel,
       timer: L.play.pickTimer,
       names: hero ? hero.desc : L.play.names[m],
     }[step];
-    const tribute = step !== 'topic' && step === steps.find((x) => x !== 'topic') && !special && L.tributes && L.tributes[topic.id];
+    const tribute = !wz.online && step !== 'topic' && step === steps.find((x) => x !== 'topic') && !special
+      && L.tributes && L.tributes[topic.id];
     el.tribute.textContent = tribute || '';
     el.tribute.hidden = !tribute;
 
@@ -407,9 +428,30 @@ const App = (() => {
     el.options.hidden = step === 'names';
     el.form.hidden = step !== 'names';
 
-    if (step === 'topic') {
+    if (step === 'online') {
+      el.options.append(...['create', 'join'].map((x) => option({
+        icon: L.play.online[x].icon, title: L.play.online[x].title,
+        onPick: () => {
+          wz.choice = x;
+          if (x === 'join') topic = null;
+          nextStep();
+        },
+      })));
+    } else if (step === 'code') {
+      el.options.append(codeForm());
+    } else if (step === 'topics') {
+      // Tous les sujets (🎲 خلطة d'abord), les sujets du groupe « تونس » un par un
+      const quiz = TOPICS.filter((x) => x.type === 'quiz');
+      [...quiz.filter((x) => x.mix), ...quiz.filter((x) => !x.mix)].forEach((x) => el.options.append(option({
+        medal: x, colors: x.colors, title: subLabel(x),
+        onPick: () => {
+          topic = x;
+          nextStep();
+        },
+      })));
+    } else if (step === 'topic') {
       el.options.append(...wz.group.members.map((x) => option({
-        medal: x, colors: x.colors, title: subLabel(x), sub: x.description,
+        medal: x, colors: x.colors, title: subLabel(x),
         onPick: () => {
           topic = x;
           draft = loadNames(false);
@@ -439,8 +481,9 @@ const App = (() => {
         });
       }));
     } else if (step === 'timer') {
-      // ⏱️ Fenêtre à part : « مدّة الإجابة »
-      el.options.append(...TIMES.map((s) => {
+      // ⏱️ Fenêtre à part : « مدّة الإجابة » (en ligne : toujours un temps limité)
+      const times = wz.online ? Online.times : TIMES;
+      el.options.append(...times.map((s) => {
         const o = L.play.timerOpts[s];
         return option({
           icon: o.icon, title: o.title, sub: o.sub,
@@ -470,8 +513,51 @@ const App = (() => {
     }
   }
 
+  // 🌐 « ادخل بالكود » : un seul champ + « ادخل »
+  function codeForm() {
+    const T = L.play.online;
+    const f = node('form', 'play-code');
+    f.autocomplete = 'off';
+    const input = node('input', 'play-code-input');
+    Object.assign(input, { maxLength: 5, placeholder: T.codePh, dir: 'ltr', autocapitalize: 'characters', spellcheck: false });
+    input.setAttribute('autocorrect', 'off');
+    input.setAttribute('enterkeyhint', 'go');
+    input.setAttribute('aria-label', T.codePh);
+    const err = node('p', 'acc-error');
+    const go = node('button', 'btn primary', T.go);
+    go.type = 'submit';
+    input.addEventListener('input', () => {
+      const v = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+      if (v !== input.value) input.value = v;
+      err.textContent = '';
+    });
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!Online.codeOk(input.value)) {
+        err.textContent = T.badCode;
+        input.focus();
+        return;
+      }
+      Sound.unlock();
+      const c = input.value;
+      closePlay(true);
+      Online.openLink(c);
+    });
+    f.append(input, err, go);
+    setTimeout(() => { try { input.focus(); } catch (_) { /* ignoré */ } }, 320);
+    return f;
+  }
+
   function launch() {
     Sound.unlock();
+    if (wz && wz.online) { // 🌐 salle créée avec les réglages choisis (+ invitation de l'ami, le cas échéant)
+      const t = savedTimer();
+      const s = { topic: topic.id, level, time: Online.times.includes(t) ? t : 30 };
+      const invite = wz.invite;
+      closePlay(true);
+      Online.start(s, invite);
+      return;
+    }
     const m = currentMode();
     const inputs = wz && wz.step === 'names' ? $$('input', el.fields) : [];
     let names;
@@ -849,7 +935,7 @@ const App = (() => {
     Data.refresh();
   });
 
-  return { home };
+  return { home, openOnline };
 })();
 
 

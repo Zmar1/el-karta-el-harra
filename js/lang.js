@@ -186,7 +186,8 @@ const L = {
     title: 'العب أونلاين',
     entry: 'كل واحد بتليفونو، و صحابك وين ما كانو',
     head: '🌐 أونلاين',
-    menuTitle: '🌐 العب مع صحابك أونلاين',
+    menuTitle: '🌐 أونلاين',
+    retry: '🔁 عاود',
     lead: 'اعمل بيت و ابعث الكود لصحابك، ولا ادخل لبيت صاحبك بالكود متاعو. من 2 لـ 8 لاعبين، كل واحد بتليفونو، نفس الأسئلة في نفس الوقت!',
     create: '➕ اعمل بيت جديد',
     or: 'ولا عندك كود؟',
@@ -290,8 +291,8 @@ const L = {
     accepted: (n) => `🤝 ${bidi(n)} قبل! وليتو صحاب`,
     badge: (n) => `📩 ${ltr(n)}`,
     // Salon
-    inviteLabel: '📨 ادعي صحابك (بلا كود)',
-    invite: '📨 ادعيه',
+    inviteLabel: '📨 استدعي صحابك',
+    invite: '📨 استدعيه',
     invited: '✅ تبعثت',
     inviteSent: (n) => `📨 الدعوة وصلت لـ${bidi(n)}`,
     noFriends: 'زيد صحابك من «👤 حسابي ← 👥 صحابي» باش تدعيهم بضغطة',
@@ -417,6 +418,18 @@ const L = {
     // Sujets regroupés sur l'accueil (une seule tuile, les sujets dans la fenêtre)
     groups: { tunisie: 'تونس' },
     subLabels: { tunisie: 'تونس ثقافة عامّة' },
+    // 🌐 En ligne : اعمل بيت / ادخل بالكود → sujet → niveau → temps
+    online: {
+      title: '🌐 أونلاين',
+      pick: 'شنوّة تحبّ تعمل؟',
+      create: { icon: '➕', title: 'اعمل بيت' },
+      join: { icon: '🚪', title: 'ادخل بالكود' },
+      codeSub: 'اكتب كود البيت',
+      codePh: 'الكود',
+      go: '🚪 ادخل',
+      badCode: '✏️ الكود فيه 5 حروف ولا أرقام',
+      createBtn: '🚀 اعمل البيت',
+    },
   },
 
   /* ---------- Menu « 👤 حسابي » : profil, notifications, amis, classement ---------- */

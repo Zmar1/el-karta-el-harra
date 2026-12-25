@@ -6,7 +6,7 @@
  *    (pré-téléchargées par js/data.js dans le cache IMG_CACHE).
  *  Les questions elles-mêmes sont mémorisées par js/data.js (localStorage), pas ici.
  */
-const CACHE = 'karta-harra-v28';
+const CACHE = 'karta-harra-v29';
 const IMG_CACHE = 'karta-harra-img';
 const PLACES = ['bizerte', 'bulla-regia', 'carthage', 'chott-el-djerid', 'djerba', 'dougga', 'el-jem', 'ichkeul',
   'kairouan', 'kerkouane', 'matmata', 'monastir', 'sbeitla', 'sidi-bou-said', 'tabarka', 'tataouine', 'testour',
@@ -29,6 +29,7 @@ const ASSETS = [
   'img/icon-maskable-512.png',
   'img/apple-touch-icon.png',
   'img/flag-tn.svg',
+  'img/einstein.svg',
   'manifest.webmanifest',
   'js/lang.js',
   'js/config.js',

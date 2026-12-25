@@ -57,6 +57,7 @@ const Duel = (() => {
       endEmoji: $('.end-emoji', host),
       endTitle: $('.end-title', host),
       endScore: $('.end-score', host),
+      endActions: $('.end-actions', host),
       replay: $('.replay', host),
       menu: $('.menu', host),
     };
@@ -431,14 +432,9 @@ const Duel = (() => {
     const tie = p1.score === p2.score;
     const winner = tie ? -1 : p1.score > p2.score ? 0 : 1;
 
-    zones.forEach((z, i) => {
-      const me = state.players[i];
-      const opp = state.players[1 - i];
-      z.endEmoji.textContent = tie ? '🤝' : i === winner ? '🏆' : '😅';
-      z.endTitle.textContent = tie ? L.duel.tie : i === winner ? L.duel.win : L.duel.lose;
-      z.endScore.textContent = L.duel.finalScore(me.name, me.score, opp.name, opp.score);
-      setView(i, 'end');
-    });
+    // Fin simple : « ربحت! » / « خسرت… » (ou égalité), puis نعاودو ou نخرجو — rien d'autre
+    zones.forEach((z, i) => showFinal(z, tie ? 'tie' : i === winner ? 'win' : 'lose'));
+    zones.forEach((z, i) => setView(i, 'end'));
 
     resetTimerDisplay();
     updateHeads();
@@ -546,21 +542,38 @@ const Duel = (() => {
     timer.stop();
     resetTimerDisplay();
     zones.forEach((z, i) => {
-      const me = state.players[i];
-      const opp = state.players[1 - i];
       setView(i, 'end');
+      if (final) { // départage gagné : même fin simple que la partie normale
+        showFinal(z, i === winner ? 'win' : 'lose');
+        z.next.hidden = true;
+        return;
+      }
+      // Encore égalité : on montre la bonne réponse, puis « سؤال آخر »
       z.feedback.textContent = tb.picks[i] === -1 ? L.timeUp : ok[i] ? L.tie.right : L.tie.wrong;
       z.feedback.className = `feedback ${ok[i] ? 'ok' : 'ko'}`;
       z.fact.textContent = [correctText, q.fact ? L.fact(q.fact) : ''].filter(Boolean).join(' ');
-      z.endEmoji.textContent = final ? '🏆' : '🤝';
-      z.endTitle.textContent = final ? L.tie.winner(state.players[winner].name) : L.tie.again;
-      z.endScore.textContent = final ? L.duel.finalScore(me.name, me.score, opp.name, opp.score) : L.tie.againSub;
+      z.endEmoji.textContent = '🤝';
+      z.endTitle.textContent = L.tie.again;
+      z.endScore.textContent = L.tie.againSub;
+      z.endActions.hidden = true;
       z.next.textContent = L.tie.nextQ;
-      z.next.hidden = final;
+      z.next.hidden = false;
     });
     updateHeads();
     Sound.play(final ? 'win' : 'tie');
     if (final) Core.launchConfetti();
+  }
+
+  // Écran de fin d'un joueur : grand emoji + « ربحت! » / « خسرت… » / « تعادل! » + نعاودو · نخرجو
+  function showFinal(z, result) {
+    z.feedback.textContent = '';
+    z.feedback.className = 'feedback';
+    z.fact.textContent = '';
+    z.endEmoji.textContent = { win: '🏆', lose: '😅', tie: '🤝' }[result];
+    z.endTitle.textContent = { win: L.duel.win, lose: L.duel.lose, tie: L.duel.tie }[result];
+    z.endScore.textContent = '';
+    z.endActions.hidden = false;
+    z.next.hidden = true;
   }
 
   // « كمّل » : selon l'étape (validation, passage du téléphone, autre question, fin de tour…)

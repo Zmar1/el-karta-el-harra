@@ -550,16 +550,8 @@ const Single = (() => {
     shareAction = action;
   }
 
-  // Un proverbe tunisien en fin de partie (thème « كمّل المثل »)
-  function showQuote() {
-    if (isLove() || typeof PROVERBS === 'undefined' || !PROVERBS.length) return;
-    const p = Core.pickRandom(PROVERBS);
-    const text = document.createElement('span');
-    text.textContent = L.end.quote(`${p.start} ${p.end}`);
-    const meaning = document.createElement('small');
-    meaning.textContent = p.meaning;
-    el.end.quote.append(text, meaning);
-  }
+  // (Proverbe au hasard en fin de partie : retiré — l'écran de fin reste simple)
+  function showQuote() {}
 
   function headline(p, total) {
     const e = el.end;

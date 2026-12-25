@@ -995,12 +995,15 @@ h1 {
 
 .zone .next { flex: none; margin: 0; padding: 12px 20px; animation: rise 0.4s var(--ease-back) backwards; }
 
-.view-end { flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
-.end-emoji { font-size: 3.2rem; line-height: 1; animation: bounce 1.2s ease-in-out 3; }
-.end-title { font-family: var(--font-title); font-size: 1.9rem; font-weight: 700; color: var(--me); }
+.view-end { flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+.end-emoji { font-size: 4rem; line-height: 1; animation: bounce 1.2s ease-in-out 3; }
+.end-title { font-family: var(--font-title); font-size: 2.2rem; font-weight: 700; color: var(--me); }
 .end-score { font-size: 1rem; font-weight: 700; color: var(--muted); }
-.end-actions { display: flex; gap: 10px; width: 100%; max-width: 360px; margin-top: 8px; }
-.end-actions .btn { margin: 0; padding: 12px; font-size: 1rem; }
+.end-score:empty, .zone .feedback:empty, .zone .fact:empty { display: none; }
+.end-actions { display: flex; gap: 10px; width: 100%; max-width: 360px; margin-top: 10px; }
+.end-actions[hidden] { display: none; }
+.end-actions .btn { margin: 0; padding: 13px; font-size: 1.05rem; }
+#end-quote { display: none; }
 
 /* =====================================================================
    SOLO & AMOUREUX — écran normal
@@ -3524,30 +3527,73 @@ body {
 .home-me-text small { font-size: 0.75rem; font-weight: 800; color: #8A6200; }
 .home-me.guest .home-me-text small { color: var(--muted); font-weight: 700; }
 
-/* ---- Logo + nom du jeu dans le bandeau (version web : bouton vers l'application) ---- */
-.home-hero .hero-brand {
+/* ---- Logo + nom du jeu dans le bandeau (version web : bouton vers l'application), slogan juste en dessous ---- */
+.hero-top {
   position: absolute;
-  top: 12px;
-  left: 50%;
+  inset: 0;
   z-index: 2;
-  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 40%, rgba(8, 61, 119, 0.35) 100%);
+}
+.home-hero .hero-top .tagline {
+  margin: 0;
+  padding: 4px 12px;
+  border: 0;
+  background: rgba(255, 253, 248, 0.92);
+  color: var(--red-dark);
+  font-size: 0.82rem;
+  box-shadow: 0 8px 18px -12px rgba(20, 33, 61, 0.6);
+}
+.home-hero .hero-brand {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: calc(100% - 24px);
+  max-width: 100%;
   padding: 6px 16px 6px 8px;
   padding-inline-start: 8px;
   padding-inline-end: 16px;
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 999px;
-  background: rgba(255, 253, 248, 0.92);
+  background: rgba(255, 253, 248, 0.94);
   font: inherit;
   cursor: pointer;
   box-shadow: 0 12px 26px -16px rgba(20, 33, 61, 0.6);
   transition: transform 0.15s var(--ease-back);
 }
-.home-hero .hero-brand:not(.static):active { transform: translateX(-50%) scale(0.96); }
+.home-hero .hero-brand:not(.static):active { transform: scale(0.96); }
 .home-hero .hero-brand.static { cursor: default; }
+/* Cartes « طرق اللعب » : seulement l'icône et le titre (pas de phrase dessous) */
+.mode-card .mc-sub, .mode-card .mc-tag { display: none; }
+/* 🌐 « ادخل بالكود » dans la fenêtre pas à pas */
+.play-code { display: flex; flex-direction: column; gap: 10px; }
+.play-code-input {
+  width: 100%;
+  padding: 14px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 0.4em;
+  text-align: center;
+  text-transform: uppercase;
+  outline: 0;
+}
+.play-code-input:focus { border-color: var(--c1); box-shadow: 0 0 0 4px rgba(var(--blue-rgb), 0.12); }
+.play-code .btn { margin: 0; }
+/* Salon en ligne : le code, affiché une seule fois */
+#on-lobby .on-code { cursor: default; }
+.mode-card { min-height: 122px; }
+.mc-ico img { width: 100%; height: 100%; display: block; object-fit: contain; padding: 3px; }
+.mode-card .tile-art img { width: 6rem; height: 6rem; display: block; }
 .hero-brand .home-logo { width: 34px; height: 34px; }
 .hero-brand h1 {
   font-family: 'Aref Ruqaa', var(--font-title);
@@ -3565,7 +3611,7 @@ body {
   background-clip: text;
   color: transparent;
 }
-.home-hero .hero-art { height: 196px; }
+.home-hero .hero-art { height: 170px; }
 
 /* ---- Profil : échelle des 3 niveaux 🥉 🥈 🥇 ---- */
 .ladder-title { margin: 12px 0 6px; font-size: 0.85rem; font-weight: 800; color: #8A6200; }

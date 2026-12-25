@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
   <!-- Calligraphie du titre : uniquement les lettres de « الكارطة الحارّة » (quelques Ko au lieu de la police entière) -->
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&text=%D8%A7%D9%84%D9%83%D8%A7%D8%B1%D8%B7%D8%A9%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B1%D9%91%D8%A9&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=27">
+  <link rel="stylesheet" href="css/style.css?v=28">
 
 </head>
 <body>
@@ -76,14 +76,12 @@
           </g>
           <path class="sea" fill="url(#hs-sea)" d="M-40 112q15-6 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V130H-40z"/>
         </svg>
-        <button type="button" id="home-brand" class="hero-brand">
-          <img class="home-logo" src="icon.svg" alt="" width="34" height="34">
-          <h1>الكارطة <span class="accent">الحارّة</span></h1>
-        </button>
-        <div class="hero-overlay">
-          <p id="home-hello" class="home-hello"></p>
+        <div class="hero-top">
+          <button type="button" id="home-brand" class="hero-brand">
+            <img class="home-logo" src="icon.svg" alt="" width="34" height="34">
+            <h1>الكارطة <span class="accent">الحارّة</span></h1>
+          </button>
           <p class="tagline"><img src="img/flag-tn.svg" alt="" width="16" height="16"> لعبة أسئلة 100% تونسية</p>
-          <div id="home-stats" class="home-stats"></div>
         </div>
       </div>
 
@@ -253,7 +251,7 @@
         <p class="end-score"></p>
         <div class="end-actions">
           <button type="button" class="btn primary replay">🔁 نعاودو</button>
-          <button type="button" class="btn ghost menu">المواضيع</button>
+          <button type="button" class="btn ghost menu">🚪 نخرجو</button>
         </div>
       </div>
 
@@ -433,43 +431,26 @@
         <button type="button" class="icon-btn sound-toggle" aria-label="قصّ الصوت">🔊</button>
       </header>
 
-      <!-- Créer une salle / rejoindre avec un code -->
+      <!-- Connexion à la salle / erreur (les choix se font avant, dans la fenêtre pas à pas : js/app.js) -->
       <div id="on-menu" class="on-view panel">
         <div class="hero-emoji" aria-hidden="true">🌐</div>
         <h1 id="on-menu-title"></h1>
-        <p id="on-menu-lead" class="subtitle"></p>
-        <button type="button" id="on-create" class="btn primary"></button>
-        <p class="acc-or"><span id="on-or"></span></p>
-        <form id="on-join-form" class="on-join" autocomplete="off" novalidate>
-          <div class="field"><input id="on-code" class="on-code-input" maxlength="5" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Code"></div>
-          <button type="submit" id="on-join" class="btn ghost"></button>
-        </form>
         <p id="on-error" class="acc-error" role="alert"></p>
+        <button type="button" id="on-retry" class="btn primary" hidden></button>
       </div>
 
-      <!-- Salon : code, joueurs, réglages (hôte) -->
+      <!-- Salon : 📨 inviter ses amis · code de la salle (une seule fois) · joueurs · démarrer (hôte) -->
       <div id="on-lobby" class="on-view panel">
-        <p id="on-code-label" class="on-label"></p>
-        <button type="button" id="on-code-big" class="on-code" dir="ltr"></button>
-        <p id="on-code-hint" class="on-hint"></p>
-        <button type="button" id="on-share" class="btn share"></button>
-        <p id="on-players-label" class="on-label"></p>
-        <ul id="on-players" class="on-players" aria-live="polite"></ul>
+        <p id="on-summary" class="on-summary"></p>
         <!-- 📨 Inviter ses amis dans la salle, sans code -->
         <div id="on-invite" class="on-invite" hidden>
           <p id="on-invite-label" class="on-label"></p>
           <ul id="on-invite-list" class="on-players"></ul>
         </div>
-        <div id="on-settings" class="on-settings">
-          <label class="select-field"><span id="on-topic-label"></span><select id="on-topic"></select></label>
-          <div id="on-level" class="level-switch" role="group" aria-label="المستوى">
-            <button type="button" data-level="easy"><span aria-hidden="true">🟢</span>ساهل</button>
-            <button type="button" data-level="medium"><span aria-hidden="true">🟡</span>متوسّط</button>
-            <button type="button" data-level="hard"><span aria-hidden="true">🔴</span>صعيب</button>
-          </div>
-          <label class="select-field"><span id="on-time-label"></span><select id="on-time"></select></label>
-        </div>
-        <p id="on-summary" class="on-summary"></p>
+        <p id="on-code-label" class="on-label"></p>
+        <div id="on-code-big" class="on-code" dir="ltr"></div>
+        <p id="on-players-label" class="on-label"></p>
+        <ul id="on-players" class="on-players" aria-live="polite"></ul>
         <button type="button" id="on-start" class="btn primary"></button>
         <p id="on-wait" class="on-wait" aria-live="polite"></p>
       </div>

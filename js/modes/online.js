@@ -46,18 +46,11 @@ const Online = (() => {
     sub: $('#online-sub'),
     quit: $('#online-quit'),
     views: $$('#screen-online .on-view'),
-    menu: {
-      create: $('#on-create'), form: $('#on-join-form'), code: $('#on-code'), join: $('#on-join'), error: $('#on-error'),
-    },
+    menu: { title: $('#on-menu-title'), error: $('#on-error'), retry: $('#on-retry') },
     lobby: {
       code: $('#on-code-big'),
-      share: $('#on-share'),
       playersLabel: $('#on-players-label'),
       players: $('#on-players'),
-      settings: $('#on-settings'),
-      topic: $('#on-topic'),
-      levelBtns: $$('#on-level button'),
-      time: $('#on-time'),
       summary: $('#on-summary'),
       start: $('#on-start'),
       wait: $('#on-wait'),
@@ -182,7 +175,7 @@ const Online = (() => {
   }
 
   function renderHead() {
-    el.head.textContent = code && phase !== 'menu' ? `${T.head} · ${code}` : T.head;
+    el.head.textContent = T.head; // le code de la salle n'est affiché qu'une fois : dans le salon
     let sub = '';
     if (phase === 'finding') sub = T.finding;
     else if (ch && ch.status !== 'joined' && LIVE.includes(phase)) sub = T.lost;
@@ -210,18 +203,6 @@ const Online = (() => {
   }
 
   /* ---------- Salon ---------- */
-  function fillSelects() {
-    const { topic, time } = el.lobby;
-    const list = [...quizTopics().filter((t) => t.mix), ...quizTopics().filter((t) => !t.mix)];
-    const key = list.map((t) => t.id).join(',');
-    if (topic.dataset.key !== key) { // catalogue changé : liste reconstruite
-      topic.dataset.key = key;
-      topic.innerHTML = '';
-      list.forEach((t) => topic.add(new Option(`${t.emoji} ${t.name}`, t.id)));
-    }
-    if (!time.options.length) TIMES.forEach((s) => time.add(new Option(T.seconds(s), String(s))));
-  }
-
   function renderLobby() {
     const Lb = el.lobby;
     const h = isHost();
@@ -236,22 +217,12 @@ const Online = (() => {
     }));
     renderInvites(ids);
 
-    // Réglages : l'hôte les choisit, les autres voient le résumé
+    // Sujet · niveau · temps : choisis par l'hôte AVANT de créer la salle (fenêtre pas à pas) ; ici, rappel en une ligne
     const t = topicById(settings.topic);
     const known = t && t.id === settings.topic;
     const name = known ? t.name : settings.name || t.name;
     const emoji = known ? t.emoji : settings.emoji || t.emoji;
     const eff = known ? Core.levelFor(t, settings.level) : settings.eff || settings.level;
-    Lb.settings.hidden = !h;
-    if (h) {
-      fillSelects();
-      Lb.topic.value = t.id;
-      Lb.time.value = String(settings.time);
-      Lb.levelBtns.forEach((b) => {
-        b.setAttribute('aria-pressed', String(b.dataset.level === eff));
-        b.disabled = Core.isHardOnly(t) && b.dataset.level !== 'hard';
-      });
-    }
     Lb.summary.textContent = T.summary(`${emoji} ${name}`, levelText(eff), Core.timeFor(eff, settings.time));
     Lb.start.hidden = !h;
     Lb.start.disabled = ids.length < 2;
@@ -329,12 +300,23 @@ const Online = (() => {
     return ok;
   }
 
-  // « 🎮 العب » sur un ami : nouvelle salle + invitation, en un geste
-  async function playWith(friendId) {
+  // « 🎮 العب » sur un ami : sujet → niveau → temps (fenêtre pas à pas), puis salle créée + invitation
+  function playWith(friendId) {
+    App.openOnline({ invite: friendId });
+  }
+
+  // Salle créée depuis la fenêtre pas à pas (js/app.js) : réglages choisis, puis (option) invitation d'un ami
+  async function start(s, inviteId = null) {
     open();
     if (phase !== 'menu') return;
+    settings = {
+      topic: typeof s.topic === 'string' ? s.topic : 'mix',
+      level: LEVELS.includes(s.level) ? s.level : 'medium',
+      time: TIMES.includes(s.time) ? s.time : 30,
+    };
+    store.set('online.settings', settings);
     const r = await create();
-    if (r === 'ok' && phase === 'lobby') inviteFriend(friendId);
+    if (r === 'ok' && phase === 'lobby' && inviteId) inviteFriend(inviteId);
   }
 
   function changeSettings(patch) {
@@ -361,19 +343,18 @@ const Online = (() => {
     names.set(me.id, { pseudo: me.pseudo, avatar: me.avatar });
     phase = 'menu';
     el.menu.error.textContent = '';
-    el.menu.code.value = joinCode || pendingCode || '';
+    el.menu.retry.hidden = true;
+    const toJoin = joinCode || pendingCode; // lien « #room= » ouvert avant de se connecter
     pendingCode = '';
     busy(false);
     show('menu');
     renderHead();
     Core.showScreen('screen-online');
     if (typeof Friends !== 'undefined') Friends.refresh(); // section « 👥 صحابك » à jour
-    if (joinCode) join(joinCode);
+    if (toJoin) join(toJoin);
   }
 
   function busy(on) {
-    el.menu.create.disabled = on;
-    el.menu.join.disabled = on;
     if (on) el.sub.textContent = T.connecting;
     else renderHead();
   }
@@ -384,6 +365,7 @@ const Online = (() => {
     code = '';
     busy(false);
     el.menu.error.textContent = msg;
+    el.menu.retry.hidden = false; // « 🔁 عاود » → fenêtre pas à pas
     show('menu');
     renderHead();
   }
@@ -1170,46 +1152,23 @@ const Online = (() => {
   $('#home-online').hidden = !Realtime.enabled; // rubrique « 🌐 أونلاين » de l'accueil (titre + bandeau)
   $('#online-entry-title').textContent = T.title;
   $('#online-entry-sub').textContent = T.entry;
-  $('#on-menu-title').textContent = T.menuTitle;
-  $('#on-menu-lead').textContent = T.lead;
-  $('#on-or').textContent = T.or;
+  el.menu.title.textContent = T.menuTitle;
+  el.menu.retry.textContent = T.retry;
   $('#on-code-label').textContent = T.codeLabel;
-  $('#on-code-hint').textContent = T.codeHint;
-  $('#on-topic-label').textContent = T.topic;
-  $('#on-time-label').textContent = T.time;
-  el.menu.create.textContent = T.create;
-  el.menu.join.textContent = T.join;
-  el.menu.code.placeholder = T.codePh;
-  el.lobby.share.textContent = T.share;
   el.lobby.start.textContent = T.start;
   el.end.again.textContent = T.again;
   el.end.leave.textContent = T.leave;
 
+  // Entrée (accueil) et « 🔁 عاود » : fenêtre pas à pas (اعمل بيت / ادخل بالكود → sujet → niveau → temps)
   el.entry.addEventListener('click', () => {
     Sound.unlock();
     Sound.play('pick');
-    open();
+    App.openOnline();
   });
-  el.menu.create.addEventListener('click', () => {
-    Sound.unlock();
-    create();
+  el.menu.retry.addEventListener('click', () => {
+    Sound.play('pick');
+    App.openOnline();
   });
-  el.menu.form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    Sound.unlock();
-    join(el.menu.code.value);
-  });
-  el.menu.code.addEventListener('input', () => {
-    const v = el.menu.code.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LEN);
-    if (v !== el.menu.code.value) el.menu.code.value = v;
-    el.menu.error.textContent = '';
-  });
-  const shareCode = () => Core.share(T.shareText(code), Core.link(`room=${code}`));
-  el.lobby.share.addEventListener('click', shareCode);
-  el.lobby.code.addEventListener('click', shareCode);
-  el.lobby.topic.addEventListener('change', () => changeSettings({ topic: el.lobby.topic.value }));
-  el.lobby.time.addEventListener('change', () => changeSettings({ time: Number(el.lobby.time.value) }));
-  el.lobby.levelBtns.forEach((b) => b.addEventListener('click', () => changeSettings({ level: b.dataset.level })));
   el.lobby.start.addEventListener('click', startGame);
   el.play.typed.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -1242,8 +1201,12 @@ const Online = (() => {
   return {
     open,
     openLink,
+    start,
     stop,
     playWith,
+    enabled: () => Realtime.enabled,
+    codeOk: (raw) => CODE_RE.test(String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '')),
+    times: TIMES,
     room: () => (ch ? code : ''), // salle où je suis (invitations : js/friends.js)
     friendsChanged: () => { if (phase === 'lobby') renderLobby(); },
   };
