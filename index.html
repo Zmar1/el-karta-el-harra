@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ar-TN" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Sécurité : seuls les scripts du jeu s'exécutent (aucun script injecté ni en ligne) ; réseau limité à la base
+       Supabase du jeu et aux polices Google. Nouvelle adresse externe ? l'ajouter ici, sinon elle sera bloquée. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#0E5AA7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="الكارطة الحارّة">
+  <meta name="description" content="الكارطة الحارّة: لعبة 100% تونسية. العب وحدك، مع العايلة، وجه لوجه ولا أونلاين مع صحابك. تخدم حتى بلاش إنترنت.">
+  <meta property="og:title" content="الكارطة الحارّة 🇹🇳">
+  <meta property="og:description" content="لعبة 100% تونسية: تحدّى صحابك، و العب مع العايلة.">
+  <meta property="og:type" content="website">
+  <title>الكارطة الحارّة 🇹🇳</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Calligraphie du titre : uniquement les lettres de « الكارطة الحارّة » (quelques Ko au lieu de la police entière) -->
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&text=%D8%A7%D9%84%D9%83%D8%A7%D8%B1%D8%B7%D8%A9%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B1%D9%91%D8%A9&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=34">
+
+</head>
+<body>
+  <!-- ================= Accueil ================= -->
+  <section id="screen-home" class="screen active">
+    <div class="home">
+      <!-- Barre du haut : 👤 mon avatar + ma médaille (→ « حسابي ») · aide · son -->
+      <header class="home-bar">
+        <button type="button" id="home-me" class="home-me" hidden>
+          <span id="home-me-av" class="home-me-av" aria-hidden="true">👤</span>
+          <span class="home-me-text"><b id="home-me-name"></b><small id="home-me-badge"></small></span>
+        </button>
+        <div class="home-tools">
+          <button type="button" id="help-btn" class="icon-btn home-help" aria-label="كيفاش نلعبو؟">؟</button>
+          <button type="button" class="icon-btn sound-toggle home-sound" aria-label="قصّ الصوت">🔊</button>
+        </div>
+      </header>
+      <!-- Bandeau d'accueil : la Tunisie en panorama qui d?file (Sidi Bou Sa?d ? El Jem ? Sahara) derri?re un drapeau
+           qui flotte (SVG anim?) + logo et nom du jeu (version web : ? stores) -->
+      <div class="home-hero">
+        <svg class="hero-art" viewBox="0 0 360 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="tp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CCBFF"/><stop offset=".85" stop-color="#FFF3DF"/></linearGradient>
+            <linearGradient id="tp-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A8BE0"/><stop offset="1" stop-color="#0A4F94"/></linearGradient>
+            <linearGradient id="tp-ground" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="720" y2="0">
+              <stop offset="0" stop-color="#EBD3A0"/><stop offset=".34" stop-color="#DDBE84"/><stop offset=".5" stop-color="#E6BB72"/>
+              <stop offset=".8" stop-color="#EDB260"/><stop offset="1" stop-color="#EBD3A0"/>
+            </linearGradient>
+            <linearGradient id="tp-shade" x1="0" y1="0" x2="1" y2="0" spreadMethod="repeat">
+              <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".22"/>
+              <stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity=".18"/>
+              <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+              <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="1 0" dur="1.6s" repeatCount="indefinite"/>
+            </linearGradient>
+            <!-- Chameau (avec son m?hariste) qui marche -->
+            <g id="tp-camel">
+              <g>
+                <animateTransform attributeName="transform" type="translate" values="0 0;0 -.7;0 0" dur=".45s" repeatCount="indefinite"/>
+                <g stroke="#7A4E25" stroke-width="1.6" stroke-linecap="round"><path d="M7 -8V0"><animateTransform attributeName="transform" type="rotate" values="-12 7 -8;12 7 -8;-12 7 -8" dur=".9s" repeatCount="indefinite"/></path><path d="M9.5 -8V0"><animateTransform attributeName="transform" type="rotate" values="12 9.5 -8;-12 9.5 -8;12 9.5 -8" dur=".9s" repeatCount="indefinite"/></path><path d="M17.5 -8V0"><animateTransform attributeName="transform" type="rotate" values="12 17.5 -8;-12 17.5 -8;12 17.5 -8" dur=".9s" repeatCount="indefinite"/></path><path d="M20 -8V0"><animateTransform attributeName="transform" type="rotate" values="-12 20 -8;12 20 -8;-12 20 -8" dur=".9s" repeatCount="indefinite"/></path></g>
+                <g fill="#9A6532">
+                  <ellipse cx="14" cy="-10" rx="8" ry="4"/><ellipse cx="14.5" cy="-13" rx="4.5" ry="3.6"/>
+                  <path d="M8 -11q-4-1-4.6-6.5" stroke="#9A6532" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                  <ellipse cx="2.4" cy="-17.6" rx="2.8" ry="1.5"/>
+                  <path d="M22 -10q1.6 1 1 4" stroke="#7A4E25" stroke-width=".8" fill="none"/>
+                </g>
+                <path d="M10.5 -15.5h8l-1 3h-6z" fill="#E70013"/>
+                <path d="M11.5 -12.5v1.6M14.5 -12.5v1.6M17.5 -12.5v1.6" stroke="#F2C14E" stroke-width=".8"/>
+                <path d="M12.5 -16l1.2-6h3l1.2 6z" fill="#0E5AA7"/>
+                <circle cx="15.2" cy="-23.4" r="1.9" fill="#FFFDF8"/>
+                <path d="M13.3 -23.6q1.9-1.6 3.8 0" stroke="#E70013" stroke-width=".9" fill="none"/>
+              </g>
+            </g>
+          </defs>
+          <rect width="360" height="130" fill="url(#tp-sky)"/>
+          <circle class="sun-glow" cx="330" cy="30" r="22" fill="#F2C14E"/>
+          <circle class="sun" cx="330" cy="30" r="14" fill="#F2C14E"/>
+          <g class="cloud"><ellipse cx="60" cy="22" rx="18" ry="6"/><ellipse cx="72" cy="18" rx="12" ry="7"/><ellipse cx="50" cy="19" rx="9" ry="5"/></g>
+          <g class="birds"><path d="M40 34q4-5 8 0q4-5 8 0"/><path d="M62 42q3-4 6 0q3-4 6 0"/></g>
+          <!-- Panorama (720 de large, r?p?t? une fois) qui d?file en boucle -->
+          <g class="pano">
+            <g id="tp-strip">
+              <rect y="96" width="720" height="34" fill="url(#tp-ground)"/>
+              <!-- 1 ? Sidi Bou Sa?d : maisons blanches, portes et coupole bleues, bougainvilliers, la mer -->
+              <path d="M20 98Q60 66 120 62Q190 64 232 98z" fill="#EFE4CC"/>
+              <g fill="#fff" stroke="#E3D9C6" stroke-width="1">
+                <rect x="38" y="78" width="30" height="20"/><rect x="64" y="70" width="28" height="28"/><rect x="108" y="40" width="9" height="40"/>
+                <rect x="88" y="62" width="24" height="36"/><rect x="116" y="66" width="36" height="32"/><rect x="148" y="72" width="30" height="26"/>
+                <rect x="174" y="80" width="30" height="18"/><rect x="106" y="36" width="13" height="4"/>
+              </g>
+              <g fill="#0E5AA7">
+                <path d="M124 66a10 10 0 0 1 20 0z"/><path d="M110 50h5v4h-5zM110 60h5v4h-5z"/>
+                <path d="M46 98v-9a4 4 0 0 1 8 0v9zM96 98v-11a4.5 4.5 0 0 1 9 0v11zM157 98v-10a4 4 0 0 1 8 0v10z"/>
+                <rect x="70" y="76" width="5" height="7" rx="2.5"/><rect x="81" y="76" width="5" height="7" rx="2.5"/>
+                <rect x="124" y="74" width="5" height="7" rx="2.5"/><rect x="138" y="74" width="5" height="7" rx="2.5"/>
+                <rect x="182" y="84" width="5" height="6" rx="2.5"/><rect x="193" y="84" width="5" height="6" rx="2.5"/>
+              </g>
+              <g fill="#D6336C" opacity=".9">
+                <circle cx="66" cy="72" r="5"/><circle cx="71" cy="69" r="3.5"/><circle cx="150" cy="74" r="5"/><circle cx="155" cy="71" r="3.5"/>
+              </g>
+              <path d="M8 130Q10 102 30 100H212Q232 102 236 130z" fill="url(#tp-sea)"/>
+              <path d="M40 108q4-2 8 0M90 114q4-2 8 0M150 110q4-2 8 0M196 118q4-2 8 0" stroke="#fff" stroke-opacity=".7" stroke-width=".8" fill="none"/>
+              <g>
+                <animateTransform attributeName="transform" type="translate" values="0 0;0 1.2;0 0" dur="2.4s" repeatCount="indefinite"/>
+                <path d="M168 106h22l-4 6h-14z" fill="#FFFDF8"/><path d="M179 105V87l9 16z" fill="#E70013"/><path d="M178 105V91l-7 12z" fill="#FFFDF8"/>
+              </g>
+              <!-- 2 ? L'amphith??tre d'El Jem au milieu des oliviers -->
+              <g fill="#7F9150"><path d="M256 98q1-5-1-9" stroke="#6B4F3A" stroke-width="1.6" fill="none"/><ellipse cx="255" cy="86" rx="7" ry="4.5"/><ellipse cx="251" cy="88" rx="4" ry="3"/><ellipse cx="260" cy="88" rx="4.5" ry="3"/></g><g fill="#7F9150"><path d="M274 98q1-5-1-9" stroke="#6B4F3A" stroke-width="1.6" fill="none"/><ellipse cx="273" cy="86" rx="7" ry="4.5"/><ellipse cx="269" cy="88" rx="4" ry="3"/><ellipse cx="278" cy="88" rx="4.5" ry="3"/></g>
+              <path d="M392 60l4-3 6 2 6-2v19h-16z" fill="#B97E3E"/>
+              <path d="M394 64h14M393 69h15M392 74h16" stroke="#9A6430" stroke-width=".8"/>
+              <g fill="#D9A45A">
+                <rect x="290" y="78" width="140" height="20" rx="3"/>
+                <path d="M293 78V64q0-2 2-2h113l-2 3 2 4-2 4 2 5z"/>
+                <path d="M297 62V50q0-2 2-2h93l-1 4 2 5-2 5z"/>
+              </g>
+              <g fill="#7E4F22">
+                <path d="M294 95v-12a3 3 0 0 1 6 0v12zM303.6 95v-12a3 3 0 0 1 6 0v12zM313.2 95v-12a3 3 0 0 1 6 0v12zM322.8 95v-12a3 3 0 0 1 6 0v12zM332.4 95v-12a3 3 0 0 1 6 0v12zM342 95v-12a3 3 0 0 1 6 0v12zM351.6 95v-12a3 3 0 0 1 6 0v12zM361.2 95v-12a3 3 0 0 1 6 0v12zM370.8 95v-12a3 3 0 0 1 6 0v12zM380.4 95v-12a3 3 0 0 1 6 0v12zM390 95v-12a3 3 0 0 1 6 0v12zM399.6 95v-12a3 3 0 0 1 6 0v12zM409.2 95v-12a3 3 0 0 1 6 0v12zM418.8 95v-12a3 3 0 0 1 6 0v12z"/><path d="M297 74v-8.2a2.8 2.8 0 0 1 5.6 0v8.2zM306.6 74v-8.2a2.8 2.8 0 0 1 5.6 0v8.2zM316.2 74v-8.2a2.8 2.8 0 0 1 5.6 0v8.2zM325.8 74v-8.2a2.8 2.8 0 0 1 5.6 0v8.2zM335.4 74v-8.2a2.8 2.8 0 0 1 5.6 0v8.2zM345 74v-8.2a2.8 2.8 0 0 1 5.6 0v8.2zM354.6 74v-8.2a2.8 2.8 0 0 1 5.6 0v8.2zM364.2 74v-8.2a2.8 2.8 0 0 1 5.6 0v8.2zM373.8 74v-8.2a2.8 2.8 0 0 1 5.6 0v8.2zM383.4 74v-8.2a2.8 2.8 0 0 1 5.6 0v8.2zM393 74v-8.2a2.8 2.8 0 0 1 5.6 0v8.2z"/><path d="M301 58.5v-5.5a2.5 2.5 0 0 1 5 0v5.5zM310.6 58.5v-5.5a2.5 2.5 0 0 1 5 0v5.5zM320.2 58.5v-5.5a2.5 2.5 0 0 1 5 0v5.5zM329.8 58.5v-5.5a2.5 2.5 0 0 1 5 0v5.5zM339.4 58.5v-5.5a2.5 2.5 0 0 1 5 0v5.5zM349 58.5v-5.5a2.5 2.5 0 0 1 5 0v5.5zM358.6 58.5v-5.5a2.5 2.5 0 0 1 5 0v5.5zM368.2 58.5v-5.5a2.5 2.5 0 0 1 5 0v5.5zM377.8 58.5v-5.5a2.5 2.5 0 0 1 5 0v5.5z"/>
+              </g>
+              <path d="M290 78h140M293 62h115M297 48h95" stroke="#B9803A" stroke-width="1.4"/>
+              <g fill="#7F9150"><path d="M446 98q1-5-1-9" stroke="#6B4F3A" stroke-width="1.6" fill="none"/><ellipse cx="445" cy="86" rx="7" ry="4.5"/><ellipse cx="441" cy="88" rx="4" ry="3"/><ellipse cx="450" cy="88" rx="4.5" ry="3"/></g><g fill="#7F9150"><path d="M466 98q1-5-1-9" stroke="#6B4F3A" stroke-width="1.6" fill="none"/><ellipse cx="465" cy="86" rx="7" ry="4.5"/><ellipse cx="461" cy="88" rx="4" ry="3"/><ellipse cx="470" cy="88" rx="4.5" ry="3"/></g>
+              <!-- 3 ? Le Sahara : dunes, oasis, caravane de chameaux -->
+              <path d="M480 98Q530 70 575 90Q625 62 690 92Q706 88 716 98z" fill="#F1BD6A"/>
+              <path d="M500 98Q560 80 620 96Q660 86 700 98z" fill="#E7A24E"/>
+              <g class="palm"><path d="M494 98q-0.8 -15 -4 -30" stroke="#8A5A2B" stroke-width="2" fill="none"/><path d="M490 68q-4.5 -1 -9 5M490 68q-3.5 -6 -7 0M490 68q-1 -8 -2 -2M490 68q1.5 -8 3 -2M490 68q4 -6 8 0M490 68q4.5 -1 9 5" stroke="#2F8A3E" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="490" cy="69.5" r="1.3" fill="#B5651D"/></g><g class="palm"><path d="M506 98q0.6 -18 3 -36" stroke="#8A5A2B" stroke-width="2" fill="none"/><path d="M509 62q-4.5 -1 -9 5M509 62q-3.5 -6 -7 0M509 62q-1 -8 -2 -2M509 62q1.5 -8 3 -2M509 62q4 -6 8 0M509 62q4.5 -1 9 5" stroke="#2F8A3E" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="509" cy="63.5" r="1.3" fill="#B5651D"/></g><g class="palm"><path d="M520 98q1.2 -13 6 -26" stroke="#8A5A2B" stroke-width="2" fill="none"/><path d="M526 72q-4.5 -1 -9 5M526 72q-3.5 -6 -7 0M526 72q-1 -8 -2 -2M526 72q1.5 -8 3 -2M526 72q4 -6 8 0M526 72q4.5 -1 9 5" stroke="#2F8A3E" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="526" cy="73.5" r="1.3" fill="#B5651D"/></g>
+              <use href="#tp-camel" transform="translate(586 101) scale(1.4)"/><use href="#tp-camel" transform="translate(621 101) scale(1.4)"/><use href="#tp-camel" transform="translate(656 101) scale(1.4)"/>
+            </g>
+            <use href="#tp-strip" x="720"/>
+          </g>
+          <!-- Le drapeau tunisien qui flotte -->
+          <path d="M14 130V26" stroke="#8F9AA6" stroke-width="1.8"/>
+          <circle cx="14" cy="25" r="2" fill="#F2C14E"/>
+          <g class="flag">
+            <path fill="#E70013" d="M15 28C29 24 43 32 57 28V56C43 60 29 52 15 56Z">
+              <animate attributeName="d" dur="1.6s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
+                values="M15 28C29 24 43 32 57 28V56C43 60 29 52 15 56Z;M15 28C29 32 43 24 57 30V58C43 52 29 60 15 56Z;M15 28C29 24 43 32 57 28V56C43 60 29 52 15 56Z"/>
+            </path>
+            <g>
+              <animateTransform attributeName="transform" type="translate" values="0 0;0 1.2;0 0" dur="1.6s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+              <g transform="translate(36 42) scale(.24) translate(-50 -50)">
+                <circle cx="50" cy="50" r="30" fill="#fff"/><circle cx="47" cy="50" r="22.5" fill="#E70013"/><circle cx="53" cy="50" r="18" fill="#fff"/>
+                <polygon fill="#E70013" points="45.5,50 52.76,47.65 52.76,40.01 57.24,46.2 64.49,43.83 60,50 64.49,56.17 57.24,53.8 52.76,59.99 52.76,52.35"/>
+              </g>
+            </g>
+            <path fill="url(#tp-shade)" d="M15 28C29 24 43 32 57 28V56C43 60 29 52 15 56Z">
+              <animate attributeName="d" dur="1.6s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
+                values="M15 28C29 24 43 32 57 28V56C43 60 29 52 15 56Z;M15 28C29 32 43 24 57 30V58C43 52 29 60 15 56Z;M15 28C29 24 43 32 57 28V56C43 60 29 52 15 56Z"/>
+            </path>
+          </g>
+        </svg>
+        <div class="hero-top">
+          <button type="button" id="home-brand" class="hero-brand">
+            <img class="home-logo" src="icon.svg" alt="" width="34" height="34">
+            <h1>الكارطة <span class="accent">الحارّة</span></h1>
+          </button>
+          <p class="tagline"><img src="img/flag-tn.svg" alt="" width="16" height="16"> لعبة 100% تونسية</p>
+          <!-- 📲 Version web : l'appli se télécharge (Android / App Store) -->
+          <div id="home-stores" class="home-stores" hidden>
+            <a id="store-android" class="store-badge" href="telecharger.html" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3DDC84" d="M3.5 18a8.5 8.5 0 0 1 17 0z"/><path d="M7.2 10.6 5.6 8M16.8 10.6 18.4 8" stroke="#3DDC84" stroke-width="1.7" stroke-linecap="round"/><circle cx="8.8" cy="14.6" r="1.1" fill="#fff"/><circle cx="15.2" cy="14.6" r="1.1" fill="#fff"/></svg>
+              <span><small id="store-android-sub"></small><b>Android</b></span>
+            </a>
+            <a id="store-ios" class="store-badge" href="telecharger.html" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="as-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1AC8FC"/><stop offset="1" stop-color="#1D6FF2"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#as-g)"/><path d="M8.2 17.4 12 9.6M15.8 17.4 12 9.6M7.4 14.6h9.2" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>
+              <span><small id="store-ios-sub"></small><b>App Store</b></span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 🔔 Notifications en attente (invitation à jouer, demande d'amitié, nouvelle) → menu « 👤 حسابي » -->
+      <button type="button" id="home-notice" class="home-notice" hidden></button>
+
+
+      <button type="button" id="install-btn" class="install-btn" hidden>📲 نزّل اللعبة على تليفونك · تخدم بلاش إنترنت</button>
+
+      <!-- 🔐 كلمة السرّ : jeu de mots en équipes, seul sur toute la ligne (titre = petite description du jeu) -->
+      <section class="home-section" aria-labelledby="home-modes-title">
+        <h2 id="home-modes-title" class="home-sec-title"></h2>
+        <div id="home-modes" class="home-modes">
+          <button type="button" id="kelma-btn" class="mode-card kelma-entry">
+            <span class="tile-art" aria-hidden="true">🔐</span>
+            <span class="mc-ico" aria-hidden="true">🔐</span>
+            <span class="mc-text">
+              <span id="kelma-entry-title" class="mc-title"></span>
+              <span id="kelma-entry-sub" class="mc-sub"></span>
+            </span>
+            <span id="kelma-entry-tag" class="mc-tag"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 🧠 Quiz : choisir un thème (ensuite : 🌐 en ligne ou 📱 sur le téléphone) -->
+      <section class="home-section" aria-labelledby="home-topics-title">
+        <h2 id="home-topics-title" class="home-sec-title"></h2>
+        <div id="topic-grid" class="topic-grid"></div>
+      </section>
+
+      <!-- 🎲 خلطة : toutes les questions de tous les thèmes, sur toute la ligne -->
+      <section class="home-section" aria-labelledby="home-mix-title">
+        <h2 id="home-mix-title" class="home-sec-title"></h2>
+        <div id="mix-grid" class="topic-grid mix-grid"></div>
+      </section>
+
+      <!-- Espace partenaire (js/config.js → sponsor) : une seule carte discrète, sans pistage ; masqué si vide -->
+      <a id="sponsor" class="sponsor" target="_blank" rel="noopener sponsored" hidden>
+        <span id="sponsor-ico" class="sponsor-ico" aria-hidden="true"></span>
+        <span class="sponsor-text"><small>إشهار</small><b id="sponsor-title"></b><span id="sponsor-desc"></span></span>
+      </a>
+
+      <footer class="home-foot">
+        <a id="ads-link" class="foot-link" hidden>📣 أعلن معانا</a>
+        <a class="foot-link" href="confidentialite.html">🔒 الخصوصية</a>
+      </footer>
+    </div>
+  </section>
+  <!-- Barre de navigation de l'accueil (visible seulement sur l'accueil, avec les comptes) :
+       🏠 accueil · 🏆 classement · 👥 amis · 👤 حسابي (pastille rouge = notifications) -->
+  <nav id="home-nav" class="home-nav" aria-label="القائمة" hidden>
+    <button type="button" class="nav-item active" aria-current="page" id="nav-home"><span class="nav-ico" aria-hidden="true">🏠</span><b id="nav-home-label"></b></button>
+    <button type="button" class="nav-item" id="nav-rank"><span class="nav-ico" aria-hidden="true">🏆</span><b id="nav-rank-label"></b></button>
+    <button type="button" class="nav-item" id="nav-friends"><span class="nav-ico" aria-hidden="true">👥</span><b id="nav-friends-label"></b></button>
+    <button type="button" class="nav-item nav-me" id="home-avatar">
+      <span class="nav-ico"><span id="home-avatar-ico" aria-hidden="true">👤</span><span id="profile-badge" class="social-badge" hidden></span></span>
+      <b id="nav-me-label"></b>
+    </button>
+  </nav>
+
+  <!-- ================= Avant de jouer : fenêtre pas à pas (js/app.js) =================
+       [sujet du groupe] → mode (وحدي · وجه لوجه · جماعة) → niveau (+ minuteur) → noms (sauté si connecté et seul) -->
+  <div id="play" class="sheet play-sheet" hidden>
+    <div class="sheet-card play-card" role="dialog" aria-modal="true" aria-labelledby="play-title">
+      <div class="play-head">
+        <button type="button" id="play-close" class="icon-btn play-nav">✕</button>
+        <div id="play-dots" class="play-dots" aria-hidden="true"></div>
+        <button type="button" id="play-back" class="icon-btn play-nav">←</button>
+      </div>
+      <div id="play-medal" class="play-medal" aria-hidden="true"></div>
+      <h2 id="play-title" class="sheet-title play-title"></h2>
+      <p id="play-sub" class="play-sub"></p>
+      <p id="play-tribute" class="tribute" hidden></p>
+      <div id="play-options" class="play-options"></div>
+      <form id="play-form" class="play-form" autocomplete="off" hidden>
+        <p id="play-as" class="play-as" hidden></p>
+        <div id="name-fields" class="name-fields"></div>
+        <button type="button" id="add-player" class="add-player" hidden>➕ زيد لاعب</button>
+        <p id="setup-tip" class="tip" hidden>📱 حطّو التليفون على الطاولة بيناتكم، وجه لوجه.<br>و ما تنساوش <strong>تقفّلو دوران الشاشة</strong>.</p>
+        <button type="submit" id="start-btn" class="btn primary"></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= Face à face : écran partagé ================= -->
+  <section id="screen-duel" class="screen">
+    <div id="zone-p2" class="zone p2 zone-top"></div>
+
+    <div class="divider">
+      <button type="button" class="icon-btn sound-toggle" aria-label="قصّ الصوت">🔊</button>
+      <div class="timer-track" id="duel-timer-track"><i id="duel-timer-bar"></i></div>
+      <button type="button" id="duel-quit" class="icon-btn" aria-label="اخرج">✕</button>
+    </div>
+
+    <div id="zone-p1" class="zone p1 zone-bottom"></div>
+  </section>
+
+  <template id="zone-tpl">
+    <header class="zone-head">
+      <div class="who"><span class="name"></span><span class="role"></span></div>
+      <div class="scores"><span class="score-me">0</span><span class="score-opp"></span></div>
+    </header>
+
+    <div class="zone-body">
+      <div class="view view-board"></div>
+
+      <div class="view view-wait">
+        <div class="wait-card" aria-hidden="true"></div>
+        <p class="wait-text"></p>
+        <p class="wait-sub">📢 حضّر روحك باش تقرا السؤال بالصوت العالي</p>
+      </div>
+
+      <div class="view view-ask">
+        <div class="qcard">
+          <div class="card-inner">
+            <div class="face front"><span class="num"></span></div>
+            <div class="face back">
+              <div class="q-head"><span class="chip category"></span><span class="q-timer"></span></div>
+              <p class="special-banner"></p>
+              <figure class="q-figure" hidden><img alt=""><figcaption></figcaption></figure>
+              <p class="hint">📢 اقرا السؤال و الاختيارات بالصوت العالي</p>
+              <h2 class="q-text"></h2>
+              <ol class="choices"></ol>
+              <!-- صعيب : réponse cachée (le joueur d'en face lirait l'écran à l'envers) ; l'arbitre la dévoile d'un geste -->
+              <button type="button" class="judge-peek" hidden>
+                <span class="peek-label">👁️ اضغط باش تشوف الجواب (خبّيه على صاحبك)</span>
+                <span class="judge-answer"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="judge" hidden>
+          <button type="button" class="btn judge-yes">✅ صحيح</button>
+          <button type="button" class="btn judge-no">❌ غالط</button>
+        </div>
+      </div>
+
+      <div class="view view-answer">
+        <div class="q-head"><span class="listen"></span><span class="q-timer"></span></div>
+        <p class="special-banner"></p>
+        <figure class="q-figure" hidden><img alt=""><figcaption></figcaption></figure>
+        <p class="say" hidden></p>
+        <div class="answers"></div>
+      </div>
+
+      <div class="view view-end">
+        <div class="end-emoji"></div>
+        <p class="end-title"></p>
+        <p class="end-score"></p>
+        <div class="end-actions">
+          <button type="button" class="btn primary replay">🔁 نعاودو</button>
+          <button type="button" class="btn ghost menu">🚪 نخرجو</button>
+        </div>
+      </div>
+
+      <p class="feedback" aria-live="polite"></p>
+      <p class="fact"></p>
+      <button type="button" class="btn primary next" hidden>كمّل ←</button>
+    </div>
+  </template>
+
+  <!-- ================= Solo, Groupe & Amoureux : écran normal ================= -->
+  <section id="screen-single" class="screen">
+    <header class="single-head">
+      <button type="button" id="single-quit" class="icon-btn" aria-label="ارجع">→</button>
+      <div class="single-title">
+        <span id="single-topic"></span>
+        <small id="single-sub"></small>
+      </div>
+      <button type="button" class="icon-btn sound-toggle" aria-label="قصّ الصوت">🔊</button>
+    </header>
+    <div id="single-players" class="single-players"></div>
+    <p id="single-legend" class="legend" hidden></p>
+    <main id="single-board" class="board board-single" aria-label="الكارطات"></main>
+  </section>
+
+  <div id="modal" class="modal" hidden>
+    <div id="big-card" class="big-card" role="dialog" aria-modal="true" aria-labelledby="m-question">
+      <div class="card-inner">
+        <div class="face front"><span class="num"></span></div>
+        <div class="face back">
+          <div class="q-head"><span id="m-chip" class="chip"></span><span id="m-timer" class="q-timer"></span></div>
+          <div class="timer-track" id="m-timer-track"><i id="m-timer-bar"></i></div>
+          <p id="m-special" class="special-banner"></p>
+          <p id="m-for" class="for-who"></p>
+          <figure id="m-figure" class="q-figure" hidden><img alt=""><figcaption></figcaption></figure>
+          <h2 id="m-question" class="q-text"></h2>
+          <div id="m-answers" class="answers"></div>
+          <form id="m-typed" class="typed" hidden autocomplete="off">
+            <input id="m-input" class="typed-input" dir="auto" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+            <button type="submit" id="m-submit" class="btn primary typed-go"></button>
+            <p id="m-hint" class="typed-hint"></p>
+          </form>
+          <p id="m-feedback" class="feedback" aria-live="polite"></p>
+          <p id="m-reveal" class="reveal"></p>
+          <button type="button" id="m-report" class="report-btn" hidden></button>
+          <div id="m-appeal" class="appeal" hidden>
+            <p id="m-appeal-text"></p>
+            <button type="button" id="m-accept" class="btn ghost"></button>
+          </div>
+          <p id="m-fact" class="fact"></p>
+          <div id="m-love-actions" class="love-actions" hidden>
+            <button type="button" id="m-heart" class="btn love">💖 جواب يهبّل</button>
+            <button type="button" id="m-skip" class="btn ghost">السؤال الجاي ←</button>
+          </div>
+          <button type="button" id="m-next" class="btn primary" hidden>كمّل ←</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 🔐 كلمة السرّ (à la manière de « Mot de passe ») ================= -->
+  <section id="screen-kelma" class="screen">
+    <div class="kelma">
+      <header class="single-head">
+        <button type="button" id="kelma-quit" class="icon-btn" aria-label="ارجع">→</button>
+        <div class="single-title">
+          <span id="kelma-head"></span>
+          <small id="kelma-sub"></small>
+        </div>
+        <button type="button" class="icon-btn sound-toggle" aria-label="قصّ الصوت">🔊</button>
+      </header>
+
+      <!-- Réglages -->
+      <div id="kelma-setup" class="kelma-view panel kelma-panel">
+        <div class="hero-emoji" aria-hidden="true">🔐</div>
+        <h1 id="kelma-title"></h1>
+        <!-- Règles repliées : affichées seulement si on touche « ℹ️ كيفاش نلعبو؟ » -->
+        <details id="kelma-howto" class="kelma-howto">
+          <summary id="kelma-howto-label"></summary>
+          <p id="kelma-lead" class="subtitle"></p>
+          <ol id="kelma-rules" class="kelma-rules"></ol>
+        </details>
+        <form id="kelma-form" autocomplete="off">
+          <div class="kelma-teams">
+            <label class="kelma-team t1"><input id="kelma-t1" maxlength="16" dir="auto"></label>
+            <label class="kelma-team t2"><input id="kelma-t2" maxlength="16" dir="auto"></label>
+          </div>
+          <p id="kelma-cats-label" class="kelma-label"></p>
+          <div id="kelma-cats" class="kelma-cats"></div>
+          <p id="kelma-len-label" class="kelma-label"></p>
+          <div id="kelma-len" class="mode-switch kelma-len" role="group"></div>
+          <button type="submit" id="kelma-start" class="btn primary"></button>
+        </form>
+      </div>
+
+      <!-- Avant chaque tour : quelle équipe joue, objectif à battre, bouton « ابدا » -->
+      <div id="kelma-ready" class="kelma-view panel kelma-panel">
+        <p class="kr-round"></p>
+        <div class="hero-emoji kr-emoji" aria-hidden="true">⏱️</div>
+        <h1 class="kr-team"></h1>
+        <p class="subtitle kr-lead"></p>
+        <p class="kr-goal" hidden></p>
+        <div class="kelma-score">
+          <div class="kscore t1"><span class="kname"></span><b class="kpts">0</b></div>
+          <div class="kscore t2"><span class="kname"></span><b class="kpts">0</b></div>
+        </div>
+        <button type="button" class="btn primary kr-go"></button>
+      </div>
+
+      <!-- Tour chronométré : une équipe, le plus de mots possible -->
+      <div id="kelma-play" class="kelma-view">
+        <div class="timer-track kp-track"><i class="kp-bar"></i></div>
+        <div class="kp-head">
+          <p id="kelma-turn" class="kelma-turn" aria-live="polite"></p>
+          <p class="kp-time" aria-live="off"></p>
+          <p class="kp-count" aria-live="polite"></p>
+        </div>
+        <div id="kelma-card" class="kelma-card peek">
+          <span class="kc-cat"></span>
+          <span class="kc-word"></span>
+        </div>
+        <div class="kelma-actions">
+          <button type="button" id="kelma-ok" class="btn kbtn-ok"></button>
+          <button type="button" id="kelma-skip" class="btn kbtn-no"></button>
+        </div>
+        <p class="kp-rule"></p>
+      </div>
+
+      <!-- Bilan d'un tour (mots trouvés / passés, corrigeables) et résultat de la manche -->
+      <div id="kelma-recap" class="kelma-view panel kelma-panel">
+        <div class="hero-emoji kq-emoji" aria-hidden="true">⏰</div>
+        <h1 class="kq-title"></h1>
+        <p class="kq-score"></p>
+        <div class="kq-words"></div>
+        <p class="kq-fix"></p>
+        <p class="kq-round" hidden></p>
+        <div class="kelma-score">
+          <div class="kscore t1"><span class="kname"></span><b class="kpts">0</b></div>
+          <div class="kscore t2"><span class="kname"></span><b class="kpts">0</b></div>
+        </div>
+        <button type="button" class="btn primary kq-next"></button>
+      </div>
+
+      <!-- Fin : tableau des 3 manches + total (⚡ manche en or si égalité) -->
+      <div id="kelma-end" class="kelma-view panel kelma-panel">
+        <div class="hero-emoji bounce" aria-hidden="true">🏆</div>
+        <h1 class="ke-title"></h1>
+        <p class="subtitle ke-sub"></p>
+        <table class="ke-table">
+          <thead><tr><th class="ke-h-round"></th><th class="ke-h t1"></th><th class="ke-h t2"></th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr><th class="ke-h-total"></th><td class="ke-total t1"></td><td class="ke-total t2"></td></tr></tfoot>
+        </table>
+        <!-- 🎭 Gage des perdants : 3 propositions tirées au hasard, ils en choisissent une -->
+        <div class="ke-gage" hidden>
+          <p class="ke-gage-title"></p>
+          <div class="ke-gage-list" role="radiogroup"></div>
+          <p class="ke-gage-go" aria-live="polite" hidden></p>
+          <button type="button" class="link-btn ke-gage-again"></button>
+        </div>
+        <button type="button" class="btn primary ke-golden" hidden></button>
+        <button type="button" class="btn ghost ke-accept" hidden></button>
+        <button type="button" class="btn primary ke-replay"></button>
+        <button type="button" class="btn ghost ke-menu"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 🌐 Multijoueur en ligne (js/modes/online.js) ================= -->
+  <section id="screen-online" class="screen">
+    <div class="online">
+      <header class="single-head">
+        <button type="button" id="online-quit" class="icon-btn" aria-label="ارجع">→</button>
+        <div class="single-title">
+          <span id="online-head"></span>
+          <small id="online-sub"></small>
+        </div>
+        <button type="button" class="icon-btn sound-toggle" aria-label="قصّ الصوت">🔊</button>
+      </header>
+
+      <!-- Connexion à la salle / erreur (les choix se font avant, dans la fenêtre pas à pas : js/app.js) -->
+      <div id="on-menu" class="on-view panel">
+        <div class="hero-emoji" aria-hidden="true">🌐</div>
+        <h1 id="on-menu-title"></h1>
+        <p id="on-error" class="acc-error" role="alert"></p>
+        <button type="button" id="on-retry" class="btn primary" hidden></button>
+      </div>
+
+      <!-- Salon : 📨 inviter ses amis · code de la salle (une seule fois) · joueurs · démarrer (hôte) -->
+      <div id="on-lobby" class="on-view panel">
+        <p id="on-summary" class="on-summary"></p>
+        <!-- 📨 Inviter ses amis dans la salle, sans code -->
+        <div id="on-invite" class="on-invite" hidden>
+          <p id="on-invite-label" class="on-label"></p>
+          <ul id="on-invite-list" class="on-players"></ul>
+        </div>
+        <p id="on-code-label" class="on-label"></p>
+        <div id="on-code-big" class="on-code" dir="ltr"></div>
+        <p id="on-players-label" class="on-label"></p>
+        <ul id="on-players" class="on-players" aria-live="polite"></ul>
+        <button type="button" id="on-start" class="btn primary"></button>
+        <p id="on-wait" class="on-wait" aria-live="polite"></p>
+      </div>
+
+      <!-- Compte à rebours avant la 1ʳᵉ question -->
+      <div id="on-ready" class="on-view panel">
+        <div id="on-ready-emoji" class="hero-emoji bounce" aria-hidden="true">🚀</div>
+        <h1 id="on-ready-title"></h1>
+        <p id="on-ready-sub" class="subtitle"></p>
+        <p id="on-ready-count" class="on-countdown" aria-live="polite"></p>
+      </div>
+
+      <!-- Question (la même pour tout le monde, au même moment) -->
+      <div id="on-play" class="on-view on-card">
+        <div class="q-head"><span id="on-chip" class="chip"></span><span id="on-count" class="on-count"></span><span id="on-timer" class="q-timer"></span></div>
+        <div class="timer-track"><i id="on-timer-bar"></i></div>
+        <p id="on-special" class="special-banner"></p>
+        <figure id="on-figure" class="q-figure" hidden><img alt=""><figcaption></figcaption></figure>
+        <h2 id="on-question" class="q-text"></h2>
+        <div id="on-answers" class="answers"></div>
+        <form id="on-typed" class="typed" hidden autocomplete="off">
+          <input id="on-input" class="typed-input" dir="auto" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+          <button type="submit" id="on-submit" class="btn primary typed-go"></button>
+          <p id="on-hint" class="typed-hint"></p>
+        </form>
+        <p id="on-feedback" class="feedback" aria-live="polite"></p>
+        <p id="on-reveal" class="reveal"></p>
+        <p id="on-fact" class="fact"></p>
+        <ul id="on-board" class="on-board"></ul>
+      </div>
+
+      <!-- Fin : classement de la salle -->
+      <div id="on-end" class="on-view panel">
+        <div id="on-end-emoji" class="hero-emoji bounce" aria-hidden="true"></div>
+        <h1 id="on-end-title"></h1>
+        <p id="on-end-sub" class="subtitle"></p>
+        <div id="on-end-scores" class="end-scores"></div>
+        <button type="button" id="on-again" class="btn primary"></button>
+        <p id="on-again-wait" class="on-wait"></p>
+        <button type="button" id="on-leave" class="btn ghost"></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-end" class="screen">
+    <div class="panel" id="end-panel">
+      <div id="end-emoji" class="hero-emoji bounce" aria-hidden="true"></div>
+      <h1 id="end-title"></h1>
+      <p id="end-sub" class="subtitle"></p>
+      <div id="end-scores" class="end-scores"></div>
+      <p id="end-grid" class="end-grid" hidden></p>
+      <p id="end-next" class="end-next" hidden></p>
+      <p id="end-rank" class="end-rank" aria-live="polite" hidden></p>
+      <button type="button" id="end-share" class="btn share" hidden></button>
+      <button type="button" id="end-social" class="btn ghost social-cta" hidden></button>
+      <button type="button" id="end-replay" class="btn primary">🔁 عاود</button>
+      <button type="button" id="end-menu" class="btn ghost">🏠 بدّل الموضوع</button>
+      <p id="end-quote" class="end-quote"></p>
+    </div>
+  </section>
+
+  <!-- ================= Classements ================= -->
+  <section id="screen-ranking" class="screen">
+    <div class="panel ranking-panel">
+      <button type="button" id="ranking-back" class="back-btn"></button>
+      <h1 id="ranking-title"></h1>
+      <div id="ranking-tabs" class="mode-switch ranking-tabs" role="tablist">
+        <button type="button" data-tab="week" role="tab"><span aria-hidden="true">📅</span><b></b></button>
+        <button type="button" data-tab="gov" role="tab"><span aria-hidden="true">🇹🇳</span><b></b></button>
+      </div>
+      <p id="ranking-sub" class="mode-desc"></p>
+      <ol id="ranking-list" class="ranking-list" aria-live="polite"></ol>
+      <p id="ranking-me" class="ranking-me" hidden></p>
+      <button type="button" id="ranking-join" class="btn primary" hidden></button>
+    </div>
+  </section>
+
+  <!-- ================= 👤 حسابي (js/social.js) : profil, notifications, amis, classement, réglages ================= -->
+  <section id="screen-profile" class="screen">
+    <div class="panel profile-panel">
+      <button type="button" id="profile-back" class="back-btn"></button>
+
+      <!-- Sans compte (ou profil pas fini) : invitation à se connecter -->
+      <div id="pf-guest" class="pf-guest">
+        <div class="hero-emoji" aria-hidden="true">👤</div>
+        <h1 id="pf-guest-title"></h1>
+        <p id="pf-guest-lead" class="mode-desc"></p>
+        <button type="button" id="pf-signin" class="btn primary"></button>
+      </div>
+
+      <!-- Connecté : carte du joueur -->
+      <div id="pf-me" class="pf-me" hidden>
+        <div class="acc-me">
+          <span id="acc-me-avatar" class="acc-me-avatar" aria-hidden="true"></span>
+          <div class="acc-me-text"><b id="acc-me-pseudo"></b><small id="acc-me-sub"></small></div>
+        </div>
+        <div class="level-box">
+          <div class="level-head"><b id="acc-level"></b><small id="acc-xp"></small></div>
+          <div class="xp-bar"><i id="acc-xp-bar"></i></div>
+          <small id="acc-next" class="level-next"></small>
+          <p id="acc-ladder-title" class="ladder-title"></p>
+          <ol id="acc-ladder" class="level-ladder"></ol>
+        </div>
+      </div>
+
+      <!-- 🔔 Notifications (js/friends.js) : invitations à jouer, demandes d'amitié, nouvelles -->
+      <div id="pf-notifs" class="fr-lists pf-notifs" aria-live="polite"></div>
+
+      <!-- Avec les autres -->
+      <div class="pf-nav">
+        <button type="button" id="pf-friends" class="pf-tile">
+          <span class="pf-ico" aria-hidden="true">👥</span><b id="pf-friends-label"></b><small id="pf-friends-sub"></small>
+        </button>
+        <button type="button" id="pf-ranking" class="pf-tile">
+          <span class="pf-ico" aria-hidden="true">🏆</span><b id="pf-ranking-label"></b><small id="pf-ranking-sub"></small>
+        </button>
+      </div>
+
+      <!-- Réglages du compte -->
+      <div id="pf-actions" class="pf-actions" hidden>
+        <button type="button" id="acc-edit" class="btn ghost"></button>
+        <button type="button" id="acc-signout" class="btn ghost"></button>
+        <button type="button" id="acc-delete" class="link-btn danger"></button>
+      </div>
+      <a id="pf-privacy" class="acc-privacy" href="confidentialite.html"></a>
+    </div>
+  </section>
+
+  <!-- ================= 👥 Amis (js/friends.js) : depuis « 👤 حسابي » ================= -->
+  <section id="screen-friends" class="screen">
+    <div class="panel friends-panel">
+      <button type="button" id="friends-back" class="back-btn"></button>
+      <div class="hero-emoji" aria-hidden="true">👥</div>
+      <h1 id="fr-title"></h1>
+      <p id="fr-lead" class="mode-desc"></p>
+      <!-- 🔎 Ajouter un ami : dès 2 lettres, on le choisit dans la liste -->
+      <p id="fr-add-label" class="on-label fr-add-label"></p>
+      <form id="fr-form" class="on-join" autocomplete="off" novalidate role="search">
+        <div class="field"><input id="fr-pseudo" type="search" maxlength="16" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Pseudo" aria-controls="fr-results"></div>
+        <button type="submit" id="fr-add" class="btn ghost"></button>
+      </form>
+      <p id="fr-msg" class="acc-error" role="alert"></p>
+      <p id="fr-hint" class="on-hint" hidden></p>
+      <ul id="fr-results" class="on-players fr-results" aria-live="polite" hidden></ul>
+      <!-- Mes amis (« 🎮 العب » = salle en ligne + invitation) et demandes envoyées -->
+      <div id="fr-lists" class="fr-lists"></div>
+    </div>
+  </section>
+
+  <!-- ================= Aide (1ʳᵉ visite + bouton ؟) ================= -->
+  <div id="help" class="sheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <h2 id="help-title" class="sheet-title"></h2>
+      <ol id="help-steps" class="help-steps"></ol>
+      <button type="button" id="help-close" class="btn primary"></button>
+    </div>
+  </div>
+
+  <!-- ================= Compte joueur ================= -->
+  <div id="account" class="sheet" hidden>
+    <div class="sheet-card account-card" role="dialog" aria-modal="true" aria-labelledby="acc-title">
+      <button type="button" id="acc-close" class="icon-btn sheet-close" aria-label="سكّر">✕</button>
+      <h2 id="acc-title" class="sheet-title"></h2>
+
+      <div class="acc-view" data-view="signin">
+        <p id="acc-lead" class="acc-lead"></p>
+        <form id="acc-email-form" class="acc-form" novalidate>
+          <div class="field"><input id="acc-email" type="email" inputmode="email" autocomplete="email" dir="ltr" maxlength="120" aria-label="Email"></div>
+          <button type="submit" id="acc-send" class="btn primary"></button>
+        </form>
+        <div id="acc-google-box" hidden>
+          <p class="acc-or"><span id="acc-or"></span></p>
+          <button type="button" id="acc-google" class="btn google"><span class="g" aria-hidden="true">G</span><span id="acc-google-label"></span></button>
+        </div>
+      </div>
+
+      <div class="acc-view" data-view="code" hidden>
+        <p id="acc-code-lead" class="acc-lead"></p>
+        <form id="acc-code-form" class="acc-form" novalidate>
+          <div class="field"><input id="acc-code" class="code-input" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="10" aria-label="Code"></div>
+          <button type="submit" id="acc-verify" class="btn primary"></button>
+        </form>
+        <div class="acc-links">
+          <button type="button" id="acc-resend" class="link-btn"></button>
+          <button type="button" id="acc-change" class="link-btn"></button>
+        </div>
+      </div>
+
+      <div class="acc-view" data-view="profile" hidden>
+        <form id="acc-profile-form" class="acc-form" novalidate>
+          <div class="field"><input id="acc-pseudo" maxlength="16" autocomplete="nickname" dir="auto" aria-label="Pseudo"></div>
+          <p id="acc-avatar-label" class="acc-label"></p>
+          <div id="acc-avatars" class="avatar-grid" role="radiogroup" aria-labelledby="acc-avatar-label"></div>
+          <label class="select-field"><span id="acc-gov-label"></span><select id="acc-gov"></select></label>
+          <!-- Règles de conduite (exigées par Apple / Google) : à accepter à la création du profil -->
+          <div id="acc-terms-box" class="acc-terms" hidden>
+            <label class="pl-check"><input type="checkbox" id="acc-terms"><span id="acc-terms-label"></span></label>
+            <a id="acc-terms-link" class="acc-terms-link" href="confidentialite.html#regles"></a>
+          </div>
+          <button type="submit" id="acc-save" class="btn primary"></button>
+        </form>
+      </div>
+
+      <div class="acc-view" data-view="me" hidden></div>
+
+      <p id="acc-error" class="acc-error" role="alert"></p>
+      <a id="acc-privacy" class="acc-privacy" href="confidentialite.html"></a>
+    </div>
+  </div>
+
+  <!-- ================= Confirmation (« تحبّ تخرج؟ ») : remplace la fenêtre du navigateur ================= -->
+  <div id="ask" class="sheet ask" hidden>
+    <div class="sheet-card ask-card" role="alertdialog" aria-modal="true" aria-labelledby="ask-title" aria-describedby="ask-text">
+      <div id="ask-icon" class="ask-icon" aria-hidden="true"></div>
+      <h2 id="ask-title" class="sheet-title"></h2>
+      <p id="ask-text" class="ask-text"></p>
+      <div class="ask-actions">
+        <button type="button" id="ask-ok" class="btn primary"></button>
+        <button type="button" id="ask-cancel" class="btn ghost"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- 🚩 Signaler / 🚫 bloquer un joueur (js/moderation.js) : depuis le classement, les amis, une salle en ligne -->
+  <div id="player" class="sheet ask player-sheet" hidden>
+    <div class="sheet-card ask-card" role="dialog" aria-modal="true" aria-labelledby="pl-title">
+      <button type="button" id="pl-close" class="icon-btn sheet-close">✕</button>
+      <div id="pl-av" class="ask-icon" aria-hidden="true"></div>
+      <h2 id="pl-title" class="sheet-title"></h2>
+      <div id="pl-main">
+        <p id="pl-lead" class="ask-text"></p>
+        <div class="ask-actions">
+          <button type="button" id="pl-report" class="btn primary"></button>
+          <button type="button" id="pl-block" class="btn ghost"></button>
+        </div>
+      </div>
+      <div id="pl-form" hidden>
+        <p id="pl-why" class="ask-text"></p>
+        <div id="pl-reasons" class="pl-reasons" role="radiogroup" aria-labelledby="pl-why"></div>
+        <label id="pl-also-box" class="pl-check"><input type="checkbox" id="pl-also" checked><span id="pl-also-label"></span></label>
+        <p id="pl-error" class="acc-error" role="alert"></p>
+        <div class="ask-actions">
+          <button type="button" id="pl-send" class="btn primary"></button>
+          <button type="button" id="pl-back" class="btn ghost"></button>
+        </div>
+      </div>
+      <p id="pl-contact" class="pl-contact"></p>
+    </div>
+  </div>
+  <!-- 🎮 Invitation d'un ami reçue (js/friends.js) : visible sur tous les écrans -->
+  <div id="invite" class="invite-banner" role="alertdialog" aria-labelledby="invite-title" hidden>
+    <span id="invite-av" class="invite-av" aria-hidden="true"></span>
+    <div class="invite-text"><b id="invite-title"></b><small id="invite-sub"></small></div>
+    <div class="invite-actions">
+      <button type="button" id="invite-go" class="btn primary"></button>
+      <button type="button" id="invite-no" class="link-btn"></button>
+    </div>
+  </div>
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+
+  <!-- Textes (derja tunisienne) -->
+  <script src="js/lang.js"></script>
+  <!-- Connexion à la base de données Supabase (vide = questions intégrées uniquement) -->
+  <script src="js/config.js"></script>
+  <!-- Version web désactivée (CONFIG.webGame = false) → page « 📲 حمّل التطبيق » -->
+  <script src="js/gate.js"></script>
+
+  <!-- Questions intégrées : utilisées au 1er lancement et sans Internet (la base de données les remplace ensuite) -->
+  <!-- Ordre des balises = ordre des tuiles sur l'accueil (thèmes « featured » en grand d'abord) -->
+  <script src="js/topics/_registry.js"></script>
+  <script src="js/topics/din.js"></script>
+  <script src="js/topics/tunisie.js"></script>
+  <script src="js/topics/sport.js"></script>
+  <script src="js/topics/culture.js"></script>
+  <script src="js/topics/geographie.js"></script>
+  <script src="js/topics/sciences.js"></script>
+  <script src="js/topics/cinema-musique.js"></script>
+  <script src="js/topics/amthal.js"></script>
+  <script src="js/topics/choufli.js"></script>
+  <script src="js/topics/alghaz.js"></script>
+  <script src="js/topics/amoureux.js"></script>
+  <script src="js/topics/fhayma.js"></script>
+  <!-- Réponses acceptées à l'écrit (niveau صعيب) -->
+  <script src="js/topics/_answers.js"></script>
+  <!-- Mots intégrés de « 🔐 كلمة السرّ » (la base de données les remplace ensuite : doit rester avant data.js) -->
+  <script src="js/words.js"></script>
+  <!-- Source des questions : base de données + mémoire du téléphone (doit rester avant le moteur) -->
+  <script src="js/data.js"></script>
+  <!-- Comptes joueurs : connexion, profil, XP, classements (logique sans affichage) -->
+  <script src="js/account.js"></script>
+
+  <!-- Moteur -->
+  <script src="js/sound.js"></script>
+  <script src="js/answer.js"></script>
+  <script src="js/core.js"></script>
+  <!-- 🔔 Rappel du défi du jour (application seulement, avec accord) -->
+  <script src="js/reminder.js"></script>
+  <!-- 🚩 Signaler / 🚫 bloquer un joueur (utilisé par le classement, les amis et le jeu en ligne) -->
+  <script src="js/moderation.js"></script>
+  <script src="js/modes/duel.js"></script>
+  <script src="js/modes/single.js"></script>
+  <!-- Rubrique « 🔐 كلمة السرّ » (jeu ; les mots sont dans js/words.js, chargé plus haut) -->
+  <script src="js/modes/kelma.js"></script>
+  <!-- 🌐 Multijoueur en ligne : bibliothèque officielle supabase-js (Realtime) + mode de jeu -->
+  <script src="js/vendor/supabase.js"></script>
+  <script src="js/realtime.js"></script>
+  <script src="js/modes/online.js"></script>
+  <!-- 👥 Amis & invitations directes (canal personnel « user:<id> ») -->
+  <script src="js/friends.js"></script>
+  <script src="js/social.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
+
+
